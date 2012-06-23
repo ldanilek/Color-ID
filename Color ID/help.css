@@ -1,0 +1,18 @@
+h1, .pageTitle {
+    font-family: palatino, "Times New Roman", Times, Arial, serif;
+    font-style: bold;
+    text-align: center;
+}
+h2 	{
+    font-family: "Times New Roman";
+}
+p {
+    text-indent:2em;
+}
+body {
+    color: #FFFFFF;
+    background: #000000;
+}
+a {
+    color: #FFFFDD;
+}

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		9B1CAFB715955300005DBE86 /* ColorNamePickerViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B1CAFB615955300005DBE86 /* ColorNamePickerViewController.m */; };
+		9B1CAFBB159559A4005DBE86 /* UIColor+Naming.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B1CAFBA159559A4005DBE86 /* UIColor+Naming.m */; };
 		9B21AD53157EAFE10004AFC8 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B21AD52157EAFE10004AFC8 /* UIKit.framework */; };
 		9B21AD55157EAFE10004AFC8 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B21AD54157EAFE10004AFC8 /* Foundation.framework */; };
 		9B21AD57157EAFE10004AFC8 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B21AD56157EAFE10004AFC8 /* CoreGraphics.framework */; };
@@ -21,6 +23,14 @@
 		9B21AD76157EAFE20004AFC8 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B21AD54157EAFE10004AFC8 /* Foundation.framework */; };
 		9B21AD7E157EAFE20004AFC8 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9B21AD7C157EAFE20004AFC8 /* InfoPlist.strings */; };
 		9B21AD81157EAFE20004AFC8 /* Color_IDTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B21AD80157EAFE20004AFC8 /* Color_IDTests.m */; };
+		9B21AD8F157EB0F40004AFC8 /* Logo.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B21AD8E157EB0F40004AFC8 /* Logo.png */; };
+		9B21AD95157EB10D0004AFC8 /* help.css in Resources */ = {isa = PBXBuildFile; fileRef = 9B21AD90157EB10D0004AFC8 /* help.css */; };
+		9B21AD96157EB10D0004AFC8 /* help.html in Resources */ = {isa = PBXBuildFile; fileRef = 9B21AD91157EB10D0004AFC8 /* help.html */; };
+		9B21AD98157EB10D0004AFC8 /* Wheels.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B21AD94157EB10D0004AFC8 /* Wheels.png */; };
+		9B21AD9E157F03750004AFC8 /* libTestFlight.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B21AD9A157F03750004AFC8 /* libTestFlight.a */; };
+		9B21AD9F157F03750004AFC8 /* README.txt in Resources */ = {isa = PBXBuildFile; fileRef = 9B21AD9B157F03750004AFC8 /* README.txt */; };
+		9B21ADA0157F03750004AFC8 /* release_notes.txt in Resources */ = {isa = PBXBuildFile; fileRef = 9B21AD9C157F03750004AFC8 /* release_notes.txt */; };
+		9B21ADA2157F03980004AFC8 /* libz.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B21ADA1157F03980004AFC8 /* libz.dylib */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -34,26 +44,39 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		9B1CAFB515955300005DBE86 /* ColorNamePickerViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ColorNamePickerViewController.h; sourceTree = "<group>"; };
+		9B1CAFB615955300005DBE86 /* ColorNamePickerViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorNamePickerViewController.m; sourceTree = "<group>"; };
+		9B1CAFB9159559A4005DBE86 /* UIColor+Naming.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UIColor+Naming.h"; sourceTree = "<group>"; };
+		9B1CAFBA159559A4005DBE86 /* UIColor+Naming.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "UIColor+Naming.m"; sourceTree = "<group>"; };
 		9B21AD4E157EAFE10004AFC8 /* Color ID.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Color ID.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9B21AD52157EAFE10004AFC8 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
 		9B21AD54157EAFE10004AFC8 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		9B21AD56157EAFE10004AFC8 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
-		9B21AD5A157EAFE10004AFC8 /* Color ID-Info.plist */ = {isa = PBXFileReference; path = "Color ID-Info.plist"; sourceTree = "<group>"; };
+		9B21AD5A157EAFE10004AFC8 /* Color ID-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Color ID-Info.plist"; sourceTree = "<group>"; };
 		9B21AD5C157EAFE10004AFC8 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		9B21AD5E157EAFE10004AFC8 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
-		9B21AD60157EAFE10004AFC8 /* Color ID-Prefix.pch */ = {isa = PBXFileReference; path = "Color ID-Prefix.pch"; sourceTree = "<group>"; };
-		9B21AD61157EAFE10004AFC8 /* ColorAppDelegate.h */ = {isa = PBXFileReference; path = ColorAppDelegate.h; sourceTree = "<group>"; };
+		9B21AD60157EAFE10004AFC8 /* Color ID-Prefix.pch */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Color ID-Prefix.pch"; sourceTree = "<group>"; };
+		9B21AD61157EAFE10004AFC8 /* ColorAppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ColorAppDelegate.h; sourceTree = "<group>"; };
 		9B21AD62157EAFE10004AFC8 /* ColorAppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ColorAppDelegate.m; sourceTree = "<group>"; };
 		9B21AD65157EAFE10004AFC8 /* en */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = en; path = en.lproj/MainStoryboard_iPhone.storyboard; sourceTree = "<group>"; };
 		9B21AD68157EAFE10004AFC8 /* en */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = en; path = en.lproj/MainStoryboard_iPad.storyboard; sourceTree = "<group>"; };
-		9B21AD6A157EAFE10004AFC8 /* ColorViewController.h */ = {isa = PBXFileReference; path = ColorViewController.h; sourceTree = "<group>"; };
+		9B21AD6A157EAFE10004AFC8 /* ColorViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ColorViewController.h; sourceTree = "<group>"; };
 		9B21AD6B157EAFE10004AFC8 /* ColorViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ColorViewController.m; sourceTree = "<group>"; };
 		9B21AD72157EAFE20004AFC8 /* Color IDTests.octest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Color IDTests.octest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9B21AD73157EAFE20004AFC8 /* SenTestingKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SenTestingKit.framework; path = Library/Frameworks/SenTestingKit.framework; sourceTree = DEVELOPER_DIR; };
-		9B21AD7B157EAFE20004AFC8 /* Color IDTests-Info.plist */ = {isa = PBXFileReference; path = "Color IDTests-Info.plist"; sourceTree = "<group>"; };
+		9B21AD7B157EAFE20004AFC8 /* Color IDTests-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Color IDTests-Info.plist"; sourceTree = "<group>"; };
 		9B21AD7D157EAFE20004AFC8 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		9B21AD7F157EAFE20004AFC8 /* Color_IDTests.h */ = {isa = PBXFileReference; path = Color_IDTests.h; sourceTree = "<group>"; };
+		9B21AD7F157EAFE20004AFC8 /* Color_IDTests.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Color_IDTests.h; sourceTree = "<group>"; };
 		9B21AD80157EAFE20004AFC8 /* Color_IDTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Color_IDTests.m; sourceTree = "<group>"; };
+		9B21AD8E157EB0F40004AFC8 /* Logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Logo.png; sourceTree = "<group>"; };
+		9B21AD90157EB10D0004AFC8 /* help.css */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.css; path = help.css; sourceTree = "<group>"; };
+		9B21AD91157EB10D0004AFC8 /* help.html */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.html; path = help.html; sourceTree = "<group>"; };
+		9B21AD94157EB10D0004AFC8 /* Wheels.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Wheels.png; sourceTree = "<group>"; };
+		9B21AD9A157F03750004AFC8 /* libTestFlight.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libTestFlight.a; sourceTree = "<group>"; };
+		9B21AD9B157F03750004AFC8 /* README.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = README.txt; sourceTree = "<group>"; };
+		9B21AD9C157F03750004AFC8 /* release_notes.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = release_notes.txt; sourceTree = "<group>"; };
+		9B21AD9D157F03750004AFC8 /* TestFlight.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TestFlight.h; sourceTree = "<group>"; };
+		9B21ADA1157F03980004AFC8 /* libz.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libz.dylib; path = usr/lib/libz.dylib; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -61,9 +84,11 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B21ADA2157F03980004AFC8 /* libz.dylib in Frameworks */,
 				9B21AD53157EAFE10004AFC8 /* UIKit.framework in Frameworks */,
 				9B21AD55157EAFE10004AFC8 /* Foundation.framework in Frameworks */,
 				9B21AD57157EAFE10004AFC8 /* CoreGraphics.framework in Frameworks */,
+				9B21AD9E157F03750004AFC8 /* libTestFlight.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -83,6 +108,7 @@
 		9B21AD43157EAFE00004AFC8 = {
 			isa = PBXGroup;
 			children = (
+				9B21ADA1157F03980004AFC8 /* libz.dylib */,
 				9B21AD58157EAFE10004AFC8 /* Color ID */,
 				9B21AD79157EAFE20004AFC8 /* Color IDTests */,
 				9B21AD51157EAFE10004AFC8 /* Frameworks */,
@@ -115,10 +141,19 @@
 			children = (
 				9B21AD61157EAFE10004AFC8 /* ColorAppDelegate.h */,
 				9B21AD62157EAFE10004AFC8 /* ColorAppDelegate.m */,
+				9B21AD90157EB10D0004AFC8 /* help.css */,
+				9B21AD91157EB10D0004AFC8 /* help.html */,
+				9B21AD94157EB10D0004AFC8 /* Wheels.png */,
+				9B21AD8E157EB0F40004AFC8 /* Logo.png */,
 				9B21AD64157EAFE10004AFC8 /* MainStoryboard_iPhone.storyboard */,
 				9B21AD67157EAFE10004AFC8 /* MainStoryboard_iPad.storyboard */,
 				9B21AD6A157EAFE10004AFC8 /* ColorViewController.h */,
 				9B21AD6B157EAFE10004AFC8 /* ColorViewController.m */,
+				9B1CAFB515955300005DBE86 /* ColorNamePickerViewController.h */,
+				9B1CAFB615955300005DBE86 /* ColorNamePickerViewController.m */,
+				9B1CAFB9159559A4005DBE86 /* UIColor+Naming.h */,
+				9B1CAFBA159559A4005DBE86 /* UIColor+Naming.m */,
+				9B21AD99157F03740004AFC8 /* TestFlightSDK1 */,
 				9B21AD59157EAFE10004AFC8 /* Supporting Files */,
 			);
 			path = "Color ID";
@@ -152,6 +187,17 @@
 				9B21AD7C157EAFE20004AFC8 /* InfoPlist.strings */,
 			);
 			name = "Supporting Files";
+			sourceTree = "<group>";
+		};
+		9B21AD99157F03740004AFC8 /* TestFlightSDK1 */ = {
+			isa = PBXGroup;
+			children = (
+				9B21AD9A157F03750004AFC8 /* libTestFlight.a */,
+				9B21AD9B157F03750004AFC8 /* README.txt */,
+				9B21AD9C157F03750004AFC8 /* release_notes.txt */,
+				9B21AD9D157F03750004AFC8 /* TestFlight.h */,
+			);
+			path = TestFlightSDK1;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -229,6 +275,12 @@
 				9B21AD5D157EAFE10004AFC8 /* InfoPlist.strings in Resources */,
 				9B21AD66157EAFE10004AFC8 /* MainStoryboard_iPhone.storyboard in Resources */,
 				9B21AD69157EAFE10004AFC8 /* MainStoryboard_iPad.storyboard in Resources */,
+				9B21AD8F157EB0F40004AFC8 /* Logo.png in Resources */,
+				9B21AD95157EB10D0004AFC8 /* help.css in Resources */,
+				9B21AD96157EB10D0004AFC8 /* help.html in Resources */,
+				9B21AD98157EB10D0004AFC8 /* Wheels.png in Resources */,
+				9B21AD9F157F03750004AFC8 /* README.txt in Resources */,
+				9B21ADA0157F03750004AFC8 /* release_notes.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -266,6 +318,8 @@
 				9B21AD5F157EAFE10004AFC8 /* main.m in Sources */,
 				9B21AD63157EAFE10004AFC8 /* ColorAppDelegate.m in Sources */,
 				9B21AD6C157EAFE10004AFC8 /* ColorViewController.m in Sources */,
+				9B1CAFB715955300005DBE86 /* ColorNamePickerViewController.m in Sources */,
+				9B1CAFBB159559A4005DBE86 /* UIColor+Naming.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -329,6 +383,7 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ARCHS = "$(ARCHS_STANDARD_32_BIT)";
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "iPhone Distribution: Christopher Danilek";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
@@ -344,6 +399,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 5.1;
+				PROVISIONING_PROFILE = "A40A485B-48B3-4E4D-9474-82DC208541B8";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -355,6 +411,7 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ARCHS = "$(ARCHS_STANDARD_32_BIT)";
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "iPhone Distribution: Christopher Danilek";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
@@ -364,6 +421,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 5.1;
 				OTHER_CFLAGS = "-DNS_BLOCK_ASSERTIONS=1";
+				PROVISIONING_PROFILE = "A40A485B-48B3-4E4D-9474-82DC208541B8";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
@@ -376,6 +434,10 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Color ID/Color ID-Prefix.pch";
 				INFOPLIST_FILE = "Color ID/Color ID-Info.plist";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"$(SRCROOT)/Color ID/TestFlightSDK1\"",
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				WRAPPER_EXTENSION = app;
 			};
@@ -387,6 +449,10 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Color ID/Color ID-Prefix.pch";
 				INFOPLIST_FILE = "Color ID/Color ID-Info.plist";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"$(SRCROOT)/Color ID/TestFlightSDK1\"",
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				WRAPPER_EXTENSION = app;
 			};
@@ -445,6 +511,7 @@
 				9B21AD86157EAFE20004AFC8 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
 		};
 		9B21AD87157EAFE20004AFC8 /* Build configuration list for PBXNativeTarget "Color IDTests" */ = {
 			isa = XCConfigurationList;
@@ -453,6 +520,7 @@
 				9B21AD89157EAFE20004AFC8 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
