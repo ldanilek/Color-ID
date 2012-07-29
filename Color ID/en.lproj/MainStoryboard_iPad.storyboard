@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="1.1" toolsVersion="2182" systemVersion="11E53" targetRuntime="iOS.CocoaTouch.iPad" propertyAccessControl="none" initialViewController="2">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="2.0" toolsVersion="2809" systemVersion="11E53" targetRuntime="iOS.CocoaTouch.iPad" propertyAccessControl="none" initialViewController="2">
     <dependencies>
-        <deployment defaultVersion="1296" identifier="iOS"/>
-        <development defaultVersion="4200" identifier="xcode"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="1181"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="1884"/>
     </dependencies>
     <scenes>
         <!--Color View Controller-->
         <scene sceneID="4">
             <objects>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="3" sceneMemberID="firstResponder"/>
                 <viewController id="2" customClass="ColorViewController" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="GCC-Tt-otO">
                         <rect key="frame" x="0.0" y="20" width="768" height="1004"/>
@@ -19,12 +16,12 @@
                                 <rect key="frame" x="0.0" y="0.0" width="768" height="860"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 <subviews>
-                                    <view contentMode="scaleToFill" id="c5U-Fs-4CC">
-                                        <rect key="frame" x="0.0" y="0.0" width="768" height="860"/>
-                                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                    <view contentMode="scaleToFill" id="1f3-Bz-RM3">
+                                        <rect key="frame" x="192" y="215" width="384" height="430"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                         <subviews>
                                             <imageView userInteractionEnabled="NO" contentMode="scaleToFill" id="tjr-lU-C4x">
-                                                <rect key="frame" x="0.0" y="0.0" width="768" height="860"/>
+                                                <rect key="frame" x="-192" y="-215" width="768" height="860"/>
                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             </imageView>
                                         </subviews>
@@ -32,26 +29,31 @@
                                     </view>
                                 </subviews>
                             </scrollView>
-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" text="Red:" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="10" id="LUA-xN-bwz">
+                            <view contentMode="scaleToFill" id="c5U-Fs-4CC" customClass="ColorImageView">
+                                <rect key="frame" x="0.0" y="0.0" width="768" height="859"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="calibratedWhite"/>
+                            </view>
+                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="10" text="Red:" textAlignment="right" autoshrinkMode="minimumFontSize" id="LUA-xN-bwz">
                                 <rect key="frame" x="7" y="867" width="52" height="21"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
-                                <color key="textColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                 <nil key="highlightedColor"/>
+                                <color key="textColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
                             </label>
-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" text="Green:" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="10" id="Qll-wM-ldU">
+                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="10" text="Green:" autoshrinkMode="minimumFontSize" id="Qll-wM-ldU">
                                 <rect key="frame" x="7" y="896" width="52" height="21"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
-                                <color key="textColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                 <nil key="highlightedColor"/>
+                                <color key="textColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
                             </label>
-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" text="Blue:" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="10" id="vxC-6J-RPX">
+                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="10" text="Blue:" textAlignment="right" autoshrinkMode="minimumFontSize" id="vxC-6J-RPX">
                                 <rect key="frame" x="7" y="925" width="52" height="21"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
-                                <color key="textColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                 <nil key="highlightedColor"/>
+                                <color key="textColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
                             </label>
                             <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" id="OQg-sZ-h6R">
                                 <rect key="frame" x="118" y="867" width="632" height="23"/>
@@ -89,12 +91,12 @@
                                     <action selector="setColorImage:" destination="2" eventType="touchUpInside" id="EgV-yh-sA3"/>
                                 </connections>
                             </button>
-                            <textField opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" text="Color" borderStyle="bezel" textAlignment="center" minimumFontSize="17" id="aa6-T7-ifB">
+                            <textField opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="bezel" minimumFontSize="17" text="Color" textAlignment="center" id="aa6-T7-ifB">
                                 <rect key="frame" x="176" y="954" width="538" height="37"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                 <color key="backgroundColor" red="0.50647239960000001" green="0.50225250909999997" blue="0.50558850359999996" alpha="1" colorSpace="calibratedRGB"/>
-                                <fontDescription key="fontDescription" name="MarkerFelt-Wide" family="Marker Felt" pointSize="26"/>
                                 <textInputTraits key="textInputTraits"/>
+                                <fontDescription key="fontDescription" name="MarkerFelt-Wide" family="Marker Felt" pointSize="26"/>
                                 <connections>
                                     <outlet property="delegate" destination="2" id="5aq-Z6-ygb"/>
                                 </connections>
@@ -114,26 +116,26 @@
                                     <action selector="help:" destination="2" eventType="touchUpInside" id="ezP-hc-3FF"/>
                                 </connections>
                             </button>
-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" text="50%" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="10" id="0Hd-5Y-r5S">
-                                <rect key="frame" x="44" y="867" width="73" height="21"/>
+                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="10" text="50%" autoshrinkMode="minimumFontSize" id="0Hd-5Y-r5S">
+                                <rect key="frame" x="65" y="867" width="50" height="21"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <nil key="highlightedColor"/>
                                 <color key="textColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
-                                <nil key="highlightedColor"/>
-                            </label>
-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" text="50%" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="10" id="3tN-ch-KLp">
-                                <rect key="frame" x="59" y="896" width="58" height="21"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="17"/>
-                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="calibratedWhite"/>
-                                <nil key="highlightedColor"/>
                             </label>
-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" text="50%" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="10" id="wrC-1p-ZpF">
-                                <rect key="frame" x="44" y="927" width="73" height="21"/>
+                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="10" text="50%" autoshrinkMode="minimumFontSize" id="3tN-ch-KLp">
+                                <rect key="frame" x="65" y="896" width="50" height="21"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
-                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="calibratedWhite"/>
                                 <nil key="highlightedColor"/>
+                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="calibratedWhite"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                            </label>
+                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="10" text="50%" autoshrinkMode="minimumFontSize" id="wrC-1p-ZpF">
+                                <rect key="frame" x="65" y="927" width="50" height="21"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <nil key="highlightedColor"/>
+                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="calibratedWhite"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
                             </label>
                         </subviews>
                         <color key="backgroundColor" white="0.0" alpha="1" colorSpace="calibratedWhite"/>
@@ -143,7 +145,8 @@
                         <outlet property="blueSlider" destination="G7w-ak-Dwn" id="VRj-1c-9kJ"/>
                         <outlet property="greenLabel" destination="3tN-ch-KLp" id="feg-jf-2Jo"/>
                         <outlet property="greenSlider" destination="NM8-u8-9Lj" id="gol-cF-BTu"/>
-                        <outlet property="imageCoverView" destination="c5U-Fs-4CC" id="Kz1-fX-ODH"/>
+                        <outlet property="imageCoverView" destination="1f3-Bz-RM3" id="0PX-KA-Map"/>
+                        <outlet property="imageDrawView" destination="c5U-Fs-4CC" id="4SC-DO-x3a"/>
                         <outlet property="imageView" destination="tjr-lU-C4x" id="KYh-7d-ONI"/>
                         <outlet property="nameField" destination="aa6-T7-ifB" id="IHv-IU-92V"/>
                         <outlet property="redLabel" destination="0Hd-5Y-r5S" id="U80-S1-eBp"/>
@@ -151,14 +154,15 @@
                         <outlet property="scrollView" destination="6bs-Dx-Mre" id="f8t-SK-fGb"/>
                         <outlet property="selectImageButton" destination="XoD-Rj-5wz" id="pbF-ze-mOV"/>
                         <segue destination="LQh-6k-SRB" kind="modal" identifier="Search Color" id="1c0-f6-E5x"/>
+                        <segue destination="4zj-Zt-aGd" kind="modal" identifier="Wheel" modalTransitionStyle="flipHorizontal" id="N0H-qg-b9m"/>
                     </connections>
                 </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="3" sceneMemberID="firstResponder"/>
             </objects>
         </scene>
         <!--Color Name Picker View Controller-->
         <scene sceneID="zWg-Y8-tnn">
             <objects>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="a7b-ME-ZvF" userLabel="First Responder" sceneMemberID="firstResponder"/>
                 <viewController id="LQh-6k-SRB" customClass="ColorNamePickerViewController" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="BWU-MR-MIB">
                         <rect key="frame" x="0.0" y="20" width="768" height="1004"/>
@@ -189,11 +193,55 @@
                         <outlet property="searchResultsTableView" destination="bcy-L2-hf4" id="aY6-bb-QQT"/>
                     </connections>
                 </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="a7b-ME-ZvF" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="900" y="-283"/>
         </scene>
+        <!--View Controller-->
+        <scene sceneID="ziG-Q1-3ed">
+            <objects>
+                <viewController id="JWC-xx-jEB" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="l6c-hH-cvp">
+                        <rect key="frame" x="0.0" y="64" width="768" height="960"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" id="U1m-z3-sVW" customClass="ColorWheelView">
+                                <rect key="frame" x="0.0" y="0.0" width="768" height="960"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="calibratedWhite"/>
+                            </view>
+                        </subviews>
+                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="calibratedWhite"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="oTV-mf-NaE"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="iWj-tA-Zb8" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2179" y="1243"/>
+        </scene>
+        <!--Navigation Controller-->
+        <scene sceneID="TqB-3a-b7E">
+            <objects>
+                <navigationController id="4zj-Zt-aGd" sceneMemberID="viewController">
+                    <toolbarItems/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="UV3-aF-4C3">
+                        <rect key="frame" x="0.0" y="0.0" width="768" height="44"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <nil name="viewControllers"/>
+                    <connections>
+                        <segue destination="JWC-xx-jEB" kind="relationship" relationship="rootViewController" id="jyE-Zf-UEb"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="7Xh-hg-J91" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1205" y="1243"/>
+        </scene>
     </scenes>
     <classes>
+        <class className="ColorImageView" superclassName="UIView">
+            <source key="sourceIdentifier" type="project" relativePath="./Classes/ColorImageView.h"/>
+        </class>
         <class className="ColorNamePickerViewController" superclassName="UIViewController">
             <source key="sourceIdentifier" type="project" relativePath="./Classes/ColorNamePickerViewController.h"/>
             <relationships>
@@ -204,6 +252,7 @@
         <class className="ColorViewController" superclassName="UIViewController">
             <source key="sourceIdentifier" type="project" relativePath="./Classes/ColorViewController.h"/>
             <relationships>
+                <relationship kind="action" name="help:"/>
                 <relationship kind="action" name="setColorImage:" candidateClass="UIButton"/>
                 <relationship kind="action" name="sliderMoved:" candidateClass="UISlider"/>
                 <relationship kind="outlet" name="blueLabel" candidateClass="UILabel"/>
@@ -211,6 +260,7 @@
                 <relationship kind="outlet" name="greenLabel" candidateClass="UILabel"/>
                 <relationship kind="outlet" name="greenSlider" candidateClass="UISlider"/>
                 <relationship kind="outlet" name="imageCoverView" candidateClass="UIView"/>
+                <relationship kind="outlet" name="imageDrawView" candidateClass="ColorImageView"/>
                 <relationship kind="outlet" name="imageView" candidateClass="UIImageView"/>
                 <relationship kind="outlet" name="nameField" candidateClass="UITextField"/>
                 <relationship kind="outlet" name="redLabel" candidateClass="UILabel"/>
@@ -218,6 +268,9 @@
                 <relationship kind="outlet" name="scrollView" candidateClass="UIScrollView"/>
                 <relationship kind="outlet" name="selectImageButton" candidateClass="UIButton"/>
             </relationships>
+        </class>
+        <class className="ColorWheelView" superclassName="UIView">
+            <source key="sourceIdentifier" type="project" relativePath="./Classes/ColorWheelView.h"/>
         </class>
     </classes>
     <simulatedMetricsContainer key="defaultSimulatedMetrics">

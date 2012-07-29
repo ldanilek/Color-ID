@@ -7,12 +7,11 @@
 //
 
 #import <UIKit/UIKit.h>
+#import "ColorImageView.h"
 
-@interface ColorViewController : UIViewController <UINavigationControllerDelegate, UIImagePickerControllerDelegate, UIActionSheetDelegate, UITextFieldDelegate, UIAlertViewDelegate>
+@interface ColorViewController : UIViewController <UINavigationControllerDelegate, UIImagePickerControllerDelegate, UIActionSheetDelegate, UITextFieldDelegate, UIScrollViewDelegate>
 
-+ (NSString *)nameOfColorWithRed:(CGFloat)red blue:(CGFloat)blue green:(CGFloat)green;
 + (BOOL)colorBlind;
-+ (NSDictionary *)colors;
 - (void)displayColor:(UIColor *)color;
 @property (retain) IBOutlet UISlider *redSlider;
 @property (retain) IBOutlet UISlider *greenSlider;
@@ -25,11 +24,10 @@
 @property (retain) IBOutlet UIImageView *imageView;
 @property (retain, nonatomic) UIImage *image;
 @property (retain) IBOutlet UIView *imageCoverView;
+@property (strong, nonatomic) IBOutlet ColorImageView *imageDrawView;
 @property (retain) IBOutlet UIScrollView *scrollView;
 @property (weak) IBOutlet UIButton *selectImageButton;
 - (IBAction)setColorImage:(UIButton *)sender;
-+ (CGContextRef)createARGBBitmapContextFromImage:(CGImageRef)inImage;
-+ (UIColor*) getPixelColorAtLocation:(CGPoint)point inImage:(UIImage *)colorImage;
 - (IBAction)sliderMoved:(UISlider *)sender;
 
 @property (strong) UIPopoverController *popover;

@@ -9,20 +9,40 @@
 #import "ColorViewController.h"
 #import "ColorNamePickerViewController.h"
 #import "UIColor+Naming.h"
+#import "UIImage+Color.h"
 
-@interface ColorViewController () <ColorSearchDelegate>
+static void checkpoint(NSString *checkpointName) {
+    if (BETA_TESTING) {
+        [TestFlight passCheckpoint:checkpointName];
+    }
+}
 
+@interface ColorViewController () <ColorSearchDelegate> {
+    BOOL presentedWheel;
+}
 @end
 
 @implementation ColorViewController
 
+@synthesize scrollView=_scrollView;
+@synthesize imageDrawView=_imageDrawView;
+
 - (void)colorSearch:(ColorNamePickerViewController *)search pickedColor:(NSString *)colorSearchName {
     UIColor *color = [UIColor colorNamed:colorSearchName];
+    self.imageDrawView.drawCrosshairs=NO;
     [self displayColor:color];
     [self dismissModalViewControllerAnimated:YES];
 }
 
-@synthesize image;
+- (void)cancelSearch:(ColorNamePickerViewController *)search withPartialColor:(NSString *)colorName {
+    if (colorName.length) {
+        UIColor *color = [UIColor closestColorToName:colorName];
+        [self displayColor:color];
+        self.imageDrawView.drawCrosshairs=NO;
+    }
+    [self dismissModalViewControllerAnimated:YES];
+}
+
 @synthesize imageView;
 
 - (UIImage *)image
@@ -34,20 +54,11 @@
 {
     UIImage *newImage = [info objectForKey:UIImagePickerControllerEditedImage];
     if (!newImage) newImage = [info objectForKey:UIImagePickerControllerOriginalImage];
-    //double convertWidthToHeight = newImage.size.height/newImage.size.width;
-    //double width =[[UIScreen mainScreen] bounds].size.width;
-    self.imageView.image=newImage;
-    self.imageCoverView.frame=CGRectMake(0, 0, newImage.size.width, newImage.size.height);//CGRectMake(0, 0, width, width*convertWidthToHeight);
-    self.imageView.frame=self.imageCoverView.bounds;
-    self.scrollView.contentSize=self.imageCoverView.bounds.size;
-    //self.imageCoverView.contentSize=self.imageView.frame.size;
-#if BETA_TESTING
-    [TestFlight passCheckpoint:@"Took or chose picture"];
-#endif
+    self.image=newImage;
+    checkpoint(@"Took or chose picture");
     [self dismissModalViewControllerAnimated:YES];
 }
 
-@synthesize scrollView;
 @synthesize selectImageButton=_selectImageButton;
 
 - (void)pickerForCamera:(BOOL)camera
@@ -92,113 +103,17 @@
 - (IBAction)setColorImage:(UIButton *)sender
 {
     [sender setTitle:@"Change Picture" forState:UIControlStateNormal];
-    UIActionSheet *actionSheet = [[UIActionSheet alloc] initWithTitle:@"Select Source" delegate:self cancelButtonTitle:@"Cancel" destructiveButtonTitle:nil otherButtonTitles:@"Camera", @"Photo Library", nil];
-    if (UI_USER_INTERFACE_IDIOM()==UIUserInterfaceIdiomPad) {
-        [actionSheet showFromRect:self.selectImageButton.frame inView:self.view animated:YES];
+    if ([UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypeCamera]) {
+        UIActionSheet *actionSheet = [[UIActionSheet alloc] initWithTitle:@"Select Source" delegate:self cancelButtonTitle:@"Cancel" destructiveButtonTitle:nil otherButtonTitles:@"Camera", @"Photo Library", nil];
+        if (UI_USER_INTERFACE_IDIOM()==UIUserInterfaceIdiomPad) {
+            [actionSheet showFromRect:self.selectImageButton.frame inView:self.view animated:YES];
+        } else {
+            [actionSheet showInView:self.view];
+        }
     } else {
-        [actionSheet showInView:self.view];
+        [self pickerForCamera:NO];
     }
-}
-
-+ (UIColor*) getPixelColorAtLocation:(CGPoint)point inImage:(UIImage *)colorImage{
-	UIColor* color = nil;
-	CGImageRef inImage = colorImage.CGImage;
     
-    CGFloat x = 1.0;
-    if ([colorImage respondsToSelector:@selector(scale)]) x = colorImage.scale;
-	// Create off screen bitmap context to draw the image into. Format ARGB is 4 bytes for each pixel: Alpa, Red, Green, Blue
-	CGContextRef cgctx = [self.class createARGBBitmapContextFromImage:inImage];
-	if (cgctx == NULL) { return nil; /* error */ }
-    
-    size_t w = CGImageGetWidth(inImage);
-	size_t h = CGImageGetHeight(inImage);
-	CGRect rect = {{0,0},{w,h}}; 
-    
-	// Draw the image to the bitmap context. Once we draw, the memory
-	// allocated for the context for rendering will then contain the
-	// raw image data in the specified color space.
-	CGContextDrawImage(cgctx, rect, inImage); 
-    
-	// Now we can get a pointer to the image data associated with the bitmap
-	// context.
-	unsigned char* data = CGBitmapContextGetData (cgctx);
-	if (data != NULL) {
-		//offset locates the pixel in the data from x,y.
-		//4 for 4 bytes of data per pixel, w is width of one row of data.
-		int offset = 4*((w*round(point.y))+round(point.x))*x;
-		int alpha =  data[offset];
-		int red = data[offset+1];
-		int green = data[offset+2];
-		int blue = data[offset+3];
-		NSLog(@"offset: %i colors: RGB A %i %i %i  %i",offset,red,green,blue,alpha);
-		color = [UIColor colorWithRed:(red/255.0f) green:(green/255.0f) blue:(blue/255.0f) alpha:(alpha/255.0f)];
-	}
-    
-	// When finished, release the context
-	CGContextRelease(cgctx);
-	// Free image data memory for the context
-	if (data) { free(data); }
-    
-	return color;
-}
-
-+ (CGContextRef)createARGBBitmapContextFromImage:(CGImageRef)inImage {
-    
-	CGContextRef    context = NULL;
-	CGColorSpaceRef colorSpace;
-	void *          bitmapData;
-	int             bitmapByteCount;
-	int             bitmapBytesPerRow;
-    
-	// Get image width, height. We'll use the entire image.
-	size_t pixelsWide = CGImageGetWidth(inImage);
-	size_t pixelsHigh = CGImageGetHeight(inImage);
-    
-	// Declare the number of bytes per row. Each pixel in the bitmap in this
-	// example is represented by 4 bytes; 8 bits each of red, green, blue, and
-	// alpha.
-	bitmapBytesPerRow   = (pixelsWide * 4);
-	bitmapByteCount     = (bitmapBytesPerRow * pixelsHigh);
-    
-	// Use the generic RGB color space.
-	colorSpace = CGColorSpaceCreateDeviceRGB();
-	if (colorSpace == NULL)
-	{
-		fprintf(stderr, "Error allocating color space\n");
-		return NULL;
-	}
-    
-	// Allocate memory for image data. This is the destination in memory
-	// where any drawing to the bitmap context will be rendered.
-	bitmapData = malloc( bitmapByteCount );
-	if (bitmapData == NULL)
-	{
-		fprintf (stderr, "Memory not allocated!");
-		CGColorSpaceRelease( colorSpace );
-		return NULL;
-	}
-    
-	// Create the bitmap context. We want pre-multiplied ARGB, 8-bits
-	// per component. Regardless of what the source image format is
-	// (CMYK, Grayscale, and so on) it will be converted over to the format
-	// specified here by CGBitmapContextCreate.
-	context = CGBitmapContextCreate (bitmapData,
-									 pixelsWide,
-									 pixelsHigh,
-									 8,      // bits per component
-									 bitmapBytesPerRow,
-									 colorSpace,
-									 kCGImageAlphaPremultipliedFirst);
-	if (context == NULL)
-	{
-		free (bitmapData);
-		fprintf (stderr, "Context not created!");
-	}
-    
-	// Make sure and release colorspace before returning
-	CGColorSpaceRelease( colorSpace );
-    
-	return context;
 }
 
 - (void)didReceiveMemoryWarning
@@ -211,12 +126,11 @@
 
 - (void)analyzeTap:(UITapGestureRecognizer *)tap
 {
-    if (CGRectContainsPoint(self.imageView.frame, [tap locationInView:self.imageCoverView])) {
-        CGPoint point = [tap locationInView:self.imageView];
-        UIColor *color = [self.class getPixelColorAtLocation:point inImage:self.imageView.image];
-        [self displayColor:color];
-    }
-    
+    CGPoint point = [tap locationInView:self.imageView];
+    self.imageDrawView.locationOfInterest=[tap locationInView:self.imageDrawView];
+    self.imageDrawView.drawCrosshairs=YES;
+    UIColor *color = [self.imageView.image pixelColorAtPoint:point];
+    [self displayColor:color];
 }
 
 - (void)displayColor:(UIColor *)color
@@ -242,7 +156,7 @@
     self.blueLabel.text=[self.blueLabel.text stringByAppendingString:@"%"];
     if (brightness>.5) nameField.textColor=[UIColor blackColor];
     else nameField.textColor=[UIColor whiteColor];
-    nameField.text = [self.class nameOfColorWithRed:red blue:blue green:green];
+    nameField.text = [color name];
 }
 
 - (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender {
@@ -250,6 +164,11 @@
         ColorNamePickerViewController *searchViewController = segue.destinationViewController;
         searchViewController.colorOptions=[NSSet setWithArray:[[UIColor searchColors] allKeys]];
         searchViewController.delegate=self;
+    } else if ([segue.identifier isEqualToString:@"Wheel"]) {
+        UINavigationController *controller = segue.destinationViewController;
+        UIViewController *view = [[controller viewControllers] lastObject];
+        view.title=@"Color Wheel";
+        view.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(dismissModalViewControllerAnimated:)];
     }
 }
 
@@ -260,156 +179,49 @@
     return NO;
 }
 
-- (void)alertView:(UIAlertView *)alertView clickedButtonAtIndex:(NSInteger)buttonIndex
-{
-    NSString *title = [alertView buttonTitleAtIndex:buttonIndex];
-    if ([title isEqualToString:@"Try Again"]) {
-        self.nameField.text=@"";
-    } else if ([title isEqualToString:@"Cancel"]) {
-        [self displayColor:self.nameField.backgroundColor];
-        self.nameField.frame = CGRectMake(160, 411, 129, 37);
-    }
-}
-
 + (BOOL)colorBlind
 {
     return [[[NSUserDefaults standardUserDefaults] objectForKey:@"ColorBlind"] boolValue];
 }
 
-+ (int)percentExactness
-{
-    if (![self.class colorBlind]) {
-        return 60;
-    } else {
-        return 50;
-    }
-}
-
-+ (int)close:(double)number to:(double)othernumber//returns probability 1-100
-{
-    double subtraction = number-othernumber;
-    double positiveSubtraction = subtraction;
-    if (subtraction<0) positiveSubtraction*=-1;
-    //positiveSubtraction*=CLOSENESS;
-    if (positiveSubtraction==0) {
-        return 100;
-    }
-    
-    double percent = 100*pow(positiveSubtraction-1, 2);
-    if (percent>100) percent=100;
-    return percent;
-}
-
-+ (NSString *)darkness:(double)number//for primaries
-{
-    if (number<.3) return @"very dark ";
-    else if (number<.5) return @"dark ";
-    else if (number<.8) return @"";
-    else return @"light ";
-}
-
-+ (NSString *)darkOrLight:(double)number//changed specific color, input change from specific
-{
-    if (number<-.6) return @"very dark ";
-    else if (number<-.2) return @"dark ";
-    else if (number<.2) return @"";
-    else if (number<.6) return @"light ";
-    else return @"very light ";
-}
-
-+ (NSString *)grayShade:(double)number//changed specific color, input change from specific
-{
-    if (number<.2) return @"very dark ";
-    else if (number<.4) return @"dark ";
-    else if (number<.6) return @"";
-    else if (number<.8) return @"light ";
-    else return @"very light";
-}
-
-#define GRAY .1
-
-+ (BOOL)gray:(double)red color:(double)green values:(double)blue
-{
-    double firstdifference = green-red;
-    double seconddifference = blue-red;
-    double thirddifference = blue-green;
-    if (firstdifference<0) firstdifference*=-1;
-    if (seconddifference<0) seconddifference*=-1;
-    if (thirddifference<0) thirddifference*=-1;
-    return ((thirddifference<GRAY)&&(seconddifference<GRAY)&&(thirddifference<GRAY));
-}
-
-+ (NSString *)nameOfColorWithRed:(CGFloat)red blue:(CGFloat)blue green:(CGFloat)green//from 0-1
-{
-    NSString *name = @"Unknown";
-    
-    
-    if (red<.2){
-        if (green<.2) {
-            if (blue<.2) {
-                return @"black";
-            } else {
-                return [[self darkness:blue] stringByAppendingString:@"blue"];
-            }
-        } else {
-            if (blue<.2) return [[self darkness:green] stringByAppendingString:@"green"];
-        }
-    } else {
-        if ((green<.2)&&(blue<.2)) return [[self darkness:red] stringByAppendingString:@"red"];
-    }
-    
-    double (^average)(double, double, double)=^(double one, double two, double three) {
-        return (one+two+three)/3;
-    };
-    
-    if ((red>.85)&&(green>.85)&&(blue>.85)) return @"white";
-    
-    if ([self.class gray:red color:green values:blue]) {
-        return [[self.class darkOrLight:red] stringByAppendingString:@"gray"];
-    }
-    
-    double compare = [self percentExactness]*3;
-    NSDictionary *colors = [NSDictionary dictionaryWithDictionary:[self colors]];
-    
-    for (NSString *color in colors) {
-        NSArray *colorArray = [colors objectForKey:color];
-        double redColor = [[colorArray objectAtIndex:0] doubleValue];
-        double greenColor = [[colorArray objectAtIndex:1] doubleValue];
-        double blueColor = [[colorArray objectAtIndex:2] doubleValue];
-        double change = 0;
-        while (average(redColor, greenColor, blueColor)>average(red, green, blue)) {
-            redColor-=.01;
-            greenColor-=.01;
-            blueColor-=.01;
-            change-=.01;
-        }
-        while (average(redColor, greenColor, blueColor)<average(red, green, blue)) {
-            redColor+=.01;
-            greenColor+=.01;
-            blueColor+=.01;
-            change+=.01;
-        }
-        int probability = [self close:redColor to:red]+[self close:greenColor to:green]+[self close:blueColor to:blue];
-        if ((probability)>compare) {
-            compare=probability;
-            name=[[self darkOrLight:change] stringByAppendingString:color];
-        }
-    }
-    return name;
-}
-
 #pragma mark - View lifecycle
+
+- (void)setImage:(UIImage *)image {
+    self.scrollView.zoomScale=1;
+    self.scrollView.clipsToBounds=YES;
+    self.imageView.image=image;
+    self.imageCoverView.frame=CGRectMake(0, 0, image.size.width, image.size.height);
+    self.imageView.frame=self.imageCoverView.bounds;
+    self.scrollView.contentSize=self.imageCoverView.bounds.size;
+}
+
+- (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView {
+    self.imageDrawView.drawCrosshairs=NO;
+    return self.imageCoverView;
+}
+
+- (void)scrollViewDidScroll:(UIScrollView *)scrollView {
+    /*
+    CGPoint point = [scrollView.pinchGestureRecognizer locationInView:self.imageDrawView];
+    double scale = [scrollView.pinchGestureRecognizer scale];
+    NSLog(@"Scale %g", scale);
+    [self.imageDrawView zoom:scale aroundPoint:point];
+     */
+    self.imageDrawView.offsetOfImageView=scrollView.contentOffset;
+}
 
 - (void)viewDidLoad
 {
+    self.scrollView.delegate=self;
+    self.scrollView.maximumZoomScale=6;
+    self.scrollView.minimumZoomScale=.3;
+    self.scrollView.bouncesZoom=YES;
+    self.scrollView.bounces=YES;
     UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(analyzeTap:)];
     [self.imageCoverView addGestureRecognizer:tap];
     [super viewDidLoad];
-    UIImage *newImage = [UIImage imageNamed:@"Wheels.png"];
-    self.imageView.image=newImage;
-    self.imageCoverView.frame=CGRectMake(0, 0, newImage.size.width, newImage.size.height);
-    self.imageView.frame=self.imageCoverView.bounds;
-    self.scrollView.contentSize=self.imageCoverView.bounds.size;
+    UIImage *newImage = [UIImage imageNamed:@"ColorIcon.png"];
+    self.image=newImage;
     [self sliderMoved:nil];
 }
 
@@ -422,34 +234,12 @@
     }
 }
 
-+ (NSDictionary *)colors//highestBrightness
-{//red, green, blue
-    NSMutableDictionary *colorDictionary = [NSMutableDictionary dictionary];
-    void(^addColor)(NSString *,double,double,double) = ^(NSString *colorName, double red, double green, double blue) {
-        [colorDictionary setObject:[self colorRed:red green:green blue:blue] forKey:colorName];
-    };
-    if ([self colorBlind]) {
-        addColor(@"yellow",1,1,0);
-        addColor(@"cyan",0,1,1);
-        addColor(@"magenta",1,0,1);
-        addColor(@"purple",127,0,127);
-        addColor(@"brown",153,102,51);
-        addColor(@"orange",255,127,0);
-        addColor(@"orange-red",205,55,0);
-        addColor(@"turquoise",0,195,205);
-    } else {
-        colorDictionary = [NSDictionary dictionaryWithObjectsAndKeys: [self colorRed:1 green:1 blue:0], @"yellow", [self colorRed:0 green:1 blue:1], @"cyan", [self colorRed:1 green:0 blue:1], @"magenta", [self colorRed:127 green:0 blue:127], @"purple", [self colorRed:153 green:102 blue:51], @"brown", [self colorRed:255 green:127 blue:0], @"orange", [self colorRed:205 green:55 blue:0], @"orange-red", [self colorRed:205 green:112 blue:84], @"salmon", [self colorRed:238 green:180 blue:34], @"goldenrod", [self colorRed:102 green:205 blue:170], @"aquamarine", [self colorRed:67 green:205 blue:128], @"sea green", [self colorRed:0 green:195 blue:205], @"turquoise", [self colorRed:159 green:182 blue:205], @"slate gray", [self colorRed:255 green:255 blue:240], @"ivory", [self colorRed:135 green:206 blue:235], @"sky blue", [self colorRed:175 green:255 blue:47], @"green yellow", [self colorRed:154 green:205 blue:50], @"yellow green", [self colorRed:50 green:205 blue:50], @"lime green", [self colorRed:0 green:250 blue:154], @"spring green", [self colorRed:127 green:255 blue:0], @"chartreuse", [self colorRed:34 green:139 blue:34], @"forest green", [self colorRed:240 green:230 blue:140], @"khaki", [self colorRed:255 green:215 blue:0], @"gold", [self colorRed:210 green:180 blue:140], @"tan", [self colorRed:210 green:105 blue:30], @"chocolate", [self colorRed:255 green:99 blue:71], @"tomato", [self colorRed:255 green:127 blue:80], @"coral", [self colorRed:205 green:145 blue:158], @"pink", [self colorRed:148 green:0 blue:211], @"violet", [self colorRed:162 green:205 blue:90], @"olive green", [self colorRed:238 green:121 blue:66], @"sienna", [self colorRed:238 green:44 blue:44], @"firebrick", [self colorRed:180 green:82 blue:205], @"orchid", [self colorRed:205 green:181 blue:205], @"thistle", [self colorRed:245 green:245 blue:220], @"beige", [self colorRed:230 green:230 blue:80], @"lavender", [self colorRed:0 green:128 blue:128], @"teal", [self colorRed:128 green:0 blue:64], @"maroon", [self colorRed:255 green:000 blue:128], @"strawberry", [self colorRed:255 green:204 blue:102], @"cantaloupe", [self colorRed:255 green:255 blue:102], @"banana", [self colorRed:128 green:0 blue:0], @"cayenne", nil];
-    }
-    
-    
-    return [colorDictionary copy];
-    
-}
 
 @synthesize blueLabel, blueSlider, greenLabel, greenSlider, redLabel, redSlider;
 
 
 - (IBAction)sliderMoved:(UISlider *)sender{
+    self.imageDrawView.drawCrosshairs=NO;
     [self displayColor:[UIColor colorWithRed:self.redSlider.value green:self.greenSlider.value blue:self.blueSlider.value alpha:1]];
 }
 
@@ -464,9 +254,7 @@
 
 - (IBAction)help:(id)sender
 {
-    if (BETA_TESTING) {
-        [TestFlight passCheckpoint:@"Opened Info"];
-    }
+    checkpoint(@"Opened Info");
     UIViewController *vc = [[UIViewController alloc] init];
     vc.view.backgroundColor=[UIColor blackColor];
     
@@ -512,13 +300,29 @@
     // e.g. self.myOutlet = nil;
 }
 
+- (void)wheel:(UIRotationGestureRecognizer *)rotation {
+    if (!presentedWheel) {
+        if ((rotation.rotation>.2)||(rotation.rotation<-.2)) {
+            presentedWheel=YES;
+            [self performSegueWithIdentifier:@"Wheel" sender:rotation];
+        }
+    }
+}
+
 - (void)viewWillAppear:(BOOL)animated
 {
+    presentedWheel=NO;
+#ifdef __IPHONE_6_0
+    self.nameField.textAlignment=NSTextAlignmentCenter;
+#endif
+    UIGestureRecognizer *rotation = [[UIRotationGestureRecognizer alloc] initWithTarget:self action:@selector(wheel:)];
+    [self.imageCoverView addGestureRecognizer:rotation];
     [super viewWillAppear:animated];
 }
 
 - (void)viewDidAppear:(BOOL)animated
 {
+    [self.scrollView flashScrollIndicators];
     [super viewDidAppear:animated];
 }
 

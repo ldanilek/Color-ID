@@ -15,5 +15,7 @@
 - (BOOL)dark;
 - (UIColor *)oppositeColor;
 - (BOOL)blendsInWith:(UIColor *)other;
+- (NSString *)name;
++ (UIColor *)closestColorToName:(NSString *)name;
 
 @end

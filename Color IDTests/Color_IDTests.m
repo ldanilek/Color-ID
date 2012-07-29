@@ -7,26 +7,15 @@
 //
 
 #import "Color_IDTests.h"
+#import "UIColor+Naming"
+
 
 @implementation Color_IDTests
 
-- (void)setUp
+- (void)testColorNames
 {
-    [super setUp];
-    
-    // Set-up code here.
-}
-
-- (void)tearDown
-{
-    // Tear-down code here.
-    
-    [super tearDown];
-}
-
-- (void)testExample
-{
-    STFail(@"Unit tests are not implemented yet in Color IDTests");
+    UIColor *color = [UIColor colorWithRed:.88 green:.44 blue:.17 alpha:1];
+    NSString *nameOfOrangeColor = [color name];
 }
 
 @end

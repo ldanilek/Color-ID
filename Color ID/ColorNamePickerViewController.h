@@ -13,6 +13,7 @@
 @protocol ColorSearchDelegate <NSObject>
 
 - (void)colorSearch:(ColorNamePickerViewController *)search pickedColor:(NSString *)color;
+- (void)cancelSearch:(ColorNamePickerViewController *)search withPartialColor:(NSString *)color;
 
 @end
 

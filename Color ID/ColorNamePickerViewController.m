@@ -7,6 +7,8 @@
 //
 
 #import "ColorNamePickerViewController.h"
+#import "NSString+Compare.h"
+#import "NSArray+Sorting.h"
 #import "UIColor+Naming.h"
 
 @interface ColorNamePickerViewController () <UITableViewDelegate, UITableViewDataSource> {
@@ -31,17 +33,32 @@
 
 - (NSArray *)searchFor:(NSString *)text {
     NSMutableArray *colors = [NSMutableArray arrayWithCapacity:self.colorOptions.count];
+    
     for (NSString *color in self.colorOptions) {
         if ([[color lowercaseString] rangeOfString:[text lowercaseString]].length) {
             [colors addObject:color];
         }
     }
-    return [colors copy];
+    if (!colors.count) {
+        colors=[[self colorOptions] mutableCopy];
+    }
+    NSArray *search = [[colors copy] sortedArrayWithOptions:NSSortConcurrent usingComparator:^NSComparisonResult(NSString *first, NSString *second) {
+        NSComparisonResult result = NSOrderedSame;
+        int firstProximity = [first proximityToString:text];
+        int secondProximity = [second proximityToString:text];
+        if (firstProximity>secondProximity) {
+            result=NSOrderedAscending;
+        } else if (firstProximity<secondProximity) {
+            result=NSOrderedDescending;
+        }
+        return result;
+    }];
+    return search;
 }
 
 - (NSArray *)searchResults {
-    if (!_searchResults) {
-        _searchResults=[self.colorOptions allObjects];
+    if (!_searchResults.count) {
+        _searchResults=[[self.colorOptions allObjects] scrambled];
     }
     return _searchResults;
 }
@@ -63,6 +80,10 @@
         // Custom initialization
     }
     return self;
+}
+
+- (void)searchBarSearchButtonClicked:(UISearchBar *)searchBar {
+    [self.delegate cancelSearch:self withPartialColor:searchBar.text];
 }
 
 - (BOOL)searchBarShouldEndEditing:(UISearchBar *)searchBar {
@@ -102,12 +123,14 @@
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"Hi"];
     cell.textLabel.text=nil;//to make background show through
-    UILabel *newLabel = [[UILabel alloc] initWithFrame:cell.bounds];
+    UILabel *newLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, [[UIScreen mainScreen] bounds].size.width, cell.bounds.size.height)];
     newLabel.text=[self.searchResults objectAtIndex:indexPath.row];
+    newLabel.textAlignment=UITextAlignmentCenter;
     newLabel.backgroundColor=[UIColor clearColor];
     [cell.contentView addSubview:newLabel];
     UIColor *color = [UIColor colorNamed:[self.searchResults objectAtIndex:indexPath.row]];
     UIColor *oppositeColor = [color oppositeColor];
+    newLabel.font=[UIFont boldSystemFontOfSize:[UIFont systemFontSize]];
     newLabel.textColor=oppositeColor;
     UIView *backgroundView = [[UIView alloc] initWithFrame:cell.bounds];
     cell.backgroundView=backgroundView;
@@ -116,8 +139,6 @@
     cell.textLabel.backgroundColor=color;
     if ([color dark]) {
         cell.textLabel.textColor=color;
-    } else {
-        
     }
     return cell;
 }
