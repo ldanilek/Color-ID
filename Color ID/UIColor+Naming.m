@@ -18,13 +18,13 @@
     double positiveSubtraction = subtraction;
     if (subtraction<0) positiveSubtraction*=-1;
     //positiveSubtraction*=CLOSENESS;
-    if (positiveSubtraction==0) {
+    if (positiveSubtraction<.01) {
         return 100;
     }
     //positiveSubtraction from 0 to 1
     //0 difference = 100% f(0)=100
     //1 difference = 0%   f(1)=0
-    double difference = positiveSubtraction*positiveSubtraction*positiveSubtraction;
+    double difference = positiveSubtraction;
     double percent = 100.0-100.0*difference;
     
     if (percent>100) percent=100;
@@ -69,15 +69,22 @@
     newColorOrAdditionalColorForName(@"blue", 0, 0, 1);
     newColorOrAdditionalColorForName(@"black", 0, 0, 0);
     newColorOrAdditionalColorForName(@"brown", .24, .18, .13);
+    newColorOrAdditionalColorForName(@"orange", .81,.37,.07);
+    newColorOrAdditionalColorForName(@"orange", .83, .41, .11);
+    newColorOrAdditionalColorForName(@"orange", .84, .41, .11);
+    newColorOrAdditionalColorForName(@"orange", .84, .41, .12);
+    newColorOrAdditionalColorForName(@"orange", .81, .38, .12);
+    newColorOrAdditionalColorForName(@"orange", .83, .41, .12);
+    newColorOrAdditionalColorForName(@"rose", .48, .21, .21);
+    newColorOrAdditionalColorForName(@"wood", .74, .52, .36);
     return [NSDictionary dictionaryWithObjects:names forKeys:colors];
 }
 
 + (NSDictionary *)exoticColors {
-    NSMutableDictionary *colorDictionary = [[NSDictionary dictionaryWithObjectsAndKeys: [self colorRed:1 green:1 blue:0], @"yellow", [self colorRed:0 green:1 blue:1], @"cyan", [self colorRed:1 green:0 blue:1], @"magenta", [self colorRed:127 green:0 blue:127], @"purple", [self colorRed:153 green:102 blue:51], @"brown", [self colorRed:255 green:127 blue:0], @"orange", [self colorRed:205 green:55 blue:0], @"orange-red", [self colorRed:205 green:112 blue:84], @"salmon", [self colorRed:238 green:180 blue:34], @"goldenrod", [self colorRed:102 green:205 blue:170], @"aquamarine", [self colorRed:67 green:205 blue:128], @"sea green", [self colorRed:0 green:195 blue:205], @"turquoise", [self colorRed:159 green:182 blue:205], @"slate gray", [self colorRed:255 green:255 blue:240], @"ivory", [self colorRed:135 green:206 blue:235], @"sky blue", [self colorRed:175 green:255 blue:47], @"green yellow", [self colorRed:154 green:205 blue:50], @"yellow green", [self colorRed:50 green:205 blue:50], @"lime green", [self colorRed:0 green:250 blue:154], @"spring green", [self colorRed:127 green:255 blue:0], @"chartreuse", [self colorRed:34 green:139 blue:34], @"forest green", [self colorRed:240 green:230 blue:140], @"khaki", [self colorRed:255 green:215 blue:0], @"gold", [self colorRed:210 green:180 blue:140], @"tan", [self colorRed:210 green:105 blue:30], @"chocolate", [self colorRed:255 green:99 blue:71], @"tomato", [self colorRed:255 green:127 blue:80], @"coral", [self colorRed:205 green:145 blue:158], @"pink", [self colorRed:148 green:0 blue:211], @"violet", [self colorRed:162 green:205 blue:90], @"olive green", [self colorRed:238 green:121 blue:66], @"sienna", [self colorRed:238 green:44 blue:44], @"firebrick", [self colorRed:180 green:82 blue:205], @"orchid", [self colorRed:205 green:181 blue:205], @"thistle", [self colorRed:245 green:245 blue:220], @"beige", [self colorRed:191 green:148 blue:228], @"lavender", [self colorRed:0 green:128 blue:128], @"teal", [self colorRed:128 green:0 blue:64], @"maroon", [self colorRed:255 green:000 blue:128], @"strawberry", [self colorRed:255 green:204 blue:102], @"cantaloupe", [self colorRed:255 green:255 blue:102], @"banana", [self colorRed:128 green:0 blue:0], @"cayenne", [self colorRed:.74 green:.58 blue:.57], @"dirt", nil] mutableCopy];
-    void(^addColor)(NSString *name, double, double, double) = ^(NSString *name, double red, double green, double blue) {
+    NSMutableDictionary *colorDictionary = [[NSDictionary dictionaryWithObjectsAndKeys: [self colorRed:1 green:1 blue:0], @"yellow", [self colorRed:0 green:1 blue:1], @"cyan", [self colorRed:1 green:0 blue:1], @"magenta", [self colorRed:127 green:0 blue:127], @"purple", [self colorRed:153 green:102 blue:51], @"brown", [self colorRed:255 green:127 blue:0], @"orange", [self colorRed:205 green:55 blue:0], @"orange-red", [self colorRed:205 green:112 blue:84], @"salmon", [self colorRed:238 green:180 blue:34], @"goldenrod", [self colorRed:102 green:205 blue:170], @"aquamarine", [self colorRed:67 green:205 blue:128], @"sea green", [self colorRed:0 green:195 blue:205], @"turquoise", [self colorRed:159 green:182 blue:205], @"slate gray", [self colorRed:255 green:255 blue:240], @"ivory", [self colorRed:135 green:206 blue:235], @"sky blue", [self colorRed:175 green:255 blue:47], @"green yellow", [self colorRed:154 green:205 blue:50], @"yellow green", [self colorRed:50 green:205 blue:50], @"lime green", [self colorRed:0 green:250 blue:154], @"spring green", [self colorRed:127 green:255 blue:0], @"chartreuse", [self colorRed:34 green:139 blue:34], @"forest green", [self colorRed:240 green:230 blue:140], @"khaki", [self colorRed:255 green:215 blue:0], @"gold", [self colorRed:210 green:180 blue:140], @"tan", /*[self colorRed:210 green:105 blue:30], @"chocolate",*/ [self colorRed:255 green:99 blue:71], @"tomato", [self colorRed:255 green:127 blue:80], @"coral", [self colorRed:205 green:145 blue:158], @"pink", [self colorRed:148 green:0 blue:211], @"violet", [self colorRed:162 green:205 blue:90], @"olive green", [self colorRed:238 green:121 blue:66], @"sienna", [self colorRed:238 green:44 blue:44], @"firebrick", [self colorRed:180 green:82 blue:205], @"orchid", [self colorRed:205 green:181 blue:205], @"thistle", [self colorRed:245 green:245 blue:220], @"beige", [self colorRed:191 green:148 blue:228], @"lavender", [self colorRed:0 green:128 blue:128], @"teal", [self colorRed:128 green:0 blue:64], @"maroon", [self colorRed:255 green:000 blue:128], @"strawberry", [self colorRed:255 green:204 blue:102], @"cantaloupe", [self colorRed:255 green:255 blue:102], @"banana", [self colorRed:128 green:0 blue:0], @"cayenne", [self colorRed:.74 green:.58 blue:.57], @"dirt", nil] mutableCopy];
+    /*void(^addColor)(NSString *name, double, double, double) = ^(NSString *name, double red, double green, double blue) {
         [colorDictionary setObject:[self colorRed:red green:green blue:blue] forKey:name];
-    };
-    addColor(@"puce", 204,136,153);
+    };*/
     return colorDictionary;
 }
 
@@ -109,6 +116,13 @@
         addColor(@"green", .47, .96, .36);
         addColor(@"orange", .83, .4, .12);
         addColor(@"green", .32, .53, .1);
+        addColor(@"green", .44, .96, .42);
+        addColor(@"green", .6,.96,.16);
+        addColor(@"green", .58, .96, .32);
+        addColor(@"green", .44, .96, .41);
+        addColor(@"green", .41, .97, .17);
+        addColor(@"green", .41, .96, .34);
+        addColor(@"green", .56, .96, .14);
     } else {
         colorDictionary=[[self exoticColorsIdentifying] mutableCopy];
     }
@@ -126,9 +140,10 @@
     if (firstdifference<0) firstdifference*=-1;
     if (seconddifference<0) seconddifference*=-1;
     if (thirddifference<0) thirddifference*=-1;
-    return ((thirddifference<GRAY)&&(seconddifference<GRAY)&&(thirddifference<GRAY));
+    return ((firstdifference<GRAY)&&(seconddifference<GRAY)&&(thirddifference<GRAY));
 }
-
+/*
+ //people can probably figure out the lightness or darkness of a color
 + (NSString *)darkness:(double)number//for primaries
 {
     if (number<.3) return @"very dark ";
@@ -153,10 +168,19 @@
     else if (number<.6) return @"";
     else if (number<.8) return @"light ";
     else return @"very light ";
-}
+}*/
 
-#define LIGHT_DARK_SHIFT 0
-#define RED_GREEN_BLUE_NAMES 0
+- (NSDictionary *)grayColor {
+    CGFloat red;
+    CGFloat green;
+    CGFloat blue;
+    [self getRed:&red green:&green blue:&blue alpha:NULL];
+    double average = (red+green+blue)/3.0;
+    NSString *name = @"gray";
+    NSArray *color = [UIColor colorRed:average green:average blue:average];
+    NSDictionary *gray = [NSDictionary dictionaryWithObject:name forKey:color];
+    return gray;
+}
 
 - (NSString *)name
 {
@@ -165,61 +189,33 @@
     CGFloat blue;
     [self getRed:&red green:&green blue:&blue alpha:NULL];
     NSString *name = @"Unknown";
-#if RED_GREEN_BLUE_NAMES
-    if (red<.2){
-        if (green<.2) {
-            if (blue<.2) {
-                return @"black";
-            } else {
-                return [[self.class darkness:blue] stringByAppendingString:@"blue"];
-            }
-        } else {
-            if (blue<.2) return [[self.class darkness:green] stringByAppendingString:@"green"];
-        }
-    } else {
-        if ((green<.2)&&(blue<.2)) return [[self.class darkness:red] stringByAppendingString:@"red"];
-    }
-    
-    if ((red>.85)&&(green>.85)&&(blue>.85)) return @"white";
-#endif
-    if ([self.class gray:red color:green values:blue]) {
-        return [[self.class grayShade:red] stringByAppendingString:@"gray"];
-    }
-    
+
     double compare = 0;
-    NSDictionary *colors = [NSDictionary dictionaryWithDictionary:[self.class colors]];
+    NSMutableDictionary *colors = [NSMutableDictionary dictionaryWithDictionary:[self.class colors]];
+    NSDictionary *gray = [self grayColor];
+    if (![[colors allKeys] containsObject:[[gray allKeys] lastObject]]) {//if gray is not duplicate
+        [colors addEntriesFromDictionary:[self grayColor]];
+    }
+    
     
     for (NSArray *color in colors) {
         NSString *colorName = [colors objectForKey:color];
         double redColor = [[color objectAtIndex:0] doubleValue];
         double greenColor = [[color objectAtIndex:1] doubleValue];
         double blueColor = [[color objectAtIndex:2] doubleValue];
-#if LIGHT_DARK_SHIFT
-        double (^average)(double, double, double)=^(double one, double two, double three) {
-            return (one+two+three)/3;
-        };
-        double change = 0;
-        while (average(redColor, greenColor, blueColor)>average(red, green, blue)) {
-            redColor-=.01;
-            greenColor-=.01;
-            blueColor-=.01;
-            change-=.01;
-        }
-        while (average(redColor, greenColor, blueColor)<average(red, green, blue)) {
-            redColor+=.01;
-            greenColor+=.01;
-            blueColor+=.01;
-            change+=.01;
-        }
-#endif
+
         int probability = [self.class close:redColor to:red]+[self.class close:greenColor to:green]+[self.class close:blueColor to:blue];
+        if ([colorName isEqualToString:@"white"]) {
+            NSLog(@"White is %@", color);
+        }
         if (probability>compare) {
             compare=probability;
-#if LIGHT_DARK_SHIFT
-            name=[[self.class darkOrLight:change] stringByAppendingString:colorName];
-#else
+            
             name=colorName;
-#endif
+        } else if (probability==compare) {//if the same
+            if ([name rangeOfString:@"gray"].length) {//only if name is gray is alternative better
+                name=colorName;
+            }
         }
     }
     return name;
@@ -292,7 +288,7 @@
 + (NSArray *)colorRed:(double)red green:(double)green blue:(double)blue
 {
     if ((red>1)||(green>1)||(blue>1)) {
-        return [NSArray arrayWithObjects:[NSNumber numberWithDouble:red/255], [NSNumber numberWithDouble:green/255], [NSNumber numberWithDouble:blue/255], nil];
+        return [NSArray arrayWithObjects:[NSNumber numberWithDouble:red/255.0], [NSNumber numberWithDouble:green/255.0], [NSNumber numberWithDouble:blue/255.0], nil];
     } else {
         return [NSArray arrayWithObjects:[NSNumber numberWithDouble:red], [NSNumber numberWithDouble:green], [NSNumber numberWithDouble:blue], nil];
     }
@@ -301,13 +297,13 @@
 + (UIColor *)closestColorToName:(NSString *)name {
     UIColor *color = [self colorNamed:name];
     int highestProximity = -1;
-    NSString *bestName = name;
+    //NSString *bestName = name;
     for (NSString *colorName in [[self searchColors] allKeys]) {
         int proximity = [colorName proximityToString:name];
         if (proximity>highestProximity) {
             highestProximity=proximity;
             color=[self colorNamed:colorName];
-            bestName=colorName;
+            //bestName=colorName;
         }
     }
     return color;

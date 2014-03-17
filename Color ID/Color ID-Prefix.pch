@@ -12,9 +12,3 @@
     #import <UIKit/UIKit.h>
     #import <Foundation/Foundation.h>
 #endif
-
-#define BETA_TESTING 1
-
-#if BETA_TESTING
-#import "TestFlight.h"
-#endif

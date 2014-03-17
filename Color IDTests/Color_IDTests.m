@@ -7,7 +7,7 @@
 //
 
 #import "Color_IDTests.h"
-#import "UIColor+Naming"
+//#import "UIColor+Naming"
 
 
 @implementation Color_IDTests
@@ -15,7 +15,7 @@
 - (void)testColorNames
 {
     UIColor *color = [UIColor colorWithRed:.88 green:.44 blue:.17 alpha:1];
-    NSString *nameOfOrangeColor = [color name];
+    //NSString *nameOfOrangeColor = [color name];
 }
 
 @end

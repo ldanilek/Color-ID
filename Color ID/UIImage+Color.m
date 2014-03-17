@@ -45,7 +45,7 @@
 	}
     
 	// When finished, release the context
-	CGContextRelease(cgctx);
+	//CGContextRelease(cgctx);
 	// Free image data memory for the context
 	if (data) { free(data); }
     
@@ -98,7 +98,7 @@
 									 8,      // bits per component
 									 bitmapBytesPerRow,
 									 colorSpace,
-									 kCGImageAlphaPremultipliedFirst);
+									 (CGBitmapInfo)kCGImageAlphaPremultipliedFirst);
 	if (context == NULL)
 	{
 		free (bitmapData);

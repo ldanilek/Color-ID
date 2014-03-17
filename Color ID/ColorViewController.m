@@ -10,12 +10,7 @@
 #import "ColorNamePickerViewController.h"
 #import "UIColor+Naming.h"
 #import "UIImage+Color.h"
-
-static void checkpoint(NSString *checkpointName) {
-    if (BETA_TESTING) {
-        [TestFlight passCheckpoint:checkpointName];
-    }
-}
+#import "ColorCollectDataViewController.h"
 
 @interface ColorViewController () <ColorSearchDelegate> {
     BOOL presentedWheel;
@@ -55,7 +50,6 @@ static void checkpoint(NSString *checkpointName) {
     UIImage *newImage = [info objectForKey:UIImagePickerControllerEditedImage];
     if (!newImage) newImage = [info objectForKey:UIImagePickerControllerOriginalImage];
     self.image=newImage;
-    checkpoint(@"Took or chose picture");
     [self dismissModalViewControllerAnimated:YES];
 }
 
@@ -85,6 +79,11 @@ static void checkpoint(NSString *checkpointName) {
     }
 }
 
+- (void)collectData {
+    ColorCollectDataViewController *collect = [[ColorCollectDataViewController alloc] init];
+    [self presentViewController:collect animated:YES completion:nil];
+}
+
 @synthesize popover=_popover;
 
 @synthesize nameField;
@@ -95,25 +94,36 @@ static void checkpoint(NSString *checkpointName) {
         [self pickerForCamera:YES];
     } else if (buttonIndex == 1) {
         [self pickerForCamera:NO];
+    } else if (buttonIndex == 2) {
+        [self collectData];
     } else {
         [actionSheet dismissWithClickedButtonIndex:3 animated:YES];
     }
 }
 
+#define DATA_ENTRY
+
 - (IBAction)setColorImage:(UIButton *)sender
 {
     [sender setTitle:@"Change Picture" forState:UIControlStateNormal];
+#ifndef DATA_ENTRY
     if ([UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypeCamera]) {
-        UIActionSheet *actionSheet = [[UIActionSheet alloc] initWithTitle:@"Select Source" delegate:self cancelButtonTitle:@"Cancel" destructiveButtonTitle:nil otherButtonTitles:@"Camera", @"Photo Library", nil];
+#endif
+        NSString *additionalButton;
+#ifdef DATA_ENTRY
+        additionalButton=@"Collect Data";
+#endif
+        UIActionSheet *actionSheet = [[UIActionSheet alloc] initWithTitle:@"Select Source" delegate:self cancelButtonTitle:@"Cancel" destructiveButtonTitle:nil otherButtonTitles:@"Camera", @"Photo Library", additionalButton, nil];
         if (UI_USER_INTERFACE_IDIOM()==UIUserInterfaceIdiomPad) {
             [actionSheet showFromRect:self.selectImageButton.frame inView:self.view animated:YES];
         } else {
             [actionSheet showInView:self.view];
         }
+#ifndef DATA_ENTRY
     } else {
         [self pickerForCamera:NO];
     }
-    
+#endif
 }
 
 - (void)didReceiveMemoryWarning
@@ -126,11 +136,14 @@ static void checkpoint(NSString *checkpointName) {
 
 - (void)analyzeTap:(UITapGestureRecognizer *)tap
 {
-    CGPoint point = [tap locationInView:self.imageView];
-    self.imageDrawView.locationOfInterest=[tap locationInView:self.imageDrawView];
-    self.imageDrawView.drawCrosshairs=YES;
-    UIColor *color = [self.imageView.image pixelColorAtPoint:point];
-    [self displayColor:color];
+    if (CGRectContainsPoint(self.imageView.frame, [tap locationInView:self.imageView.superview])) {
+        CGPoint point = [tap locationInView:self.imageView];
+        self.imageDrawView.locationOfInterest=[tap locationInView:self.imageDrawView];
+        self.imageDrawView.drawCrosshairs=YES;
+        UIColor *color = [self.imageView.image pixelColorAtPoint:point];
+        [self displayColor:color];
+    }
+    
 }
 
 - (void)displayColor:(UIColor *)color
@@ -222,6 +235,7 @@ static void checkpoint(NSString *checkpointName) {
     [super viewDidLoad];
     UIImage *newImage = [UIImage imageNamed:@"ColorIcon.png"];
     self.image=newImage;
+    self.scrollView.zoomScale=.5;
     [self sliderMoved:nil];
 }
 
@@ -245,16 +259,12 @@ static void checkpoint(NSString *checkpointName) {
 
 - (void)switchChanged:(UISwitch *)sender
 {
-    if (BETA_TESTING) {
-        [TestFlight passCheckpoint:@"Changed Color Blind Setting"];
-    }
     [[NSUserDefaults standardUserDefaults] setObject:[NSNumber numberWithBool:![self.class colorBlind]] forKey:@"ColorBlind"];
     [[NSUserDefaults standardUserDefaults] synchronize];
 }
 
 - (IBAction)help:(id)sender
 {
-    checkpoint(@"Opened Info");
     UIViewController *vc = [[UIViewController alloc] init];
     vc.view.backgroundColor=[UIColor blackColor];
     

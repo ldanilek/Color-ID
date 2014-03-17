@@ -15,10 +15,6 @@
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
     // Override point for customization after application launch.
-#if BETA_TESTING
-    [TestFlight takeOff:@"2554fc209656d9c251f14714c832d396_OTYxNDUyMDEyLTA2LTAyIDEzOjEwOjU2LjE0ODcyNQ"];
-    [TestFlight setDeviceIdentifier:[(id)[UIDevice currentDevice] uniqueIdentifier]];
-#endif
     application.statusBarStyle=UIStatusBarStyleBlackOpaque;
     return YES;
 }
