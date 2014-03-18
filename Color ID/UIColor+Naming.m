@@ -8,6 +8,8 @@
 
 #import "UIColor+Naming.h"
 
+typedef NSString *(^Hypothesis)(float red, float green, float blue);
+
 #import "NSString+Compare.h"
 
 @implementation UIColor (Naming)
@@ -34,6 +36,49 @@
 + (BOOL)colorBlind
 {
     return [[[NSUserDefaults standardUserDefaults] objectForKey:@"ColorBlind"] boolValue];
+}
+
++ (Hypothesis)finalHypothesis {
+    static Hypothesis finalHypothesis=nil;
+    if (!finalHypothesis) {
+        NSDictionary *colorData = [NSDictionary dictionaryWithContentsOfFile:[[[NSBundle mainBundle] bundlePath] stringByAppendingPathComponent:@"OutputWeights.xml"]];
+        NSArray *storedWeights = colorData[@"weights"];
+        NSArray *colorsEncoded = colorData[@"colors"];
+        int maxColorCode = (int)colorsEncoded.count-1;
+        
+        float *weights = malloc(sizeof(float)*4*(maxColorCode+1));
+        float *toAddTo=weights;
+        for (NSArray *storedWeight in storedWeights) {
+            toAddTo[0]=[storedWeight[0] floatValue];
+            toAddTo[1]=[storedWeight[1] floatValue];
+            toAddTo[2]=[storedWeight[2] floatValue];
+            toAddTo[3]=[storedWeight[3] floatValue];
+            toAddTo+=4;
+        }
+        
+        finalHypothesis = ^NSString *(float red, float green, float blue) {
+            int colorCode=0;
+            float colorCodeProbability = 0;
+            float x[4] = {1., red, green, blue};
+            for (int possibleColorCode=0; possibleColorCode<=maxColorCode; possibleColorCode++) {
+                //find probability of possibleColorCode
+                float *weightsForColor = weights+possibleColorCode*4;
+                float s = 0;
+                for (int i=0; i<4; i++) {
+                    s+=weightsForColor[i]*x[i];
+                }
+                float eToTheS = expf(s);
+                float probability = eToTheS/(1+eToTheS);
+                if (probability>colorCodeProbability) {
+                    colorCodeProbability=probability;
+                    colorCode = possibleColorCode;
+                }
+            }
+            
+            return colorsEncoded[colorCode];
+        };
+    }
+    return finalHypothesis;
 }
 
 + (NSDictionary *)exoticColorsIdentifying {
@@ -182,6 +227,8 @@
     return gray;
 }
 
+#define MACHINE_LEARNING
+
 - (NSString *)name
 {
     CGFloat red;
@@ -189,6 +236,10 @@
     CGFloat blue;
     [self getRed:&red green:&green blue:&blue alpha:NULL];
     NSString *name = @"Unknown";
+#ifdef MACHINE_LEARNING
+    Hypothesis finalHypothesis = [self.class finalHypothesis];
+    name=finalHypothesis(red, green, blue);
+#else
 
     double compare = 0;
     NSMutableDictionary *colors = [NSMutableDictionary dictionaryWithDictionary:[self.class colors]];
@@ -218,6 +269,7 @@
             }
         }
     }
+#endif
     return name;
 }
 

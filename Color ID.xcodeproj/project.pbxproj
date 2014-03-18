@@ -33,6 +33,7 @@
 		9B8D232215C4D9790057F152 /* ColorTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B8D232115C4D9790057F152 /* ColorTests.m */; };
 		9B97820118D67660009898B1 /* ColorCollectDataViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B97820018D67660009898B1 /* ColorCollectDataViewController.m */; };
 		9B97820318D6788C009898B1 /* MessageUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B97820218D6788C009898B1 /* MessageUI.framework */; };
+		9B97826A18D78D78009898B1 /* OutputWeights.xml in Resources */ = {isa = PBXBuildFile; fileRef = 9B97826918D78D78009898B1 /* OutputWeights.xml */; };
 		9BB396661597A1F500BCD46C /* ColorWheelView.m in Sources */ = {isa = PBXBuildFile; fileRef = 9BB396651597A1F500BCD46C /* ColorWheelView.m */; };
 		9BBD90CA15ACAEC300C55E8D /* ColorIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = 9BBD90C915ACAEC300C55E8D /* ColorIcon.png */; };
 		9BBD90CC15ACB01300C55E8D /* ColorIconIPAD.png in Resources */ = {isa = PBXBuildFile; fileRef = 9BBD90CB15ACB01300C55E8D /* ColorIconIPAD.png */; };
@@ -92,6 +93,7 @@
 		9B9781FF18D67660009898B1 /* ColorCollectDataViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ColorCollectDataViewController.h; sourceTree = "<group>"; };
 		9B97820018D67660009898B1 /* ColorCollectDataViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorCollectDataViewController.m; sourceTree = "<group>"; };
 		9B97820218D6788C009898B1 /* MessageUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MessageUI.framework; path = System/Library/Frameworks/MessageUI.framework; sourceTree = SDKROOT; };
+		9B97826918D78D78009898B1 /* OutputWeights.xml */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xml; path = OutputWeights.xml; sourceTree = "<group>"; };
 		9BB396641597A1F500BCD46C /* ColorWheelView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ColorWheelView.h; sourceTree = "<group>"; };
 		9BB396651597A1F500BCD46C /* ColorWheelView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorWheelView.m; sourceTree = "<group>"; };
 		9BBD90C915ACAEC300C55E8D /* ColorIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ColorIcon.png; sourceTree = "<group>"; };
@@ -163,6 +165,7 @@
 		9B21AD58157EAFE10004AFC8 /* Color ID */ = {
 			isa = PBXGroup;
 			children = (
+				9B97826918D78D78009898B1 /* OutputWeights.xml */,
 				9B21AD61157EAFE10004AFC8 /* ColorAppDelegate.h */,
 				9B21AD62157EAFE10004AFC8 /* ColorAppDelegate.m */,
 				9B21AD90157EB10D0004AFC8 /* help.css */,
@@ -301,6 +304,7 @@
 			files = (
 				9B21AD5D157EAFE10004AFC8 /* InfoPlist.strings in Resources */,
 				9B21AD66157EAFE10004AFC8 /* MainStoryboard_iPhone.storyboard in Resources */,
+				9B97826A18D78D78009898B1 /* OutputWeights.xml in Resources */,
 				9B21AD69157EAFE10004AFC8 /* MainStoryboard_iPad.storyboard in Resources */,
 				9B21AD8F157EB0F40004AFC8 /* Logo.png in Resources */,
 				9B21AD95157EB10D0004AFC8 /* help.css in Resources */,
@@ -425,8 +429,8 @@
 				CLANG_WARN_ENUM_CONVERSION = YES;
 				CLANG_WARN_INT_CONVERSION = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "iPhone Distribution: Christopher Danilek (DH36U6763S)";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution: Christopher Danilek (DH36U6763S)";
 				COPY_PHASE_STRIP = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -463,8 +467,8 @@
 				CLANG_WARN_ENUM_CONVERSION = YES;
 				CLANG_WARN_INT_CONVERSION = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "iPhone Distribution: Christopher Danilek (DH36U6763S)";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution: Christopher Danilek (DH36U6763S)";
 				COPY_PHASE_STRIP = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_VERSION = com.apple.compilers.llvm.clang.1_0;
@@ -496,7 +500,7 @@
 					"\"$(SRCROOT)/Color ID/TestFlightSDK1\"",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE = "";
+				PROVISIONING_PROFILE = "55B6809D-3B74-406D-99E4-557BE946021F";
 				WRAPPER_EXTENSION = app;
 			};
 			name = Debug;
@@ -513,7 +517,7 @@
 					"\"$(SRCROOT)/Color ID/TestFlightSDK1\"",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE = "";
+				PROVISIONING_PROFILE = "55B6809D-3B74-406D-99E4-557BE946021F";
 				WRAPPER_EXTENSION = app;
 			};
 			name = Release;

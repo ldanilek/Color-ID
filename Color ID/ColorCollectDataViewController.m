@@ -15,7 +15,7 @@ static float randColorValue() {
 
 @interface ColorCollectDataViewController () <MFMailComposeViewControllerDelegate, UITextFieldDelegate>
 
-@property (strong, nonatomic) NSMutableDictionary *colorData;
+@property (strong, nonatomic) NSMutableArray *colorData;
 @property (strong, nonatomic) NSArray *currentColor;//array of 3 NSNumber floats (red, green, blue)
 @property (weak, nonatomic) UITextField *dataEntry;
 
@@ -30,13 +30,6 @@ static float randColorValue() {
     }
 }
 
-- (NSMutableArray *)currentColorValuesForName:(NSString *)colorName {
-    if (self.colorData[colorName]) {
-        return [self.colorData[colorName] mutableCopy];
-    }
-    return [NSMutableArray array];
-}
-
 - (NSArray *)currentColor {
     if (!_currentColor) {
         _currentColor=@[@(randColorValue()), @(randColorValue()), @(randColorValue())];
@@ -45,9 +38,7 @@ static float randColorValue() {
 }
 
 - (void)enterColor:(NSString *)colorName {
-    NSMutableArray *currentColorsForName = [self currentColorValuesForName:colorName];
-    [currentColorsForName addObject:self.currentColor];
-    self.colorData[colorName]=[currentColorsForName copy];
+    [self.colorData addObject:@[colorName, self.currentColor[0], self.currentColor[1], self.currentColor[2]]];
 }
 
 - (BOOL)textFieldShouldReturn:(UITextField *)textField {
@@ -105,15 +96,15 @@ static float randColorValue() {
     [[NSUserDefaults standardUserDefaults] synchronize];
 }
 
-- (NSDictionary *)currentData {
+- (NSArray *)currentData {
     return [self.colorData copy];
 }
 
-- (NSMutableDictionary *)colorData {
+- (NSMutableArray *)colorData {
     if (!_colorData) {
         _colorData = [[[NSUserDefaults standardUserDefaults] objectForKey:@"colorData"] mutableCopy];
         if (!_colorData) {
-            _colorData=[NSMutableDictionary dictionary];
+            _colorData=[NSMutableArray array];
         }
     }
     return _colorData;
@@ -122,6 +113,7 @@ static float randColorValue() {
 - (void)clearData {
     self.colorData=nil;
     [[NSUserDefaults standardUserDefaults] setObject:nil forKey:@"colorData"];
+    [[NSUserDefaults standardUserDefaults] setInteger:[[NSUserDefaults standardUserDefaults] integerForKey:@"index"]+1 forKey:@"index"];
     [[NSUserDefaults standardUserDefaults] synchronize];
 }
 
@@ -129,7 +121,7 @@ static float randColorValue() {
     MFMailComposeViewController *compose = [[MFMailComposeViewController alloc] init];
     compose.mailComposeDelegate=self;
     NSData *data = [NSPropertyListSerialization dataWithPropertyList:[self currentData] format:NSPropertyListXMLFormat_v1_0 options:0 error:NULL];
-    [compose addAttachmentData:data mimeType:@"text/xml" fileName:@"ColorData"];
+    [compose addAttachmentData:data mimeType:@"text/xml" fileName:[NSString stringWithFormat:@"ColorData%d", (int)[[NSUserDefaults standardUserDefaults] integerForKey:@"index"]]];
     [compose setToRecipients:@[@"shipshapemath@me.com"]];
     [compose setMessageBody:[NSString stringWithFormat:@"Data from %@ is attached", [NSDate date]] isHTML:NO];
     [compose setSubject:@"Color Data"];

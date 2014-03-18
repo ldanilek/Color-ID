@@ -34,7 +34,7 @@
     if (string.length==otherString.length) {
         proximity+=2;
     }
-    int difference = string.length-otherString.length;
+    int difference = (int)(string.length-otherString.length);
     if (difference<0) difference*=-1;
     int differenceGood = 30-difference*3;
     if (differenceGood<0) differenceGood=0;
