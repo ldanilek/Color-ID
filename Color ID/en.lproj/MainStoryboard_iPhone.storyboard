@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="4457.6" systemVersion="12E55" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" initialViewController="2">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="6250" systemVersion="14A389" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" initialViewController="2">
     <dependencies>
-        <deployment defaultVersion="1296" identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="3682.6"/>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="6244"/>
     </dependencies>
     <scenes>
         <!--Color View Controller-->
@@ -84,9 +84,6 @@
                                 <state key="normal" title="Choose Picture">
                                     <color key="titleColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                     <color key="titleShadowColor" white="0.5" alpha="1" colorSpace="calibratedWhite"/>
-                                </state>
-                                <state key="highlighted">
-                                    <color key="titleColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                 </state>
                                 <connections>
                                     <action selector="setColorImage:" destination="2" eventType="touchUpInside" id="qZB-eo-Li4"/>
@@ -171,7 +168,7 @@
                         <rect key="frame" x="0.0" y="0.0" width="320" height="480"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <subviews>
-                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" rowHeight="44" sectionHeaderHeight="22" sectionFooterHeight="22" id="Fgv-uz-pn5">
+                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="44" sectionHeaderHeight="22" sectionFooterHeight="22" id="Fgv-uz-pn5">
                                 <rect key="frame" x="0.0" y="44" width="320" height="220"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
@@ -244,41 +241,6 @@
             <point key="canvasLocation" x="662" y="1012"/>
         </scene>
     </scenes>
-    <classes>
-        <class className="ColorImageView" superclassName="UIView">
-            <source key="sourceIdentifier" type="project" relativePath="./Classes/ColorImageView.h"/>
-        </class>
-        <class className="ColorNamePickerViewController" superclassName="UIViewController">
-            <source key="sourceIdentifier" type="project" relativePath="./Classes/ColorNamePickerViewController.h"/>
-            <relationships>
-                <relationship kind="outlet" name="searchBar" candidateClass="UISearchBar"/>
-                <relationship kind="outlet" name="searchResultsTableView" candidateClass="UITableView"/>
-            </relationships>
-        </class>
-        <class className="ColorViewController" superclassName="UIViewController">
-            <source key="sourceIdentifier" type="project" relativePath="./Classes/ColorViewController.h"/>
-            <relationships>
-                <relationship kind="action" name="help:"/>
-                <relationship kind="action" name="setColorImage:" candidateClass="UIButton"/>
-                <relationship kind="action" name="sliderMoved:" candidateClass="UISlider"/>
-                <relationship kind="outlet" name="blueLabel" candidateClass="UILabel"/>
-                <relationship kind="outlet" name="blueSlider" candidateClass="UISlider"/>
-                <relationship kind="outlet" name="greenLabel" candidateClass="UILabel"/>
-                <relationship kind="outlet" name="greenSlider" candidateClass="UISlider"/>
-                <relationship kind="outlet" name="imageCoverView" candidateClass="UIView"/>
-                <relationship kind="outlet" name="imageDrawView" candidateClass="ColorImageView"/>
-                <relationship kind="outlet" name="imageView" candidateClass="UIImageView"/>
-                <relationship kind="outlet" name="nameField" candidateClass="UITextField"/>
-                <relationship kind="outlet" name="redLabel" candidateClass="UILabel"/>
-                <relationship kind="outlet" name="redSlider" candidateClass="UISlider"/>
-                <relationship kind="outlet" name="scrollView" candidateClass="UIScrollView"/>
-                <relationship kind="outlet" name="selectImageButton" candidateClass="UIButton"/>
-            </relationships>
-        </class>
-        <class className="ColorWheelView" superclassName="UIView">
-            <source key="sourceIdentifier" type="project" relativePath="./Classes/ColorWheelView.h"/>
-        </class>
-    </classes>
     <simulatedMetricsContainer key="defaultSimulatedMetrics">
         <simulatedStatusBarMetrics key="statusBar"/>
         <simulatedOrientationMetrics key="orientation"/>

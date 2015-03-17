@@ -101,7 +101,7 @@
     }
 }
 
-#define DATA_ENTRY
+//#define DATA_ENTRY
 
 - (IBAction)setColorImage:(UIButton *)sender
 {
@@ -181,8 +181,12 @@
         UINavigationController *controller = segue.destinationViewController;
         UIViewController *view = [[controller viewControllers] lastObject];
         view.title=@"Color Wheel";
-        view.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(dismissModalViewControllerAnimated:)];
+        view.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(dismiss)];
     }
+}
+
+- (void)dismiss {
+    [self dismissModalViewControllerAnimated:YES];
 }
 
 - (BOOL)textFieldShouldBeginEditing:(UITextField *)textField
@@ -194,7 +198,7 @@
 
 + (BOOL)colorBlind
 {
-    return [[[NSUserDefaults standardUserDefaults] objectForKey:@"ColorBlind"] boolValue];
+    return YES;//[[[NSUserDefaults standardUserDefaults] objectForKey:@"ColorBlind"] boolValue];
 }
 
 #pragma mark - View lifecycle
@@ -280,8 +284,8 @@
     UISwitch *colorSwitch =[[UISwitch alloc] initWithFrame:CGRectMake(180, 5, 40, 30)];
     [colorSwitch setOn:[self.class colorBlind]];
     [colorSwitch addTarget:self action:@selector(switchChanged:) forControlEvents:UIControlEventValueChanged];
-    CGRect webViewFrame = vc.view.bounds;
-    webViewFrame.size.height-=[[navcon navigationBar] bounds].size.height;
+    CGRect webViewFrame = self.view.bounds;
+    //webViewFrame.size.height-=[[navcon navigationBar] bounds].size.height;
     UIWebView *webView = [[UIWebView alloc] initWithFrame:webViewFrame];
     webView.backgroundColor=[UIColor blackColor];
     NSString *path = [[NSBundle mainBundle] pathForResource:@"help.html" ofType:nil];
@@ -291,8 +295,8 @@
     NSString *htmlString = [NSString stringWithContentsOfURL:url encoding:NSUTF8StringEncoding error:NULL];
     [webView loadHTMLString:htmlString baseURL:baseURL];
     [vc.view addSubview:webView];
-    [navcon.navigationBar addSubview:colorSwitch];
-    [navcon.navigationBar addSubview:colorLabel];
+    //[navcon.navigationBar addSubview:colorSwitch];
+    //[navcon.navigationBar addSubview:colorLabel];
     [self presentModalViewController:navcon animated:YES];
 }
 

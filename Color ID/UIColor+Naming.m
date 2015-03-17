@@ -235,7 +235,31 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
     CGFloat green;
     CGFloat blue;
     [self getRed:&red green:&green blue:&blue alpha:NULL];
+    //normalize color values so they range from -1 to 1
+    red = red*2-1;
+    green = green*2-1;
+    blue = blue*2-1;
+
     NSString *name = @"Unknown";
+    
+    NSDictionary *learningResults = [NSDictionary dictionaryWithContentsOfFile:[[NSBundle mainBundle] pathForResource:@"ColorResults" ofType:@"plist"]];
+    double highestChance = 0;
+    for (NSString *possibleName in learningResults) {
+        NSArray *theta = learningResults[possibleName];
+        double t0 = [theta[0] doubleValue];
+        double t1 = [theta[1] doubleValue];
+        double t2 = [theta[2] doubleValue];
+        double t3 = [theta[3] doubleValue];
+        double chance = 1.0/(1.0+exp(-1*(t0 + t1*red + t2*green + t3*blue)));
+        if (chance>highestChance) {
+            highestChance = chance;
+            name = possibleName;
+        }
+    }
+    return name;
+    
+    //saved only for historical reasons
+    /*
 #ifdef MACHINE_LEARNING
     Hypothesis finalHypothesis = [self.class finalHypothesis];
     name=finalHypothesis(red, green, blue);
@@ -271,6 +295,7 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
     }
 #endif
     return name;
+     */
 }
 
 - (BOOL)blendsInWith:(UIColor *)other {

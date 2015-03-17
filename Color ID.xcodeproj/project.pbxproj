@@ -40,6 +40,7 @@
 		9BBD90CE15ACB03500C55E8D /* ColorIconIPADRet.png in Resources */ = {isa = PBXBuildFile; fileRef = 9BBD90CD15ACB03500C55E8D /* ColorIconIPADRet.png */; };
 		9BBD90D015ACB04F00C55E8D /* ColorIconPHONE.png in Resources */ = {isa = PBXBuildFile; fileRef = 9BBD90CF15ACB04F00C55E8D /* ColorIconPHONE.png */; };
 		9BBD90D215ACB06D00C55E8D /* ColorIconPHONERet.png in Resources */ = {isa = PBXBuildFile; fileRef = 9BBD90D115ACB06D00C55E8D /* ColorIconPHONERet.png */; };
+		9BD49C7D1A199B4F0047D7E0 /* ColorResults.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9BD49C7C1A199B4F0047D7E0 /* ColorResults.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -88,6 +89,8 @@
 		9B2661C315A0F2650000750F /* ColorImageView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorImageView.m; sourceTree = "<group>"; };
 		9B2661C515A14CF60000750F /* NSArray+Sorting.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSArray+Sorting.h"; sourceTree = "<group>"; };
 		9B2661C615A14CF60000750F /* NSArray+Sorting.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSArray+Sorting.m"; sourceTree = "<group>"; };
+		9B48353A1A1981DE00469681 /* Color ID-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Color ID-Bridging-Header.h"; sourceTree = "<group>"; };
+		9B48353B1A1981DE00469681 /* Color IDTests-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Color IDTests-Bridging-Header.h"; sourceTree = "<group>"; };
 		9B8D232015C4D9790057F152 /* ColorTests.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ColorTests.h; sourceTree = "<group>"; };
 		9B8D232115C4D9790057F152 /* ColorTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorTests.m; sourceTree = "<group>"; };
 		9B9781FF18D67660009898B1 /* ColorCollectDataViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ColorCollectDataViewController.h; sourceTree = "<group>"; };
@@ -101,6 +104,7 @@
 		9BBD90CD15ACB03500C55E8D /* ColorIconIPADRet.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ColorIconIPADRet.png; sourceTree = "<group>"; };
 		9BBD90CF15ACB04F00C55E8D /* ColorIconPHONE.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ColorIconPHONE.png; sourceTree = "<group>"; };
 		9BBD90D115ACB06D00C55E8D /* ColorIconPHONERet.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ColorIconPHONERet.png; sourceTree = "<group>"; };
+		9BD49C7C1A199B4F0047D7E0 /* ColorResults.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = ColorResults.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -130,6 +134,7 @@
 		9B21AD43157EAFE00004AFC8 = {
 			isa = PBXGroup;
 			children = (
+				9BD49C7C1A199B4F0047D7E0 /* ColorResults.plist */,
 				9B23E54F1787B469008C2ED5 /* Default-568h@2x.png */,
 				9BBD90D115ACB06D00C55E8D /* ColorIconPHONERet.png */,
 				9BBD90CF15ACB04F00C55E8D /* ColorIconPHONE.png */,
@@ -193,6 +198,8 @@
 				9BB396641597A1F500BCD46C /* ColorWheelView.h */,
 				9BB396651597A1F500BCD46C /* ColorWheelView.m */,
 				9B21AD59157EAFE10004AFC8 /* Supporting Files */,
+				9B48353A1A1981DE00469681 /* Color ID-Bridging-Header.h */,
+				9B48353B1A1981DE00469681 /* Color IDTests-Bridging-Header.h */,
 			);
 			path = "Color ID";
 			sourceTree = "<group>";
@@ -276,7 +283,7 @@
 			attributes = {
 				CLASSPREFIX = Color;
 				LastTestingUpgradeCheck = 0510;
-				LastUpgradeCheck = 0510;
+				LastUpgradeCheck = 0600;
 				ORGANIZATIONNAME = "Ship Shape";
 			};
 			buildConfigurationList = 9B21AD48157EAFE00004AFC8 /* Build configuration list for PBXProject "Color ID" */;
@@ -307,6 +314,7 @@
 				9B97826A18D78D78009898B1 /* OutputWeights.xml in Resources */,
 				9B21AD69157EAFE10004AFC8 /* MainStoryboard_iPad.storyboard in Resources */,
 				9B21AD8F157EB0F40004AFC8 /* Logo.png in Resources */,
+				9BD49C7D1A199B4F0047D7E0 /* ColorResults.plist in Resources */,
 				9B21AD95157EB10D0004AFC8 /* help.css in Resources */,
 				9B23E5501787B469008C2ED5 /* Default-568h@2x.png in Resources */,
 				9B21AD96157EB10D0004AFC8 /* help.html in Resources */,
@@ -422,16 +430,20 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
 				CLANG_WARN_CONSTANT_CONVERSION = YES;
 				CLANG_WARN_EMPTY_BODY = YES;
 				CLANG_WARN_ENUM_CONVERSION = YES;
 				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "iPhone Distribution: Christopher Danilek (DH36U6763S)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution: Christopher Danilek (DH36U6763S)";
 				COPY_PHASE_STRIP = NO;
+				DEFINES_MODULE = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
@@ -460,16 +472,20 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
 				CLANG_WARN_CONSTANT_CONVERSION = YES;
 				CLANG_WARN_EMPTY_BODY = YES;
 				CLANG_WARN_ENUM_CONVERSION = YES;
 				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "iPhone Distribution: Christopher Danilek (DH36U6763S)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution: Christopher Danilek (DH36U6763S)";
 				COPY_PHASE_STRIP = YES;
+				DEFINES_MODULE = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_VERSION = com.apple.compilers.llvm.clang.1_0;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -491,16 +507,20 @@
 		9B21AD85157EAFE20004AFC8 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Color ID/Color ID-Prefix.pch";
 				INFOPLIST_FILE = "Color ID/Color ID-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"$(SRCROOT)/Color ID/TestFlightSDK1\"",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "55B6809D-3B74-406D-99E4-557BE946021F";
+				SWIFT_OBJC_BRIDGING_HEADER = "Color ID/Color ID-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				WRAPPER_EXTENSION = app;
 			};
 			name = Debug;
@@ -508,16 +528,19 @@
 		9B21AD86157EAFE20004AFC8 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Color ID/Color ID-Prefix.pch";
 				INFOPLIST_FILE = "Color ID/Color ID-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"$(SRCROOT)/Color ID/TestFlightSDK1\"",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "55B6809D-3B74-406D-99E4-557BE946021F";
+				SWIFT_OBJC_BRIDGING_HEADER = "Color ID/Color ID-Bridging-Header.h";
 				WRAPPER_EXTENSION = app;
 			};
 			name = Release;
@@ -526,6 +549,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(BUILT_PRODUCTS_DIR)/Color ID.app/Color ID";
+				CLANG_ENABLE_MODULES = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SDKROOT)/Developer/Library/Frameworks",
 					"$(inherited)",
@@ -533,7 +557,10 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Color ID/Color ID-Prefix.pch";
 				INFOPLIST_FILE = "Color IDTests/Color IDTests-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "Color ID/Color IDTests-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				TEST_HOST = "$(BUNDLE_LOADER)";
 			};
 			name = Debug;
@@ -542,6 +569,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(BUILT_PRODUCTS_DIR)/Color ID.app/Color ID";
+				CLANG_ENABLE_MODULES = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SDKROOT)/Developer/Library/Frameworks",
 					"$(inherited)",
@@ -549,7 +577,9 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Color ID/Color ID-Prefix.pch";
 				INFOPLIST_FILE = "Color IDTests/Color IDTests-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "Color ID/Color IDTests-Bridging-Header.h";
 				TEST_HOST = "$(BUNDLE_LOADER)";
 			};
 			name = Release;

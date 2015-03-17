@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>black</key>
+	<array>
+		<real>-24.412996833690901</real>
+		<real>-7.0467746906817155</real>
+		<real>-9.2128554741799196</real>
+		<real>-10.249578684494805</real>
+	</array>
+	<key>blue</key>
+	<array>
+		<real>-3.7262142115779042</real>
+		<real>-9.4779451549396239</real>
+		<real>0.82623828033551727</real>
+		<real>6.5287674296379912</real>
+	</array>
+	<key>brown</key>
+	<array>
+		<real>-3.4579761479138948</real>
+		<real>0.44900717894680586</real>
+		<real>-1.1139266245632684</real>
+		<real>-1.5676725690530804</real>
+	</array>
+	<key>green</key>
+	<array>
+		<real>-5.9651092613974157</real>
+		<real>-12.241927524878713</real>
+		<real>15.610319947461502</real>
+		<real>-8.4388672294394631</real>
+	</array>
+	<key>orange</key>
+	<array>
+		<real>-5.1311929545414543</real>
+		<real>5.3914196461338424</real>
+		<real>-1.4608109587218385</real>
+		<real>-1.6500376176963134</real>
+	</array>
+	<key>purple</key>
+	<array>
+		<real>-3.7958815968369999</real>
+		<real>2.6476724423793803</real>
+		<real>-5.6146515343793046</real>
+		<real>3.9539561570463824</real>
+	</array>
+	<key>red</key>
+	<array>
+		<real>-22.257583841596848</real>
+		<real>8.427617817477822</real>
+		<real>-23.57599280389007</real>
+		<real>-5.0087206848603021</real>
+	</array>
+	<key>yellow</key>
+	<array>
+		<real>-7.1708065149488922</real>
+		<real>5.2697271621397404</real>
+		<real>3.313248171167936</real>
+		<real>-2.0409038552053693</real>
+	</array>
+</dict>
+</plist>
