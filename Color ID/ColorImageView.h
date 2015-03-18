@@ -14,7 +14,10 @@
 @property (nonatomic) BOOL drawCrosshairs;
 
 @property (nonatomic) CGPoint offsetOfImageView;
+@property (nonatomic) CGPoint offsetDueToCentering;
 @property (nonatomic) CGFloat zoomScaleOfImageView;
+
+@property (nonatomic, strong) UIColor *colorAtPoint;
 
 //- (void)zoom:(double)scale aroundPoint:(CGPoint)point;
 

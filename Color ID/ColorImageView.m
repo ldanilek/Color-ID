@@ -47,6 +47,8 @@
   location.y *= self.zoomScaleOfImageView;
   location.x -= self.offsetOfImageView.x;
   location.y -= self.offsetOfImageView.y;
+    location.x += self.offsetDueToCentering.x;
+    location.y += self.offsetDueToCentering.y;
   
   _locationOfInterest = location;
   [self setNeedsDisplay];
@@ -55,6 +57,11 @@
 - (void)setZoomScaleOfImageView:(CGFloat)zoomScaleOfImageView {
   _zoomScaleOfImageView = zoomScaleOfImageView;
   [self recalculateLocationOfInterest];
+}
+
+- (void)setOffsetDueToCentering:(CGPoint)offsetDueToCentering {
+    _offsetDueToCentering = offsetDueToCentering;
+    [self recalculateLocationOfInterest];
 }
 
 - (void)setOffsetOfImageView:(CGPoint)offsetOfImageView {
@@ -75,8 +82,11 @@
   
   locationOfInterest.x += self.offsetOfImageView.x;
   locationOfInterest.y += self.offsetOfImageView.y;
+    locationOfInterest.x -= self.offsetDueToCentering.x;
+    locationOfInterest.y -= self.offsetDueToCentering.y;
   locationOfInterest.x /= self.zoomScaleOfImageView;
   locationOfInterest.y /= self.zoomScaleOfImageView;
+    
   self.rawLocationOfInterest = locationOfInterest;
 }
 
@@ -96,11 +106,18 @@
     [super drawRect:rect];
     if (self.drawCrosshairs) {
         CGContextRef context = UIGraphicsGetCurrentContext();
-        CGContextSetLineWidth(context, 1/self.contentScaleFactor);
+        CGContextSetLineWidth(context, 1); // 1 point wide. for 1-pixel wide, do 1/self.contentscalefactor
         [[UIColor blackColor] setStroke];
+        [self.colorAtPoint setFill];
         CGContextBeginPath(context);
         //draw circle
         CGContextAddArc(context, self.locationOfInterest.x, self.locationOfInterest.y, CIRCLE_RADIUS, 0, 2*M_PI, 1);
+        if (self.colorAtPoint) {
+            CGContextFillPath(context);
+            CGContextBeginPath(context);
+            //draw circle
+            CGContextAddArc(context, self.locationOfInterest.x, self.locationOfInterest.y, CIRCLE_RADIUS, 0, 2*M_PI, 1);
+        }
         //draw lines to circle
         CGContextMoveToPoint(context, 0, self.locationOfInterest.y);
         CGContextAddLineToPoint(context, self.locationOfInterest.x-CIRCLE_RADIUS,self.locationOfInterest.y);

@@ -12,6 +12,8 @@
 #import "UIImage+Color.h"
 #import "ColorCollectDataViewController.h"
 
+//#define WHEEL
+
 @interface ColorViewController () <ColorSearchDelegate> {
     BOOL presentedWheel;
 }
@@ -142,6 +144,7 @@
         self.imageDrawView.locationOfInterest=[tap locationInView:self.imageDrawView];
         self.imageDrawView.drawCrosshairs=YES;
         UIColor *color = [self.imageView.image pixelColorAtPoint:point];
+        self.imageDrawView.colorAtPoint = color;
         [self displayColor:color];
     }
     
@@ -205,12 +208,16 @@
 #pragma mark - View lifecycle
 
 - (void)setImage:(UIImage *)image {
-    self.scrollView.zoomScale=1;
+    self.scrollView.zoomScale = 1;
+    self.imageDrawView.drawCrosshairs=NO;
     self.scrollView.clipsToBounds=YES;
     self.imageView.image=image;
     self.imageCoverView.frame=CGRectMake(0, 0, image.size.width, image.size.height);
     self.imageView.frame=self.imageCoverView.bounds;
     self.scrollView.contentSize=self.imageCoverView.bounds.size;
+    self.scrollView.contentOffset = CGPointMake(MAX(0, (self.scrollView.contentSize.width-self.scrollView.bounds.size.width)/2), MAX(0, (self.scrollView.contentSize.height-self.scrollView.bounds.size.height)/2));
+    [self scrollViewDidScroll:self.scrollView];
+    [self scrollViewDidEndZooming:self.scrollView withView:self.imageCoverView atScale:self.scrollView.zoomScale];
 }
 
 - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView {
@@ -218,9 +225,24 @@
     return self.imageCoverView;
 }
 
+- (void)scrollViewDidEndZooming:(UIScrollView *)scrollView withView:(UIView *)view atScale:(CGFloat)scale {
+    BOOL shouldDraw = self.imageDrawView.drawCrosshairs;
+    self.imageDrawView.drawCrosshairs=NO;
+    [UIView animateWithDuration:0.2 animations:^{
+        //center when scrolled too big
+        float offsetX = MAX((scrollView.bounds.size.width-scrollView.contentSize.width)/2, 0);
+        float offsetY = MAX((scrollView.bounds.size.height-scrollView.contentSize.height)/2, 0);
+        self.imageCoverView.center = CGPointMake(scrollView.contentSize.width*0.5+offsetX, scrollView.contentSize.height*0.5+offsetY);
+        self.imageDrawView.offsetDueToCentering = CGPointMake(offsetX, offsetY);
+    } completion:^(BOOL finished) {
+        self.imageDrawView.drawCrosshairs = shouldDraw;
+    }];
+    
+}
+
 - (void)scrollViewDidZoom:(UIScrollView *)scrollView {
-  self.imageDrawView.zoomScaleOfImageView = scrollView.zoomScale;
-  self.imageDrawView.offsetOfImageView=scrollView.contentOffset;
+    self.imageDrawView.zoomScaleOfImageView = scrollView.zoomScale;
+    self.imageDrawView.offsetOfImageView=scrollView.contentOffset;
 }
 
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView {
@@ -237,17 +259,19 @@
 {
     self.scrollView.delegate=self;
     self.scrollView.maximumZoomScale=8;
-    self.scrollView.minimumZoomScale=.3;
-    self.scrollView.bouncesZoom=YES;
+    self.scrollView.minimumZoomScale=.03;
+    self.scrollView.bouncesZoom=NO;
     self.scrollView.bounces=YES;
     UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(analyzeTap:)];
     [self.imageCoverView addGestureRecognizer:tap];
+#ifdef WHEEL
     UIGestureRecognizer *rotation = [[UIRotationGestureRecognizer alloc] initWithTarget:self action:@selector(wheel:)];
     [self.imageCoverView addGestureRecognizer:rotation];
+#endif
+
     [super viewDidLoad];
     UIImage *newImage = [UIImage imageNamed:@"ColorIcon.png"];
     self.image=newImage;
-    self.scrollView.zoomScale=1;
     self.redSlider.value=0;
     self.greenSlider.value=0;
     self.blueSlider.value=0;
