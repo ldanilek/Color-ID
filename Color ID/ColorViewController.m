@@ -29,7 +29,7 @@
     UIColor *color = [UIColor colorNamed:colorSearchName];
     self.imageDrawView.drawCrosshairs=NO;
     [self displayColor:color];
-    [self dismissModalViewControllerAnimated:YES];
+    [self dismissViewControllerAnimated:YES completion:nil];
 }
 
 - (void)cancelSearch:(ColorNamePickerViewController *)search withPartialColor:(NSString *)colorName {
@@ -38,7 +38,7 @@
         [self displayColor:color];
         self.imageDrawView.drawCrosshairs=NO;
     }
-    [self dismissModalViewControllerAnimated:YES];
+    [self dismissViewControllerAnimated:YES completion:nil];
 }
 
 @synthesize imageView;
@@ -53,7 +53,7 @@
     UIImage *newImage = [info objectForKey:UIImagePickerControllerEditedImage];
     if (!newImage) newImage = [info objectForKey:UIImagePickerControllerOriginalImage];
     self.image=newImage;
-    [self dismissModalViewControllerAnimated:YES];
+    [self dismissViewControllerAnimated:YES completion:nil];
 }
 
 @synthesize selectImageButton=_selectImageButton;
@@ -78,7 +78,7 @@
         self.popover = [[UIPopoverController alloc] initWithContentViewController:picker];
         [self.popover presentPopoverFromRect:self.selectImageButton.frame inView:self.view permittedArrowDirections:UIPopoverArrowDirectionDown animated:YES];
     } else {
-        [self presentModalViewController:picker animated:YES];
+        [self presentViewController:picker animated:YES completion:nil];
     }
 }
 
@@ -190,7 +190,7 @@
 }
 
 - (void)dismiss {
-    [self dismissModalViewControllerAnimated:YES];
+    [self dismissViewControllerAnimated:YES completion:nil];
 }
 
 - (BOOL)textFieldShouldBeginEditing:(UITextField *)textField
@@ -337,7 +337,7 @@
     [vc.view addSubview:webView];
     //[navcon.navigationBar addSubview:colorSwitch];
     //[navcon.navigationBar addSubview:colorLabel];
-    [self presentModalViewController:navcon animated:YES];
+    [self presentViewController:navcon animated:YES completion:nil];
 }
 
 

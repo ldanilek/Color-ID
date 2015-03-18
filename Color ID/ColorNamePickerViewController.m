@@ -139,7 +139,8 @@
     cell.textLabel.text=nil;//to make background show through
     UILabel *newLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, [[UIScreen mainScreen] bounds].size.width, cell.bounds.size.height)];
     newLabel.text=[self.searchResults objectAtIndex:indexPath.row];
-    newLabel.textAlignment=UITextAlignmentCenter;
+    //newLabel.textAlignment=UITextAlignmentCenter;
+    newLabel.textAlignment = NSTextAlignmentCenter;
     newLabel.backgroundColor=[UIColor clearColor];
     [cell.contentView addSubview:newLabel];
     UIColor *color = [UIColor colorNamed:[self.searchResults objectAtIndex:indexPath.row]];
