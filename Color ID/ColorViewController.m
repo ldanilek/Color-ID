@@ -236,7 +236,7 @@
 - (void)viewDidLoad
 {
     self.scrollView.delegate=self;
-    self.scrollView.maximumZoomScale=6;
+    self.scrollView.maximumZoomScale=8;
     self.scrollView.minimumZoomScale=.3;
     self.scrollView.bouncesZoom=YES;
     self.scrollView.bounces=YES;
@@ -248,6 +248,9 @@
     UIImage *newImage = [UIImage imageNamed:@"ColorIcon.png"];
     self.image=newImage;
     self.scrollView.zoomScale=1;
+    self.redSlider.value=0;
+    self.greenSlider.value=0;
+    self.blueSlider.value=0;
     [self sliderMoved:nil];
 }
 
