@@ -15,6 +15,7 @@
 @interface ColorViewController () <ColorSearchDelegate> {
     BOOL presentedWheel;
 }
+@property double zoomScaleAtTap;
 @end
 
 @implementation ColorViewController
@@ -68,7 +69,7 @@
         picker.sourceType=UIImagePickerControllerSourceTypeSavedPhotosAlbum;
     }
     inPopover = inPopover && UI_USER_INTERFACE_IDIOM()==UIUserInterfaceIdiomPad;
-    picker.allowsEditing=YES;
+    //picker.allowsEditing=YES; // if yes, this will allow resize and crop, but in some cases some cropping is mandatory, so this isn't good
     picker.delegate=self;
     if (inPopover) {
         picker.contentSizeForViewInPopover = CGSizeMake(100, 200);
@@ -121,7 +122,7 @@
         }
 #ifndef DATA_ENTRY
     } else {
-        [self pickerForCamera:NO];
+        [self pickerForCamera:NO]; //if camera is not available, just present the picker for the photo library
     }
 #endif
 }
@@ -174,7 +175,7 @@
 
 - (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender {
     if ([segue.identifier isEqualToString:@"Search Color"]) {
-        ColorNamePickerViewController *searchViewController = segue.destinationViewController;
+        ColorNamePickerViewController *searchViewController = [[segue.destinationViewController viewControllers] lastObject];
         searchViewController.colorOptions=[NSSet setWithArray:[[UIColor searchColors] allKeys]];
         searchViewController.delegate=self;
     } else if ([segue.identifier isEqualToString:@"Wheel"]) {
@@ -213,8 +214,13 @@
 }
 
 - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView {
-    self.imageDrawView.drawCrosshairs=NO;
+    //self.imageDrawView.drawCrosshairs=NO;
     return self.imageCoverView;
+}
+
+- (void)scrollViewDidZoom:(UIScrollView *)scrollView {
+  self.imageDrawView.zoomScaleOfImageView = scrollView.zoomScale;
+  self.imageDrawView.offsetOfImageView=scrollView.contentOffset;
 }
 
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView {
@@ -236,10 +242,12 @@
     self.scrollView.bounces=YES;
     UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(analyzeTap:)];
     [self.imageCoverView addGestureRecognizer:tap];
+    UIGestureRecognizer *rotation = [[UIRotationGestureRecognizer alloc] initWithTarget:self action:@selector(wheel:)];
+    [self.imageCoverView addGestureRecognizer:rotation];
     [super viewDidLoad];
     UIImage *newImage = [UIImage imageNamed:@"ColorIcon.png"];
     self.image=newImage;
-    self.scrollView.zoomScale=.5;
+    self.scrollView.zoomScale=1;
     [self sliderMoved:nil];
 }
 
@@ -267,6 +275,10 @@
     [[NSUserDefaults standardUserDefaults] synchronize];
 }
 
+- (void)dismissVC {
+  [self dismissViewControllerAnimated:YES completion:nil];
+}
+
 - (IBAction)help:(id)sender
 {
     UIViewController *vc = [[UIViewController alloc] init];
@@ -275,8 +287,9 @@
     if (UIUserInterfaceIdiomPad==UI_USER_INTERFACE_IDIOM()) vc.title=@"Info";
     UINavigationController *navcon = [[UINavigationController alloc] initWithRootViewController:vc];
     navcon.navigationBar.barStyle=UIBarStyleBlackOpaque;
-    UIBarButtonItem *backButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(dismissModalViewControllerAnimated:)];
+    UIBarButtonItem *backButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(dismissVC)];
     vc.navigationItem.rightBarButtonItem = backButton;
+    vc.title = @"Color Identifier";
     UILabel *colorLabel = [[UILabel alloc] initWithFrame:CGRectMake(20,5, 175, 30)];
     colorLabel.text=@"Simple Colors Only:";
     colorLabel.textColor=[UIColor whiteColor];
@@ -316,9 +329,11 @@
 
 - (void)wheel:(UIRotationGestureRecognizer *)rotation {
     if (!presentedWheel) {
-        if ((rotation.rotation>.2)||(rotation.rotation<-.2)) {
+        //NSLog(@"rotation: %g", (double)rotation.rotation);
+        if ((rotation.rotation>2)||(rotation.rotation<-2)) {
             presentedWheel=YES;
             [self performSegueWithIdentifier:@"Wheel" sender:rotation];
+            rotation.rotation = 0;
         }
     }
 }
@@ -329,8 +344,6 @@
 #ifdef __IPHONE_6_0
     self.nameField.textAlignment=NSTextAlignmentCenter;
 #endif
-    UIGestureRecognizer *rotation = [[UIRotationGestureRecognizer alloc] initWithTarget:self action:@selector(wheel:)];
-    [self.imageCoverView addGestureRecognizer:rotation];
     [super viewWillAppear:animated];
 }
 

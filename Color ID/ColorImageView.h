@@ -14,7 +14,8 @@
 @property (nonatomic) BOOL drawCrosshairs;
 
 @property (nonatomic) CGPoint offsetOfImageView;
+@property (nonatomic) CGFloat zoomScaleOfImageView;
 
-- (void)zoom:(double)scale aroundPoint:(CGPoint)point;
+//- (void)zoom:(double)scale aroundPoint:(CGPoint)point;
 
 @end

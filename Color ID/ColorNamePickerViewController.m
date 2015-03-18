@@ -90,12 +90,26 @@
     return !onScreen;
 }
 
+- (void)searchBarCancelButtonClicked:(UISearchBar *)searchBar
+{
+  [self.delegate cancelSearch:self withPartialColor:nil];
+}
+
 - (void)viewDidLoad
 {
+  //self.searchResultsTableView.tableHeaderView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.view.frame.size.width, 20)];
+  self.searchBar.showsCancelButton = YES;
+  //self.searchBar.returnKeyType = UIReturnKeyDone;
     onScreen=YES;
+  self.edgesForExtendedLayout = UIRectEdgeNone;
     [self.searchBar becomeFirstResponder];
     [super viewDidLoad];
 	// Do any additional setup after loading the view.
+}
+
+- (void)viewWillAppear:(BOOL)animated
+{
+  [super viewWillAppear:animated];
 }
 
 - (void)viewWillDisappear:(BOOL)animated {

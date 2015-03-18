@@ -11,17 +11,16 @@
 
 @interface ColorImageView ()
 
-@property (nonatomic) double scale;
+@property (nonatomic) CGPoint rawLocationOfInterest; //without offset or zoom
 
 @end
 
 @implementation ColorImageView
 
 @synthesize offsetOfImageView=_offsetOfImageView;
-@synthesize scale=_scale;
 @synthesize locationOfInterest=_locationOfInterest;
 @synthesize drawCrosshairs=_drawCrosshairs;
-
+/*
 - (void)zoom:(double)scale aroundPoint:(CGPoint)point {
     //scale = 1+scale-self.scale;
     //self.scale=scale;
@@ -33,12 +32,37 @@
     double newY = point.y-newYFromCircle;
     self.locationOfInterest=CGPointMake(newX, newY);
 }
+*/
+
+- (void)setRawLocationOfInterest:(CGPoint)rawLocationOfInterest
+{
+  _rawLocationOfInterest = rawLocationOfInterest;
+  [self recalculateLocationOfInterest];
+}
+
+- (void)recalculateLocationOfInterest
+{
+  CGPoint location = self.rawLocationOfInterest;
+  location.x *= self.zoomScaleOfImageView;
+  location.y *= self.zoomScaleOfImageView;
+  location.x -= self.offsetOfImageView.x;
+  location.y -= self.offsetOfImageView.y;
+  
+  _locationOfInterest = location;
+  [self setNeedsDisplay];
+}
+
+- (void)setZoomScaleOfImageView:(CGFloat)zoomScaleOfImageView {
+  _zoomScaleOfImageView = zoomScaleOfImageView;
+  [self recalculateLocationOfInterest];
+}
 
 - (void)setOffsetOfImageView:(CGPoint)offsetOfImageView {
-    double xChange = offsetOfImageView.x-_offsetOfImageView.x;//new - old
+    /*double xChange = offsetOfImageView.x-_offsetOfImageView.x;//new - old
     double yChange = offsetOfImageView.y-_offsetOfImageView.y;
-    self.locationOfInterest=CGPointMake(self.locationOfInterest.x-xChange, self.locationOfInterest.y-yChange);
+    self.locationOfInterest=CGPointMake(self.locationOfInterest.x-xChange, self.locationOfInterest.y-yChange);*/
     _offsetOfImageView=offsetOfImageView;
+  [self recalculateLocationOfInterest];
 }
 
 - (void)setDrawCrosshairs:(BOOL)drawCrosshairs {
@@ -47,15 +71,20 @@
 }
 
 - (void)setLocationOfInterest:(CGPoint)locationOfInterest {
-    _locationOfInterest=locationOfInterest;
-    [self setNeedsDisplay];
+  //use this to set rawLocation, which will then draw at new location
+  
+  locationOfInterest.x += self.offsetOfImageView.x;
+  locationOfInterest.y += self.offsetOfImageView.y;
+  locationOfInterest.x /= self.zoomScaleOfImageView;
+  locationOfInterest.y /= self.zoomScaleOfImageView;
+  self.rawLocationOfInterest = locationOfInterest;
 }
 
 - (id)initWithCoder:(NSCoder *)aDecoder {
     if (self=[super initWithCoder:aDecoder]) {
         self.userInteractionEnabled=NO;//swipes, taps, pinches pass through.
         self.backgroundColor=[UIColor clearColor];
-        self.scale=1;
+        self.zoomScaleOfImageView=1;
         self.offsetOfImageView=CGPointZero;
     }
     return self;
