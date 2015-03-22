@@ -8,11 +8,13 @@
 
 #import "ColorImage.h"
 
+typedef int(^OffsetCalculator)(CGPoint);
+
 @interface ColorImage ()
 
 @property (strong) UIImage *image;
 @property unsigned char *data;
-@property size_t w;
+@property (strong) OffsetCalculator offsetCalculation;
 
 @end
 
@@ -42,9 +44,13 @@
     CGContextRef cgctx = [self.class createARGBBitmapContextFromImage:inImage];
     if (cgctx == NULL) { return; /* error */ }
     
-    self.w = CGImageGetWidth(inImage);
+    size_t w = CGImageGetWidth(inImage);
     size_t h = CGImageGetHeight(inImage);
-    CGRect rect = {{0,0},{self.w,h}};
+    CGRect rect = {{0,0},{w,h}};
+    CGFloat x = [self.image respondsToSelector:@selector(scale)] ? self.image.scale : 1.0;
+    self.offsetCalculation = ^int(CGPoint point) {
+        return 4*((w*round(point.y))+round(point.x))*x;
+    };
     
     // Draw the image to the bitmap context. Once we draw, the memory
     // allocated for the context for rendering will then contain the
@@ -60,12 +66,10 @@
 - (UIColor *)pixelColorAtPoint:(CGPoint)point {
     UIColor *color = nil;
     
-    CGFloat x = [self.image respondsToSelector:@selector(scale)] ? self.image.scale : 1.0;
-    
     if (self.data != NULL) {
         //offset locates the pixel in the data from x,y.
         //4 for 4 bytes of data per pixel, w is width of one row of data.
-        int offset = 4*((self.w*round(point.y))+round(point.x))*x;
+        int offset = self.offsetCalculation(point);
         int alpha =  self.data[offset];
         int red = self.data[offset+1];
         int green = self.data[offset+2];
