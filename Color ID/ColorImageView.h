@@ -19,6 +19,6 @@
 
 @property (nonatomic, strong) UIColor *colorAtPoint;
 
-//- (void)zoom:(double)scale aroundPoint:(CGPoint)point;
+@property BOOL doNotUpdate;
 
 @end

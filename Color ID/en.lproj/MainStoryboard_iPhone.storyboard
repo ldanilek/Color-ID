@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="6751" systemVersion="14C1510" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" initialViewController="2">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="6751" systemVersion="14C1514" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" initialViewController="2">
     <dependencies>
         <deployment identifier="iOS"/>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="6736"/>
@@ -155,11 +155,12 @@
                         <outlet property="selectImageButton" destination="hBc-dc-oCI" id="kBF-0W-KAF"/>
                         <segue destination="KM9-rq-51I" kind="modal" identifier="Wheel" modalTransitionStyle="flipHorizontal" id="moc-In-s5q"/>
                         <segue destination="t0t-Fh-DYo" kind="modal" identifier="Search Color" id="fce-vu-tzL"/>
+                        <segue destination="jBd-Sv-W9w" kind="modal" identifier="Sample" id="PXs-pU-tEC"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="4" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="400" y="195"/>
+            <point key="canvasLocation" x="374" y="201"/>
         </scene>
         <!--Search Colors by Name-->
         <scene sceneID="c3d-Lh-DQD">
@@ -199,6 +200,63 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="GXm-Mf-0tT" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="1305" y="165"/>
+        </scene>
+        <!--Choose Sample Image-->
+        <scene sceneID="wtn-up-Y3S">
+            <objects>
+                <tableViewController id="nqy-3M-Wwx" customClass="ColorSamplerTableViewController" sceneMemberID="viewController">
+                    <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="44" sectionHeaderHeight="22" sectionFooterHeight="22" id="Zgj-XU-igD">
+                        <rect key="frame" x="0.0" y="0.0" width="320" height="480"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
+                        <prototypes>
+                            <tableViewCell contentMode="scaleToFill" selectionStyle="default" indentationWidth="10" reuseIdentifier="SamplePhotoCell" textLabel="hS5-jR-Idb" detailTextLabel="3F0-UU-Jdf" style="IBUITableViewCellStyleValue1" id="kZm-Fn-bPU">
+                                <autoresizingMask key="autoresizingMask"/>
+                                <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="kZm-Fn-bPU" id="22w-x6-ar6">
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" text="Title" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="hS5-jR-Idb">
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                                            <color key="textColor" cocoaTouchSystemColor="darkTextColor"/>
+                                            <nil key="highlightedColor"/>
+                                        </label>
+                                        <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" text="Detail" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="3F0-UU-Jdf">
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                                            <color key="textColor" red="0.55686274509803924" green="0.55686274509803924" blue="0.57647058823529407" alpha="1" colorSpace="calibratedRGB"/>
+                                            <nil key="highlightedColor"/>
+                                        </label>
+                                    </subviews>
+                                </tableViewCellContentView>
+                            </tableViewCell>
+                        </prototypes>
+                        <connections>
+                            <outlet property="dataSource" destination="nqy-3M-Wwx" id="1sG-kb-oMi"/>
+                            <outlet property="delegate" destination="nqy-3M-Wwx" id="ceL-Wl-bmC"/>
+                        </connections>
+                    </tableView>
+                    <navigationItem key="navigationItem" title="Choose Sample Image" id="QIe-7d-CR0"/>
+                </tableViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="jKL-Wj-H0e" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="960" y="-388"/>
+        </scene>
+        <!--Navigation Controller-->
+        <scene sceneID="eF1-Y5-Opp">
+            <objects>
+                <navigationController id="jBd-Sv-W9w" sceneMemberID="viewController">
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="S5X-nt-fco">
+                        <rect key="frame" x="0.0" y="0.0" width="320" height="44"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <connections>
+                        <segue destination="nqy-3M-Wwx" kind="relationship" relationship="rootViewController" id="0SU-gM-Cya"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="byP-hw-pCp" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="420" y="-388"/>
         </scene>
         <!--Navigation Controller-->
         <scene sceneID="vS1-Hd-eKz">

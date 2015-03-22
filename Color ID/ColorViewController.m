@@ -9,15 +9,20 @@
 #import "ColorViewController.h"
 #import "ColorNamePickerViewController.h"
 #import "UIColor+Naming.h"
-#import "UIImage+Color.h"
+#import "ColorImage.h"
 #import "ColorCollectDataViewController.h"
+#import "ColorSamplerTableViewController.h"
 
 //#define WHEEL
 
-@interface ColorViewController () <ColorSearchDelegate> {
+@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate> {
     BOOL presentedWheel;
 }
+@property BOOL presentingAlert;
 @property double zoomScaleAtTap;
+
+@property ColorImage *imageColorFinder;
+
 @end
 
 @implementation ColorViewController
@@ -41,6 +46,12 @@
     [self dismissViewControllerAnimated:YES completion:nil];
 }
 
+- (void)colorSampler:(ColorSamplerTableViewController *)sampler choseImage:(UIImage *)image
+{
+    self.image = image;
+    [self dismissViewControllerAnimated:YES completion:nil];
+}
+
 @synthesize imageView;
 
 - (UIImage *)image
@@ -58,19 +69,18 @@
 
 @synthesize selectImageButton=_selectImageButton;
 
-- (void)pickerForCamera:(BOOL)camera
+- (void)showPhotoSampler {
+    [self performSegueWithIdentifier:@"Sample" sender:self];
+}
+
+- (void)pickerForSourceType:(UIImagePickerControllerSourceType)sourceType
 {
     UIImagePickerController *picker = [[UIImagePickerController alloc] init];
-    BOOL inPopover = YES;
-    if ([UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypeCamera]&&camera) {
-        picker.sourceType=UIImagePickerControllerSourceTypeCamera;
+    BOOL inPopover = UI_USER_INTERFACE_IDIOM()==UIUserInterfaceIdiomPad;
+    picker.sourceType = sourceType;
+    if (sourceType == UIImagePickerControllerSourceTypeCamera) {
         inPopover=NO;
-    } else if ([UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypePhotoLibrary]) {
-        picker.sourceType=UIImagePickerControllerSourceTypePhotoLibrary;
-    } else {
-        picker.sourceType=UIImagePickerControllerSourceTypeSavedPhotosAlbum;
     }
-    inPopover = inPopover && UI_USER_INTERFACE_IDIOM()==UIUserInterfaceIdiomPad;
     //picker.allowsEditing=YES; // if yes, this will allow resize and crop, but in some cases some cropping is mandatory, so this isn't good
     picker.delegate=self;
     if (inPopover) {
@@ -93,14 +103,22 @@
 
 - (void)actionSheet:(UIActionSheet *)actionSheet clickedButtonAtIndex:(NSInteger)buttonIndex
 {
-    if (buttonIndex==0) {
-        [self pickerForCamera:YES];
-    } else if (buttonIndex == 1) {
-        [self pickerForCamera:NO];
-    } else if (buttonIndex == 2) {
+    self.presentingAlert = NO;
+    if (buttonIndex == actionSheet.cancelButtonIndex) return;
+    [self performSelector:@selector(choosePhotoWithChooserType:) withObject:[actionSheet buttonTitleAtIndex:buttonIndex] afterDelay:0.1];
+}
+
+- (void)choosePhotoWithChooserType:(NSString *)type {
+    if ([type isEqualToString:@"Camera"]) {
+        [self pickerForSourceType:UIImagePickerControllerSourceTypeCamera];
+    } else if ([type isEqualToString:@"Photo Library"]) {
+        [self pickerForSourceType:UIImagePickerControllerSourceTypePhotoLibrary];
+    } else if ([type isEqualToString:@"Saved Photos Album"]) {
+        [self pickerForSourceType:UIImagePickerControllerSourceTypeSavedPhotosAlbum];
+    } else if ([type isEqualToString:@"Collect Data"]) {
         [self collectData];
-    } else {
-        [actionSheet dismissWithClickedButtonIndex:3 animated:YES];
+    } else if ([type isEqualToString:@"Sample Photos"]) {
+        [self showPhotoSampler];
     }
 }
 
@@ -108,25 +126,39 @@
 
 - (IBAction)setColorImage:(UIButton *)sender
 {
+    if (self.presentingAlert)return;
     [sender setTitle:@"Change Picture" forState:UIControlStateNormal];
-#ifndef DATA_ENTRY
+    NSMutableDictionary *options = [NSMutableDictionary dictionaryWithCapacity:8];
+    int index = 0;
     if ([UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypeCamera]) {
-#endif
-        NSString *additionalButton;
+        options[@(index++)]=@"Camera";
+    }
+    if ([UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypePhotoLibrary]) {
+        options[@(index++)]=@"Photo Library";
+    } else if ([UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypeSavedPhotosAlbum]) {
+        options[@(index++)]=@"Saved Photos Album";
+    }
+    options[@(index++)]=@"Sample Photos";
 #ifdef DATA_ENTRY
-        additionalButton=@"Collect Data";
+    options[@(index++)]=@"Collect Data";
 #endif
-        UIActionSheet *actionSheet = [[UIActionSheet alloc] initWithTitle:@"Select Source" delegate:self cancelButtonTitle:@"Cancel" destructiveButtonTitle:nil otherButtonTitles:@"Camera", @"Photo Library", additionalButton, nil];
+    if (options.count==0) {
+        self.presentingAlert = YES;
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"No Sources Available" message:@"Allow access to camera or photo library from settings" preferredStyle:UIAlertControllerStyleAlert];
+        UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {}];
+        [alert addAction:cancelAction];
+        [self presentViewController:alert animated:YES completion:nil];
+    } else if (options.count == 1) {
+        [self choosePhotoWithChooserType:options.allValues.lastObject];
+    } else {
+        self.presentingAlert = YES;
+        UIActionSheet *actionSheet = [[UIActionSheet alloc] initWithTitle:@"Select Source" delegate:self cancelButtonTitle:@"Cancel" destructiveButtonTitle:nil otherButtonTitles:options[@(0)], options[@(1)], options[@(2)], options[@(3)], options[@(4)], options[@(5)], options[@(6)], options[@(7)], nil];
         if (UI_USER_INTERFACE_IDIOM()==UIUserInterfaceIdiomPad) {
             [actionSheet showFromRect:self.selectImageButton.frame inView:self.view animated:YES];
         } else {
             [actionSheet showInView:self.view];
         }
-#ifndef DATA_ENTRY
-    } else {
-        [self pickerForCamera:NO]; //if camera is not available, just present the picker for the photo library
     }
-#endif
 }
 
 - (void)didReceiveMemoryWarning
@@ -143,7 +175,7 @@
         CGPoint point = [tap locationInView:self.imageView];
         self.imageDrawView.locationOfInterest=[tap locationInView:self.imageDrawView];
         self.imageDrawView.drawCrosshairs=YES;
-        UIColor *color = [self.imageView.image pixelColorAtPoint:point];
+        UIColor *color = [self.imageColorFinder pixelColorAtPoint:point];
         self.imageDrawView.colorAtPoint = color;
         [self displayColor:color];
     }
@@ -186,6 +218,10 @@
         UIViewController *view = [[controller viewControllers] lastObject];
         view.title=@"Color Wheel";
         view.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(dismiss)];
+    } else if ([segue.identifier isEqualToString:@"Sample"]) {
+        UINavigationController *nav = segue.destinationViewController;
+        ColorSamplerTableViewController *sampler = nav.viewControllers.lastObject;
+        sampler.delegate = self;
     }
 }
 
@@ -218,23 +254,28 @@
     self.scrollView.contentOffset = CGPointMake(MAX(0, (self.scrollView.contentSize.width-self.scrollView.bounds.size.width)/2), MAX(0, (self.scrollView.contentSize.height-self.scrollView.bounds.size.height)/2));
     [self scrollViewDidScroll:self.scrollView];
     [self scrollViewDidEndZooming:self.scrollView withView:self.imageCoverView atScale:self.scrollView.zoomScale];
+    [self.imageColorFinder allDone];
+    self.imageColorFinder = [[ColorImage alloc] initWithImage:image];
 }
 
 - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView {
-    //self.imageDrawView.drawCrosshairs=NO;
     return self.imageCoverView;
 }
 
 - (void)scrollViewDidEndZooming:(UIScrollView *)scrollView withView:(UIView *)view atScale:(CGFloat)scale {
+    if (self.imageDrawView.doNotUpdate) return;
+    self.imageDrawView.doNotUpdate = YES;
     BOOL shouldDraw = self.imageDrawView.drawCrosshairs;
+    self.imageDrawView.alpha = 0; //don't want flashy behavior when zooming in certain circumstances
     self.imageDrawView.drawCrosshairs=NO;
+    //center when scrolled too big
+    float offsetX = MAX((scrollView.bounds.size.width-scrollView.contentSize.width)/2, 0);
+    float offsetY = MAX((scrollView.bounds.size.height-scrollView.contentSize.height)/2, 0);
     [UIView animateWithDuration:0.2 animations:^{
-        //center when scrolled too big
-        float offsetX = MAX((scrollView.bounds.size.width-scrollView.contentSize.width)/2, 0);
-        float offsetY = MAX((scrollView.bounds.size.height-scrollView.contentSize.height)/2, 0);
         self.imageCoverView.center = CGPointMake(scrollView.contentSize.width*0.5+offsetX, scrollView.contentSize.height*0.5+offsetY);
-        self.imageDrawView.offsetDueToCentering = CGPointMake(offsetX, offsetY);
     } completion:^(BOOL finished) {
+        self.imageDrawView.doNotUpdate = NO;
+        self.imageDrawView.offsetDueToCentering = CGPointMake(offsetX, offsetY);
         self.imageDrawView.drawCrosshairs = shouldDraw;
     }];
     
@@ -255,6 +296,26 @@
     self.imageDrawView.offsetOfImageView=scrollView.contentOffset;
 }
 
+- (void)longPress:(UILongPressGestureRecognizer *)longPress {
+    if (self.presentingAlert) return;
+    self.presentingAlert = YES;
+    UIAlertController *actionSheet = [UIAlertController alertControllerWithTitle:nil message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    UIAlertAction *saveAction = [UIAlertAction actionWithTitle:@"Save Photo" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        UIImageWriteToSavedPhotosAlbum(self.image, self, @selector(image:didFinishSavingWithError:contextInfo:), NULL);
+        self.presentingAlert = NO;
+    }];
+    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+        self.presentingAlert = NO;
+    }];
+    [actionSheet addAction:saveAction];
+    [actionSheet addAction:cancelAction];
+    [self presentViewController:actionSheet animated:YES completion:nil];
+}
+
+- (void)image:(UIImage *)image didFinishSavingWithError:(NSError *)error contextInfo:(void *)context {
+    
+}
+
 - (void)viewDidLoad
 {
     self.scrollView.delegate=self;
@@ -268,7 +329,9 @@
     UIGestureRecognizer *rotation = [[UIRotationGestureRecognizer alloc] initWithTarget:self action:@selector(wheel:)];
     [self.imageCoverView addGestureRecognizer:rotation];
 #endif
-
+    UIGestureRecognizer *longPress = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(longPress:)];
+    [self.imageCoverView addGestureRecognizer:longPress];
+    
     [super viewDidLoad];
     UIImage *newImage = [UIImage imageNamed:@"ColorIcon.png"];
     self.image=newImage;
@@ -327,7 +390,9 @@
     CGRect webViewFrame = self.view.bounds;
     //webViewFrame.size.height-=[[navcon navigationBar] bounds].size.height;
     UIWebView *webView = [[UIWebView alloc] initWithFrame:webViewFrame];
-    webView.backgroundColor=[UIColor blackColor];
+    vc.view.backgroundColor=[UIColor blackColor];
+    webView.opaque = NO;
+    webView.backgroundColor = [UIColor clearColor];
     NSString *path = [[NSBundle mainBundle] pathForResource:@"help.html" ofType:nil];
     NSURL *url = [NSURL fileURLWithPath:path];
     NSString *basePath = [[NSBundle mainBundle] bundlePath];
