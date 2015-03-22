@@ -28,7 +28,6 @@
 {
     if (self = [super init]) {
         self.image = image;
-        self.data = NULL;
         [self storeData];
     }
     return self;
