@@ -341,7 +341,8 @@
     [self.imageCoverView addGestureRecognizer:longPress];
     
     [super viewDidLoad];
-    UIImage *newImage = [UIImage imageNamed:@"ColorIcon.png"];
+    UIImage *newImage = [ColorImageDownloader getImageNamed:CURRENT_IMAGE_NAME];
+    if (!newImage) newImage = [UIImage imageNamed:@"ColorIcon.png"];
     self.image=newImage;
     self.redSlider.value=0;
     self.greenSlider.value=0;
