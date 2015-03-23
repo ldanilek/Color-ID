@@ -15,6 +15,7 @@
 - (BOOL)dark;
 - (UIColor *)oppositeColor;
 - (BOOL)blendsInWith:(UIColor *)other;
+- (NSDictionary *)likelyNames; // key is name string. object is percentage number
 - (NSString *)name;
 + (UIColor *)closestColorToName:(NSString *)name;
 

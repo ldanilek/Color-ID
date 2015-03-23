@@ -85,8 +85,7 @@
                     
                 case StorageLocal:
                 {
-                    NSString *path = [(NSString *)NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).lastObject stringByAppendingPathComponent:photoData[1]];
-                    UIImage *downloaded = [UIImage imageWithContentsOfFile:path];
+                    UIImage *downloaded = [ColorImageDownloader getImageNamed:photoData[1]];
                     if (downloaded) {
                         [self.detailObjects addObject:downloaded];
                     } else {
@@ -216,25 +215,8 @@
     [self setDetailObject:image forIndexPath:indexPath];
     
     [[[NSOperationQueue alloc] init] addOperationWithBlock:^{
-        NSString *newFileName = [name stringByAppendingString:@".png"];
         
-        // from http://stackoverflow.com/questions/14531912/storing-images-locally-on-an-ios-device
-        NSData *imageData = UIImagePNGRepresentation(image);
-        
-        NSArray *paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
-        NSString *documentsDirectory = paths.lastObject;
-        
-        NSString *path = newFileName; // this will be stored, for later access. must be appended to documents path
-        
-        NSString *imagePath = [documentsDirectory stringByAppendingPathComponent:path];
-        
-        if (!imagePath || ![imageData writeToFile:imagePath atomically:YES])
-        {
-            NSLog(@"Could not store image in documents directory at %@", imagePath);
-            return;
-        }
-        
-        NSLog(@"Saved image to path:%@", imagePath);
+        NSString *path = [ColorImageDownloader storeImage:image named:name];
         
         NSMutableArray *mutablePhotosData = [NSMutableArray arrayWithArray:self.photoData];
         NSMutableArray *mutablePhotoData = [NSMutableArray arrayWithArray:self.photoData[indexPath.row]];

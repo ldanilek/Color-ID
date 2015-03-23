@@ -14,4 +14,7 @@
 
 + (void)downloadImageForURL:(NSURL *)url completionBlock:(void (^)(UIImage *, NSUInteger))completionBlock progressBlocks:(void (^)(NSUInteger))bytesLoaded :(void (^)(NSUInteger))bytesTotal;
 
++ (NSString *)storeImage:(UIImage *)image named:(NSString *)name; // this name doesn't have an extension. .png is added automatically. the path with extension is returned
++ (UIImage *)getImageNamed:(NSString *)name; // this name has an extension. if it doesn't, .png is added automatically
+
 @end

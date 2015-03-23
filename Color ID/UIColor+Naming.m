@@ -187,33 +187,6 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
     if (thirddifference<0) thirddifference*=-1;
     return ((firstdifference<GRAY)&&(seconddifference<GRAY)&&(thirddifference<GRAY));
 }
-/*
- //people can probably figure out the lightness or darkness of a color
-+ (NSString *)darkness:(double)number//for primaries
-{
-    if (number<.3) return @"very dark ";
-    else if (number<.5) return @"dark ";
-    else if (number<.8) return @"";
-    else return @"light ";
-}
-
-+ (NSString *)darkOrLight:(double)number//changed specific color, input change from specific
-{
-    if (number<-.6) return @"very dark ";
-    else if (number<-.2) return @"dark ";
-    else if (number<.2) return @"";
-    else if (number<.6) return @"light ";
-    else return @"very light ";
-}
-
-+ (NSString *)grayShade:(double)number//changed specific color, input change from specific
-{
-    if (number<.2) return @"very dark ";
-    else if (number<.4) return @"dark ";
-    else if (number<.6) return @"";
-    else if (number<.8) return @"light ";
-    else return @"very light ";
-}*/
 
 - (NSDictionary *)grayColor {
     CGFloat red;
@@ -227,10 +200,25 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
     return gray;
 }
 
-#define MACHINE_LEARNING
-
 - (NSString *)name
 {
+    NSString *name = @"Unknown";
+    NSDictionary *names = [self likelyNames];
+    double highestChance = 0;
+    for (NSString *possibleName in names) {
+        double chance = [names[possibleName] doubleValue];
+        if (chance > highestChance) {
+            highestChance = chance;
+            name = possibleName;
+        }
+    }
+    return name;
+}
+
+- (NSDictionary *)likelyNames
+{
+    NSMutableDictionary *names = [NSMutableDictionary dictionary];
+    
     CGFloat red;
     CGFloat green;
     CGFloat blue;
@@ -239,11 +227,8 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
     red = red*2-1;
     green = green*2-1;
     blue = blue*2-1;
-
-    NSString *name = @"Unknown";
     
     NSDictionary *learningResults = [NSDictionary dictionaryWithContentsOfFile:[[NSBundle mainBundle] pathForResource:@"ColorResults" ofType:@"plist"]];
-    double highestChance = 0;
     for (NSString *possibleName in learningResults) {
         NSArray *theta = learningResults[possibleName];
         double t0 = [theta[0] doubleValue];
@@ -251,51 +236,9 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
         double t2 = [theta[2] doubleValue];
         double t3 = [theta[3] doubleValue];
         double chance = 1.0/(1.0+exp(-1*(t0 + t1*red + t2*green + t3*blue)));
-        if (chance>highestChance) {
-            highestChance = chance;
-            name = possibleName;
-        }
+        names[possibleName] = @(chance);
     }
-    return name;
-    
-    //saved only for historical reasons
-    /*
-#ifdef MACHINE_LEARNING
-    Hypothesis finalHypothesis = [self.class finalHypothesis];
-    name=finalHypothesis(red, green, blue);
-#else
-
-    double compare = 0;
-    NSMutableDictionary *colors = [NSMutableDictionary dictionaryWithDictionary:[self.class colors]];
-    NSDictionary *gray = [self grayColor];
-    if (![[colors allKeys] containsObject:[[gray allKeys] lastObject]]) {//if gray is not duplicate
-        [colors addEntriesFromDictionary:[self grayColor]];
-    }
-    
-    
-    for (NSArray *color in colors) {
-        NSString *colorName = [colors objectForKey:color];
-        double redColor = [[color objectAtIndex:0] doubleValue];
-        double greenColor = [[color objectAtIndex:1] doubleValue];
-        double blueColor = [[color objectAtIndex:2] doubleValue];
-
-        int probability = [self.class close:redColor to:red]+[self.class close:greenColor to:green]+[self.class close:blueColor to:blue];
-        if ([colorName isEqualToString:@"white"]) {
-            NSLog(@"White is %@", color);
-        }
-        if (probability>compare) {
-            compare=probability;
-            
-            name=colorName;
-        } else if (probability==compare) {//if the same
-            if ([name rangeOfString:@"gray"].length) {//only if name is gray is alternative better
-                name=colorName;
-            }
-        }
-    }
-#endif
-    return name;
-     */
+    return [names copy];
 }
 
 - (BOOL)blendsInWith:(UIColor *)other {
@@ -330,7 +273,7 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
 }
 
 - (BOOL)dark {
-    return [self brightness]<.5;
+    return self.brightness<.5;
 }
 
 - (double)brightness {
@@ -342,7 +285,7 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
 + (UIColor *)colorNamed:(NSString *)name {
     NSArray *coded = [[self searchColors] objectForKey:name];
     if (coded) {
-        return [UIColor colorWithRed:[[coded objectAtIndex:0] doubleValue] green:[[coded objectAtIndex:1] doubleValue] blue:[[coded objectAtIndex:2] doubleValue] alpha:1];
+        return [UIColor colorWithRed:[coded[0] doubleValue] green:[coded[1] doubleValue] blue:[coded[2] doubleValue] alpha:1];
     } else {
         return nil;
     }
@@ -365,9 +308,9 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
 + (NSArray *)colorRed:(double)red green:(double)green blue:(double)blue
 {
     if ((red>1)||(green>1)||(blue>1)) {
-        return [NSArray arrayWithObjects:[NSNumber numberWithDouble:red/255.0], [NSNumber numberWithDouble:green/255.0], [NSNumber numberWithDouble:blue/255.0], nil];
+        return @[@(red/255), @(green/255), @(blue/255)];
     } else {
-        return [NSArray arrayWithObjects:[NSNumber numberWithDouble:red], [NSNumber numberWithDouble:green], [NSNumber numberWithDouble:blue], nil];
+        return @[@(red), @(green), @(blue)];
     }
 }
 

@@ -12,6 +12,7 @@
 #import "ColorImage.h"
 #import "ColorCollectDataViewController.h"
 #import "ColorSamplerTableViewController.h"
+#import "ColorImageDownloader.h"
 
 //#define WHEEL
 
@@ -20,6 +21,8 @@
 }
 @property BOOL presentingAlert;
 @property double zoomScaleAtTap;
+
+@property (strong) UIColor *displayedColor;
 
 @property ColorImage *imageColorFinder;
 
@@ -59,11 +62,15 @@
     return self.imageView.image;
 }
 
+#define CURRENT_IMAGE_NAME @"current_image"
+
 - (void)imagePickerController:(UIImagePickerController *)picker didFinishPickingMediaWithInfo:(NSDictionary *)info
 {
     UIImage *newImage = [info objectForKey:UIImagePickerControllerEditedImage];
     if (!newImage) newImage = [info objectForKey:UIImagePickerControllerOriginalImage];
-    self.image=newImage;
+    // store it locally. this way it will be in nice png format (I noticed downloaded sample images work better than camera images, so this is a hack)
+    [ColorImageDownloader storeImage:newImage named:CURRENT_IMAGE_NAME];
+    self.image = [ColorImageDownloader getImageNamed:CURRENT_IMAGE_NAME];
     [self dismissViewControllerAnimated:YES completion:nil];
 }
 
@@ -184,6 +191,7 @@
 
 - (void)displayColor:(UIColor *)color
 {
+    self.displayedColor = color;
     self.nameField.backgroundColor = color;
     CGFloat hue;
     CGFloat saturation;
@@ -288,10 +296,10 @@
 
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView {
     /*
-    CGPoint point = [scrollView.pinchGestureRecognizer locationInView:self.imageDrawView];
-    double scale = [scrollView.pinchGestureRecognizer scale];
-    NSLog(@"Scale %g", scale);
-    [self.imageDrawView zoom:scale aroundPoint:point];
+     CGPoint point = [scrollView.pinchGestureRecognizer locationInView:self.imageDrawView];
+     double scale = [scrollView.pinchGestureRecognizer scale];
+     NSLog(@"Scale %g", scale);
+     [self.imageDrawView zoom:scale aroundPoint:point];
      */
     self.imageDrawView.offsetOfImageView=scrollView.contentOffset;
 }
@@ -366,7 +374,7 @@
 }
 
 - (void)dismissVC {
-  [self dismissViewControllerAnimated:YES completion:nil];
+    [self dismissViewControllerAnimated:YES completion:nil];
 }
 
 - (IBAction)help:(id)sender
@@ -398,11 +406,72 @@
     NSString *basePath = [[NSBundle mainBundle] bundlePath];
     NSURL *baseURL = [NSURL fileURLWithPath:basePath];
     NSString *htmlString = [NSString stringWithContentsOfURL:url encoding:NSUTF8StringEncoding error:NULL];
+    htmlString = [htmlString stringByReplacingOccurrencesOfString:@"TO_REPLACE" withString:[self aboutColorString]];
     [webView loadHTMLString:htmlString baseURL:baseURL];
     [vc.view addSubview:webView];
     //[navcon.navigationBar addSubview:colorSwitch];
     //[navcon.navigationBar addSubview:colorLabel];
     [self presentViewController:navcon animated:YES completion:nil];
+}
+
+static NSString *hexForVal(int val)
+{
+    NSString *(^hexDigit)(int) = ^(int v) {
+        return @[@"0", @"1", @"2", @"3", @"4", @"5", @"6", @"7", @"8", @"9", @"A", @"B", @"C", @"D", @"E", @"F"][v];
+    };
+    return [hexDigit(val / 16) stringByAppendingString:hexDigit(val % 16)];
+}
+
+- (NSString *)aboutColorString
+{
+    if (!self.displayedColor) {
+        return @"";
+    }
+    NSMutableString *str = [NSMutableString string];
+    [str appendString:@"<h2>About this Color</h2>"];
+    UIColor *color = self.displayedColor;
+    CGFloat hue;
+    CGFloat saturation;
+    CGFloat brightness;
+    CGFloat alpha;
+    CGFloat red;
+    CGFloat green;
+    CGFloat blue;
+    [color getHue:&hue saturation:&saturation brightness:&brightness alpha:&alpha];
+    [color getRed:&red green:&green blue:&blue alpha:&alpha];
+    int r = red*255;
+    int g = green*255;
+    int b = blue*255;
+    if (r == 0 && g == 0 && b == 0) {
+        // this could be the initial condition, and anyway it's black. not much color info to be had
+        return @"";
+    }
+    [str appendString:@"<table>"];
+    [str appendString:[NSString stringWithFormat:@"<tr><td>RGB</td><td>(%g%%, %g%%, %g%%)</td></tr><tr><td>RGB</td><td>(%d, %d, %d)</td></tr>", (double)red*100, (double)green*100, (double)blue*100, r, g, b]];
+    NSMutableString *hex = [@"#" mutableCopy];
+    [hex appendString:hexForVal(r)];
+    [hex appendString:hexForVal(g)];
+    [hex appendString:hexForVal(b)];
+    [str appendString:[NSString stringWithFormat:@"<tr><td>Hue</td><td>%g%%</td></tr><tr><td>Saturation</td><td>%g%%</td></tr><tr><td>Brightness</td><td>%g%%</td></tr><tr><td>Hex</td><td>%@</td></tr>", (double)hue*100, (double)saturation*100, (double)brightness*100, [hex copy]]];
+    [str appendString:@"</table>"];
+    NSDictionary *names = [self.displayedColor likelyNames];
+    NSMutableArray *namesAndValues = [NSMutableArray array];
+    for (NSString *name in names) {
+        [namesAndValues addObject:@[name, names[name]]];
+    }
+    [namesAndValues sortUsingComparator:^NSComparisonResult(NSArray *obj1, NSArray *obj2) {
+        if ([obj1[1] doubleValue] > [obj2[1] doubleValue]) {
+            return NSOrderedAscending;
+        }
+        return NSOrderedDescending;
+    }];
+    [str appendString:@"<p>Probability for each name<sup>1</sup>:</p><ol>"];
+    for (int i = 0; i < namesAndValues.count; i++) {
+        [str appendString:[NSString stringWithFormat:@"<li>%@: %d%%</li>", namesAndValues[i][0], (int)(100*[namesAndValues[i][1] doubleValue])]];
+    }
+    [str appendString:@"</ol>"];
+    [str appendString:@"<p><sup>1</sup>Probabilities were found using a machine learning algorithm, specifically multiclass logistic regression using one-vs-rest divisions. Since each probability is found by a separate logistic regression, the probabilities are separate. Data were gathered from sampling of google image results.</p>"];
+    return [str copy];
 }
 
 
@@ -447,12 +516,12 @@
 
 - (void)viewWillDisappear:(BOOL)animated
 {
-	[super viewWillDisappear:animated];
+    [super viewWillDisappear:animated];
 }
 
 - (void)viewDidDisappear:(BOOL)animated
 {
-	[super viewDidDisappear:animated];
+    [super viewDidDisappear:animated];
 }
 
 - (BOOL)shouldAutorotateToInterfaceOrientation:(UIInterfaceOrientation)interfaceOrientation
