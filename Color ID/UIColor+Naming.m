@@ -215,6 +215,20 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
     return name;
 }
 
+- (void)getCustomHue:(CGFloat *)hue saturation:(CGFloat *)saturation lightness:(CGFloat *)lightness
+{
+    CGFloat red;
+    CGFloat green;
+    CGFloat blue;
+    [self getRed:&red green:&green blue:&blue alpha:NULL];
+    // find HSL values (same way as found in colornameframework)
+    CGFloat alpha = (2*red-green-blue)/2;
+    CGFloat beta = sqrt(3)*(green-blue)/2;
+    *hue = (atan2(beta, alpha)+M_PI)/(2*M_PI);
+    *saturation = sqrt(alpha*alpha + beta*beta);
+    *lightness = MAX(MAX(red, green), blue)/2 + MIN(MIN(red, green), blue)/2;
+}
+
 - (NSDictionary *)likelyNames
 {
     NSMutableDictionary *names = [NSMutableDictionary dictionary];
@@ -223,17 +237,16 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
     CGFloat green;
     CGFloat blue;
     [self getRed:&red green:&green blue:&blue alpha:NULL];
-    // before normalizing, find HSL values (same way as found in colornameframework)
-    CGFloat alpha = (2*red-green-blue)/2;
-    CGFloat beta = sqrt(3)*(green-blue)/2;
-    CGFloat hue = (atan2(beta, alpha)+M_PI)/(2*M_PI);
-    CGFloat saturation = sqrt(alpha*alpha + beta*beta);
-    CGFloat lightness = MAX(MAX(red, green), blue)/2 + MIN(MIN(red, green), blue)/2;
     
     //normalize color values so they range from -1 to 1
     red = red*2-1;
     green = green*2-1;
     blue = blue*2-1;
+    
+    CGFloat hue;
+    CGFloat saturation;
+    CGFloat lightness;
+    [self getCustomHue:&hue saturation:&saturation lightness:&lightness];
     
     hue = hue*2-1;
     saturation = saturation*2-1;

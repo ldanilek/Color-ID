@@ -18,5 +18,6 @@
 - (NSDictionary *)likelyNames; // key is name string. object is percentage number
 - (NSString *)name;
 + (UIColor *)closestColorToName:(NSString *)name;
+- (void)getCustomHue:(CGFloat *)hue saturation:(CGFloat *)saturation lightness:(CGFloat *)lightness;
 
 @end

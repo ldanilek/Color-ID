@@ -438,7 +438,7 @@ static NSString *hexForVal(int val)
     CGFloat red;
     CGFloat green;
     CGFloat blue;
-    [color getHue:&hue saturation:&saturation brightness:&brightness alpha:&alpha];
+    [color getCustomHue:&hue saturation:&saturation lightness:&brightness];
     [color getRed:&red green:&green blue:&blue alpha:&alpha];
     int r = red*255;
     int g = green*255;
@@ -453,7 +453,7 @@ static NSString *hexForVal(int val)
     [hex appendString:hexForVal(r)];
     [hex appendString:hexForVal(g)];
     [hex appendString:hexForVal(b)];
-    [str appendString:[NSString stringWithFormat:@"<tr><td>Hue</td><td>%g%%</td></tr><tr><td>Saturation</td><td>%g%%</td></tr><tr><td>Brightness</td><td>%g%%</td></tr><tr><td>Hex</td><td>%@</td></tr>", (double)hue*100, (double)saturation*100, (double)brightness*100, [hex copy]]];
+    [str appendString:[NSString stringWithFormat:@"<tr><td>Hue</td><td>%g%%</td></tr><tr><td>Saturation</td><td>%g%%</td></tr><tr><td>Lightness</td><td>%g%%</td></tr><tr><td>Hex</td><td>%@</td></tr>", (double)hue*100, (double)saturation*100, (double)brightness*100, [hex copy]]];
     [str appendString:@"</table>"];
     NSDictionary *names = [self.displayedColor likelyNames];
     NSMutableArray *namesAndValues = [NSMutableArray array];
@@ -471,7 +471,7 @@ static NSString *hexForVal(int val)
         [str appendString:[NSString stringWithFormat:@"<li>%@: %d%%</li>", namesAndValues[i][0], (int)(100*[namesAndValues[i][1] doubleValue])]];
     }
     [str appendString:@"</ol>"];
-    [str appendString:@"<p><sup>1</sup>Probabilities were found using a machine learning algorithm, specifically multiclass logistic regression using one-vs-rest divisions. Since each probability is found by a separate logistic regression, the probabilities are separate. Data were gathered from sampling of google image results.</p>"];
+    [str appendString:@"<p><sup>1</sup>Probabilities were found using a machine learning algorithm, specifically multiclass logistic regression using one-vs-rest divisions. Since each probability is found by a separate logistic regression, the probabilities are separate. Data were gathered from sampling of google image results. Features used are fractional red, green, blue, hue, saturation, and lightness.</p>"];
     return [str copy];
 }
 
