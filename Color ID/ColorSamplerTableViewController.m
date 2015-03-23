@@ -12,7 +12,6 @@
 @interface ColorSamplerTableViewController ()
 
 @property (strong) NSArray *photoData;
-@property (strong) NSMutableArray *detailObjects;
 
 @end
 
@@ -71,23 +70,23 @@
 #define IMAGE_PADDING 3
 
 // do not put in getter because want to be threadsafe
-- (NSMutableArray *)loadedDetailObjects
+- (NSArray *)loadedDetailObjects
 {
-    if (!self.detailObjects) {
-        self.detailObjects = [NSMutableArray array];
+    if (!self.delegate.detailObjects) {
+        NSMutableArray *detailObjects = [NSMutableArray array];
         int indexWithBumData = -1;
         int index = 0;
         for (NSArray *photoData in self.photoData) {
             switch ([photoData[2] intValue]) {
                 case StorageInternet:
-                    [self.detailObjects addObject:@"Download"];
+                    [detailObjects addObject:@"Download"];
                     break;
                     
                 case StorageLocal:
                 {
                     UIImage *downloaded = [ColorImageDownloader getImageNamed:photoData[1]];
                     if (downloaded) {
-                        [self.detailObjects addObject:downloaded];
+                        [detailObjects addObject:downloaded];
                     } else {
                         indexWithBumData = index;
                     }
@@ -95,7 +94,7 @@
                     break;
                     
                 case StorageProject:
-                    [self.detailObjects addObject:[UIImage imageNamed:photoData[1]]];
+                    [detailObjects addObject:[UIImage imageNamed:photoData[1]]];
                     break;
                     
                 default:
@@ -114,11 +113,11 @@
             [[NSUserDefaults standardUserDefaults] setObject:self.photoData forKey:SAMPLE_PHOTO_KEY];
             [[NSUserDefaults standardUserDefaults] synchronize];
             self.photoData = [self samplePhotoData];
-            self.detailObjects = nil;
             return [self loadedDetailObjects];
         }
+        [self.delegate setDetailObjects:[detailObjects copy]];
     }
-    return self.detailObjects;
+    return self.delegate.detailObjects;
 }
 
 - (NSArray *)samplePhotoData {
@@ -130,6 +129,7 @@
                        @[@"Puppies", @"http://leedanilek.com/colorphotos/puppies.JPG", @(StorageInternet)],
                        @[@"Rainbow", @"http://leedanilek.com/colorphotos/rainbow.JPG", @(StorageInternet)],
                        @[@"Rubik's Cube*", @"http://leedanilek.com/colorphotos/blind_rubik.png", @(StorageInternet)],
+                       @[@"Treehouse", @"http://leedanilek.com/colorphotos/treehouse.jpg", @(StorageInternet)],
                        @[@"Ship", @"http://leedanilek.com/colorphotos/ship.JPG", @(StorageInternet)],
                        @[@"Color Wheel*", @"http://leedanilek.com/colorphotos/blind_wheel.png", @(StorageInternet)],
                        @[@"Mountainside", @"http://leedanilek.com/colorphotos/mountainside.JPG", @(StorageInternet)],
@@ -138,6 +138,10 @@
                        @[@"Big Color Wheel", @"http://leedanilek.com/colorphotos/bigwheel.png", @(StorageInternet)],
                        @[@"Hummingbird", @"http://leedanilek.com/colorphotos/hummingbird.JPG", @(StorageInternet)],
                        @[@"Crayons*", @"http://leedanilek.com/colorphotos/blind_crayons.png", @(StorageInternet)],
+                       @[@"Dinghy", @"http://leedanilek.com/colorphotos/duckling.JPG", @(StorageInternet)],
+                       @[@"Puppy", @"http://leedanilek.com/colorphotos/puppy.JPG", @(StorageInternet)],
+                       @[@"Large Rainbow", @"http://leedanilek.com/colorphotos/full_rainbow.JPG", @(StorageInternet)],
+                       @[@"Stained Glass", @"http://leedanilek.com/colorphotos/stained_glass.JPG", @(StorageInternet)],
                        ] mutableCopy];
     NSMutableArray *photoData;
     if ((photoData = [[[NSUserDefaults standardUserDefaults] objectForKey:SAMPLE_PHOTO_KEY] mutableCopy])) {
@@ -190,11 +194,18 @@
         progressView.tag = CELL_PROGRESS_TAG;
         [cell.contentView addSubview:progressView];
     }
-    progressView.alpha = 0;
     
     id detailObject = [self loadedDetailObjects][indexPath.row];
+    if ([detailObject isKindOfClass:[NSNumber class]]) {
+        progressView.progress = [detailObject doubleValue];
+        progressView.alpha = progressView.progress < 0.999;
+    } else {
+        progressView.alpha = 0;
+    }
+    
     imageView.image = [detailObject isKindOfClass:[UIImage class]] ? detailObject : nil;
-    cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : nil;
+    cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : @" ";
+    cell.detailTextLabel.text = [detailObject isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)] : cell.detailTextLabel.text;
     
     return cell;
 }
@@ -205,14 +216,17 @@
     UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:indexPath];
     UIImageView *imageView = (UIImageView *)[cell.contentView viewWithTag:CELL_IMAGE_TAG];
     imageView.image = [detailObject isKindOfClass:[UIImage class]] ? detailObject : nil;
-    cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : nil;
-    [self loadedDetailObjects][indexPath.row] = detailObject;
+    cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : @" ";
+    cell.detailTextLabel.text = [detailObject isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)] : cell.detailTextLabel.text;
+    if ([detailObject isKindOfClass:[NSNumber class]]) {
+        [self setProgress:[detailObject floatValue] forIndexPath:indexPath];
+    }
 }
 
 // puts image on screen, stores it in memory, and updates photoData (locally and in NSUserDefaults)
 - (void)storeImage:(UIImage *)image named:(NSString *)name forIndexPath:(NSIndexPath *)indexPath
 {
-    [self setDetailObject:image forIndexPath:indexPath];
+    [self.delegate setDetailObject:image forIndexPath:indexPath];
     
     [[[NSOperationQueue alloc] init] addOperationWithBlock:^{
         
@@ -241,27 +255,22 @@
     if ([[self loadedDetailObjects][indexPath.row] isEqual:@"Download"]) {
         // download image
         [tableView deselectRowAtIndexPath:indexPath animated:YES];
-        [self setDetailObject:@"Downloading..." forIndexPath:indexPath];
+        [self.delegate setDetailObject:@(0) forIndexPath:indexPath];
         NSURL *url = [NSURL URLWithString:self.photoData[indexPath.row][1]];
         NSString *name = [[url lastPathComponent] substringToIndex:[[url lastPathComponent] rangeOfString:@"."].location];
         __block NSUInteger totalBytes = 100000;
         __block NSUInteger loadedBytes = 0;
         [ColorImageDownloader downloadImageForURL:url completionBlock:^(UIImage *image, NSUInteger bytes) {
-            [self setDetailObject:@"100%" forIndexPath:indexPath];
-            [self setProgress:1 forIndexPath:indexPath];
+            [self.delegate setDetailObject:@(1) forIndexPath:indexPath];
             [self storeImage:image named:name forIndexPath:indexPath];
         } progressBlocks:^(NSUInteger bytesLoaded) {
             loadedBytes += bytesLoaded;
-            int percent = (int)(100*loadedBytes/totalBytes);
-            NSLog(@"%d", percent);
-            [self setProgress:((float)loadedBytes)/totalBytes forIndexPath:indexPath];
-            [self setDetailObject:[NSString stringWithFormat:@"%d%%", percent] forIndexPath:indexPath];
+            double progress = ((double)loadedBytes)/totalBytes;
+            [self.delegate setDetailObject:@(progress) forIndexPath:indexPath];
         } :^(NSUInteger bytesTotal) {
             if (bytesTotal > 0) totalBytes = bytesTotal;
-            int percent = (int)(100*loadedBytes/totalBytes);
-            NSLog(@"%d", percent);
-            [self setProgress:((float)loadedBytes)/totalBytes forIndexPath:indexPath];
-            [self setDetailObject:[NSString stringWithFormat:@"%d%%", percent] forIndexPath:indexPath];
+            double progress = ((double)loadedBytes)/totalBytes;
+            [self.delegate setDetailObject:@(progress) forIndexPath:indexPath];
         }];
     } else if ([[self loadedDetailObjects][indexPath.row] isKindOfClass:[UIImage class]]) {
         // return image
@@ -273,7 +282,7 @@
 - (BOOL)tableView:(UITableView *)tableView shouldHighlightRowAtIndexPath:(NSIndexPath *)indexPath
 {
     id object = [self loadedDetailObjects][indexPath.row];
-    return [object isEqual:@"Download"] || [object isKindOfClass:[UIImage class]];
+    return [object isKindOfClass:[NSString class]] || [object isKindOfClass:[UIImage class]];
 }
 
 @end

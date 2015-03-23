@@ -14,7 +14,7 @@ typedef enum {
     StorageProject // name of file in project, like ColorIcon.png
 } FileStorageLocation;
 
-#define SAMPLE_PHOTO_KEY @"Sample photos key"
+#define SAMPLE_PHOTO_KEY @"Sample photos"
 
 @class ColorSamplerTableViewController;
 
@@ -22,10 +22,16 @@ typedef enum {
 
 - (void)colorSampler:(ColorSamplerTableViewController *)sampler choseImage:(UIImage *)image;
 
+//only sets once
+- (void)setDetailObjects:(NSArray *)objects;
+- (NSArray *)detailObjects;
+- (void)setDetailObject:(id)detailObject forIndexPath:(NSIndexPath *)indexPath;
+
 @end
 
 @interface ColorSamplerTableViewController : UITableViewController
 
 @property (weak) id <ColorSamplerDelegate> delegate;
+- (void)setDetailObject:(id)detailObject forIndexPath:(NSIndexPath *)indexPath;
 
 @end

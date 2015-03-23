@@ -26,9 +26,42 @@
 
 @property ColorImage *imageColorFinder;
 
+@property NSArray *persistentDetailObjects; // this needs to be here to persist
+
 @end
 
 @implementation ColorViewController
+
+- (void)setDetailObjects:(NSArray *)detailObjects
+{
+    if (!self.persistentDetailObjects) {
+        self.persistentDetailObjects = detailObjects;
+    }
+}
+
+- (NSArray *)detailObjects
+{
+    return self.persistentDetailObjects;
+}
+
+- (ColorSamplerTableViewController *)currentlyDisplayedSampler
+{
+    if ([self.presentedViewController respondsToSelector:@selector(viewControllers)]) {
+        ColorSamplerTableViewController *sampler = [(UINavigationController *)self.presentedViewController viewControllers].lastObject;
+        if ([sampler isKindOfClass:[ColorSamplerTableViewController class]]) {
+            return sampler;
+        }
+    }
+    return nil;
+}
+
+- (void)setDetailObject:(id)detailObject forIndexPath:(NSIndexPath *)indexPath
+{
+    NSMutableArray *details = [self.persistentDetailObjects mutableCopy];
+    details[indexPath.row] = detailObject;
+    self.persistentDetailObjects = details;
+    [self.currentlyDisplayedSampler setDetailObject:detailObject forIndexPath:indexPath];
+}
 
 @synthesize scrollView=_scrollView;
 @synthesize imageDrawView=_imageDrawView;
