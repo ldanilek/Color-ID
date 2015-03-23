@@ -223,10 +223,21 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
     CGFloat green;
     CGFloat blue;
     [self getRed:&red green:&green blue:&blue alpha:NULL];
+    // before normalizing, find HSL values (same way as found in colornameframework)
+    CGFloat alpha = (2*red-green-blue)/2;
+    CGFloat beta = sqrt(3)*(green-blue)/2;
+    CGFloat hue = (atan2(beta, alpha)+M_PI)/(2*M_PI);
+    CGFloat saturation = sqrt(alpha*alpha + beta*beta);
+    CGFloat lightness = MAX(MAX(red, green), blue)/2 + MIN(MIN(red, green), blue)/2;
+    
     //normalize color values so they range from -1 to 1
     red = red*2-1;
     green = green*2-1;
     blue = blue*2-1;
+    
+    hue = hue*2-1;
+    saturation = saturation*2-1;
+    lightness = lightness*2-1;
     
     NSDictionary *learningResults = [NSDictionary dictionaryWithContentsOfFile:[[NSBundle mainBundle] pathForResource:@"ColorResults" ofType:@"plist"]];
     for (NSString *possibleName in learningResults) {
@@ -235,7 +246,10 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
         double t1 = [theta[1] doubleValue];
         double t2 = [theta[2] doubleValue];
         double t3 = [theta[3] doubleValue];
-        double chance = 1.0/(1.0+exp(-1*(t0 + t1*red + t2*green + t3*blue)));
+        double t4 = [theta[4] doubleValue];
+        double t5 = [theta[5] doubleValue];
+        double t6 = [theta[6] doubleValue];
+        double chance = 1.0/(1.0+exp(-1*(t0 + t1*red + t2*green + t3*blue + t4*hue + t5*saturation + t6*lightness)));
         names[possibleName] = @(chance);
     }
     return [names copy];
