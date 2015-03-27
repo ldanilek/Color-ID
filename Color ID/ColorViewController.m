@@ -16,7 +16,7 @@
 
 //#define WHEEL
 
-@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate> {
+@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate, UIWebViewDelegate> {
     BOOL presentedWheel;
 }
 @property BOOL presentingAlert;
@@ -238,9 +238,9 @@
     self.greenSlider.value=green;
     self.redSlider.value=red;
     self.blueSlider.value=blue;
-    self.greenLabel.text=[NSString stringWithFormat:@"%d", (int)(green*100)];
-    self.redLabel.text=[NSString stringWithFormat:@"%d", (int)(red*100)];
-    self.blueLabel.text = [NSString stringWithFormat:@"%d", (int)(blue*100)];
+    self.greenLabel.text=[NSString stringWithFormat:@"%d", (int)round(green*100)];
+    self.redLabel.text=[NSString stringWithFormat:@"%d", (int)round(red*100)];
+    self.blueLabel.text = [NSString stringWithFormat:@"%d", (int)round(blue*100)];
     self.greenLabel.text=[self.greenLabel.text stringByAppendingString:@"%"];
     self.redLabel.text=[self.redLabel.text stringByAppendingString:@"%"];
     self.blueLabel.text=[self.blueLabel.text stringByAppendingString:@"%"];
@@ -433,6 +433,7 @@
     //webViewFrame.size.height-=[[navcon navigationBar] bounds].size.height;
     UIWebView *webView = [[UIWebView alloc] initWithFrame:webViewFrame];
     vc.view.backgroundColor=[UIColor blackColor];
+    webView.delegate = self;
     webView.opaque = NO;
     webView.backgroundColor = [UIColor clearColor];
     NSString *path = [[NSBundle mainBundle] pathForResource:@"help.html" ofType:nil];
@@ -448,12 +449,62 @@
     [self presentViewController:navcon animated:YES completion:nil];
 }
 
+// from http://stackoverflow.com/questions/2899699/uiwebview-open-links-in-safari
+-(BOOL) webView:(UIWebView *)inWeb shouldStartLoadWithRequest:(NSURLRequest *)inRequest navigationType:(UIWebViewNavigationType)inType {
+    if ( inType == UIWebViewNavigationTypeLinkClicked ) {
+        [[UIApplication sharedApplication] openURL:[inRequest URL]];
+        return NO;
+    }
+    
+    return YES;
+}
+
 static NSString *hexForVal(int val)
 {
     NSString *(^hexDigit)(int) = ^(int v) {
         return @[@"0", @"1", @"2", @"3", @"4", @"5", @"6", @"7", @"8", @"9", @"A", @"B", @"C", @"D", @"E", @"F"][v];
     };
     return [hexDigit(val / 16) stringByAppendingString:hexDigit(val % 16)];
+}
+
+// input percentage like 35.3 for 35%
+// input >= 100 will be 100%
+// does not use scientific notation
+// rounds to two significant figures, with no trailing zeroes
+static NSString *formatPercent(double val)
+{
+    double startVal = val;
+    if ((int)round(val) >= 100)
+    {
+        return @"100%";
+    }
+    if (val <= 0) {
+        return @"0%";
+    }
+    // bring up to double digits by multiplying by ten until there is a double digit number
+    int order = 0;
+    while (val < 10) {
+        val *= 10;
+        order++;
+    }
+    if (order > 20) {
+        return @"&asymp;0%";
+    }
+    int rounded = round(val);
+    NSMutableString *percent = [NSMutableString string];
+    for (int i = 0; i < order - 1; i++) {
+        [percent appendString:@"0"];
+    }
+    [percent appendFormat:@"%d", rounded / 10];
+    if (rounded % 10 || order == 0) {
+        [percent appendFormat:@"%d", rounded % 10];
+    }
+    if (percent.length >= 2 && order) {
+        [percent insertString:@"." atIndex:1];
+    }
+    [percent appendString:@"%"];
+    NSLog(@"%g%% = %@", startVal, percent);
+    return [percent copy];
 }
 
 - (NSString *)aboutColorString
@@ -473,20 +524,20 @@ static NSString *hexForVal(int val)
     CGFloat blue;
     [color getCustomHue:&hue saturation:&saturation lightness:&brightness];
     [color getRed:&red green:&green blue:&blue alpha:&alpha];
-    int r = red*255;
-    int g = green*255;
-    int b = blue*255;
+    int r = round(red*255);
+    int g = round(green*255);
+    int b = round(blue*255);
     if (r == 0 && g == 0 && b == 0) {
         // this could be the initial condition, and anyway it's black. not much color info to be had
         return @"";
     }
     [str appendString:@"<table>"];
-    [str appendString:[NSString stringWithFormat:@"<tr><td>RGB</td><td>(%g%%, %g%%, %g%%)</td></tr><tr><td>RGB</td><td>(%d, %d, %d)</td></tr>", (double)red*100, (double)green*100, (double)blue*100, r, g, b]];
+    [str appendString:[NSString stringWithFormat:@"<tr><td>RGB</td><td>(%@, %@, %@)</td></tr><tr><td>RGB</td><td>(%d, %d, %d)</td></tr>", formatPercent(red*100), formatPercent(green*100), formatPercent(blue*100), r, g, b]];
     NSMutableString *hex = [@"#" mutableCopy];
     [hex appendString:hexForVal(r)];
     [hex appendString:hexForVal(g)];
     [hex appendString:hexForVal(b)];
-    [str appendString:[NSString stringWithFormat:@"<tr><td>Hue</td><td>%g%%</td></tr><tr><td>Saturation</td><td>%g%%</td></tr><tr><td>Lightness</td><td>%g%%</td></tr><tr><td>Hex</td><td>%@</td></tr>", (double)hue*100, (double)saturation*100, (double)brightness*100, [hex copy]]];
+    [str appendString:[NSString stringWithFormat:@"<tr><td>Hue</td><td>%@</td></tr><tr><td>Saturation</td><td>%@</td></tr><tr><td>Lightness</td><td>%@</td></tr><tr><td>Hex</td><td>%@</td></tr>", formatPercent(hue*100), formatPercent(saturation*100), formatPercent(brightness*100), [hex copy]]];
     [str appendString:@"</table>"];
     NSDictionary *names = [self.displayedColor likelyNames];
     NSMutableArray *namesAndValues = [NSMutableArray array];
@@ -501,10 +552,10 @@ static NSString *hexForVal(int val)
     }];
     [str appendString:@"<p>Probability for each name<sup>1</sup>:</p><ol>"];
     for (int i = 0; i < namesAndValues.count; i++) {
-        [str appendString:[NSString stringWithFormat:@"<li>%@: %d%%</li>", namesAndValues[i][0], (int)(100*[namesAndValues[i][1] doubleValue])]];
+        [str appendString:[NSString stringWithFormat:@"<li>%@: %@</li>", namesAndValues[i][0], formatPercent(100*[namesAndValues[i][1] doubleValue])]];
     }
     [str appendString:@"</ol>"];
-    [str appendString:@"<p><sup>1</sup>Probabilities were found using a machine learning algorithm, specifically multiclass logistic regression using one-vs-rest divisions. Since each probability is found by a separate logistic regression, the probabilities are separate. Data were gathered from sampling of google image results. Features used are fractional red, green, blue, hue, saturation, and lightness.</p>"];
+    [str appendString:@"<p><sup>1</sup>Probabilities were found using a machine learning algorithm, specifically multiclass logistic regression using one-vs-rest divisions. Since each probability is found by a separate logistic regression, the probabilities are separate. Features used are fractional red, green, blue, hue, saturation, and lightness.</p>"];
     return [str copy];
 }
 
