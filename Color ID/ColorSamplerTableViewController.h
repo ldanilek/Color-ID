@@ -14,7 +14,7 @@ typedef enum {
     StorageProject // name of file in project, like ColorIcon.png
 } FileStorageLocation;
 
-#define SAMPLE_PHOTO_KEY @"Sample photos"
+#define SAMPLE_PHOTO_KEY @"Key for array of all sample photos"
 
 @class ColorSamplerTableViewController;
 

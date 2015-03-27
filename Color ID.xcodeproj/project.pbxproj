@@ -23,7 +23,6 @@
 		9B21AD76157EAFE20004AFC8 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B21AD54157EAFE10004AFC8 /* Foundation.framework */; };
 		9B21AD7E157EAFE20004AFC8 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9B21AD7C157EAFE20004AFC8 /* InfoPlist.strings */; };
 		9B21AD81157EAFE20004AFC8 /* Color_IDTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B21AD80157EAFE20004AFC8 /* Color_IDTests.m */; };
-		9B21AD8F157EB0F40004AFC8 /* Logo.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B21AD8E157EB0F40004AFC8 /* Logo.png */; };
 		9B21AD95157EB10D0004AFC8 /* help.css in Resources */ = {isa = PBXBuildFile; fileRef = 9B21AD90157EB10D0004AFC8 /* help.css */; };
 		9B21AD96157EB10D0004AFC8 /* help.html in Resources */ = {isa = PBXBuildFile; fileRef = 9B21AD91157EB10D0004AFC8 /* help.html */; };
 		9B23E5501787B469008C2ED5 /* Default-568h@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B23E54F1787B469008C2ED5 /* Default-568h@2x.png */; };
@@ -78,7 +77,6 @@
 		9B21AD7D157EAFE20004AFC8 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		9B21AD7F157EAFE20004AFC8 /* Color_IDTests.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Color_IDTests.h; sourceTree = "<group>"; };
 		9B21AD80157EAFE20004AFC8 /* Color_IDTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Color_IDTests.m; sourceTree = "<group>"; };
-		9B21AD8E157EB0F40004AFC8 /* Logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Logo.png; sourceTree = "<group>"; };
 		9B21AD90157EB10D0004AFC8 /* help.css */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.css; path = help.css; sourceTree = "<group>"; };
 		9B21AD91157EB10D0004AFC8 /* help.html */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.html; path = help.html; sourceTree = "<group>"; };
 		9B23E54F1787B469008C2ED5 /* Default-568h@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Default-568h@2x.png"; sourceTree = "<group>"; };
@@ -172,7 +170,6 @@
 				9B21AD90157EB10D0004AFC8 /* help.css */,
 				9B21AD91157EB10D0004AFC8 /* help.html */,
 				9BBD90C915ACAEC300C55E8D /* ColorIcon.png */,
-				9B21AD8E157EB0F40004AFC8 /* Logo.png */,
 				9B21AD64157EAFE10004AFC8 /* MainStoryboard_iPhone.storyboard */,
 				9B21AD67157EAFE10004AFC8 /* MainStoryboard_iPad.storyboard */,
 				9B21AD6A157EAFE10004AFC8 /* ColorViewController.h */,
@@ -319,7 +316,6 @@
 				9B21AD66157EAFE10004AFC8 /* MainStoryboard_iPhone.storyboard in Resources */,
 				9B97826A18D78D78009898B1 /* OutputWeights.xml in Resources */,
 				9B21AD69157EAFE10004AFC8 /* MainStoryboard_iPad.storyboard in Resources */,
-				9B21AD8F157EB0F40004AFC8 /* Logo.png in Resources */,
 				9BD49C7D1A199B4F0047D7E0 /* ColorResults.plist in Resources */,
 				9B470C5F1AB8C8A700A21EF3 /* Images.xcassets in Resources */,
 				9B21AD95157EB10D0004AFC8 /* help.css in Resources */,

@@ -67,7 +67,7 @@ typedef void(^ByteCallback)(NSUInteger);
 // from http://stackoverflow.com/questions/3554244/uiimagepngrepresentation-issues-images-rotated-by-90-degrees
 + (UIImage *)rotateImage:(UIImage *)image
 {
-    int kMaxResolution = 640;
+    // do not rescale, just rotate
     
     CGImageRef imgRef = image.CGImage;
     
@@ -76,20 +76,8 @@ typedef void(^ByteCallback)(NSUInteger);
     
     CGAffineTransform transform = CGAffineTransformIdentity;
     CGRect bounds = CGRectMake(0, 0, width, height);
-    if (width > kMaxResolution || height > kMaxResolution) {
-        CGFloat ratio = width/height;
-        if (ratio > 1) {
-            bounds.size.width = kMaxResolution;
-            bounds.size.height = bounds.size.width / ratio;
-        }
-        else {
-            bounds.size.height = kMaxResolution;
-            bounds.size.width = bounds.size.height * ratio;
-        }
-    }
     
-    CGFloat scaleRatio = bounds.size.width / width;
-    CGSize imageSize = CGSizeMake(CGImageGetWidth(imgRef), CGImageGetHeight(imgRef));
+    CGSize imageSize = bounds.size;
     CGFloat boundHeight;
     UIImageOrientation orient = image.imageOrientation;
     switch(orient) {
@@ -156,11 +144,11 @@ typedef void(^ByteCallback)(NSUInteger);
     CGContextRef context = UIGraphicsGetCurrentContext();
     
     if (orient == UIImageOrientationRight || orient == UIImageOrientationLeft) {
-        CGContextScaleCTM(context, -scaleRatio, scaleRatio);
+        CGContextScaleCTM(context, -1, 1);
         CGContextTranslateCTM(context, -height, 0);
     }
     else {
-        CGContextScaleCTM(context, scaleRatio, -scaleRatio);
+        CGContextScaleCTM(context, 1, -1);
         CGContextTranslateCTM(context, 0, -height);
     }
     

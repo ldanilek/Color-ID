@@ -17,6 +17,8 @@
 
 @implementation ColorSamplerTableViewController
 
+#define MUST_DOWNLOAD_TEXT @"Download"
+
 - (void)cancel
 {
     [self.presentingViewController dismissViewControllerAnimated:YES completion:nil];
@@ -79,7 +81,7 @@
         for (NSArray *photoData in self.photoData) {
             switch ([photoData[2] intValue]) {
                 case StorageInternet:
-                    [detailObjects addObject:@"Download"];
+                    [detailObjects addObject:MUST_DOWNLOAD_TEXT];
                     break;
                     
                 case StorageLocal:
@@ -125,7 +127,6 @@
     NSMutableArray *basePhotoData;
     basePhotoData = [@[
                        @[@"Color Wheel", @"ColorIcon.png", @(StorageProject)],
-                       //@[@"Logo", @"Logo.png", @(StorageProject)],
                        @[@"Puppies", @"http://leedanilek.com/colorphotos/puppies.JPG", @(StorageInternet)],
                        @[@"Markers*", @"http://leedanilek.com/colorphotos/blind_marker.png", @(StorageInternet)],
                        @[@"Snow Angel", @"http://leedanilek.com/colorphotos/snow_angel.JPG", @(StorageInternet)],
@@ -229,7 +230,7 @@
 // puts image on screen, stores it in memory, and updates photoData (locally and in NSUserDefaults)
 - (void)storeImage:(UIImage *)image named:(NSString *)name forIndexPath:(NSIndexPath *)indexPath
 {
-    [self.delegate setDetailObject:image forIndexPath:indexPath];
+    [self.delegate setDetailObject:@"Saving" forIndexPath:indexPath];
     
     [[[NSOperationQueue alloc] init] addOperationWithBlock:^{
         
@@ -243,6 +244,11 @@
         self.photoData = [mutablePhotosData copy];
         [[NSUserDefaults standardUserDefaults] setObject:self.photoData forKey:SAMPLE_PHOTO_KEY];
         [[NSUserDefaults standardUserDefaults] synchronize];
+        
+        UIImage *retrieveImage = [ColorImageDownloader getImageNamed:path];
+        [[NSOperationQueue mainQueue] addOperationWithBlock:^{
+            [self.delegate setDetailObject:retrieveImage forIndexPath:indexPath];
+        }];
     }];
 }
 
@@ -255,7 +261,7 @@
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    if ([[self loadedDetailObjects][indexPath.row] isEqual:@"Download"]) {
+    if ([[self loadedDetailObjects][indexPath.row] isEqual:MUST_DOWNLOAD_TEXT]) {
         // download image
         [tableView deselectRowAtIndexPath:indexPath animated:YES];
         [self.delegate setDetailObject:@(0) forIndexPath:indexPath];
@@ -285,7 +291,7 @@
 - (BOOL)tableView:(UITableView *)tableView shouldHighlightRowAtIndexPath:(NSIndexPath *)indexPath
 {
     id object = [self loadedDetailObjects][indexPath.row];
-    return [object isKindOfClass:[NSString class]] || [object isKindOfClass:[UIImage class]];
+    return [object isEqual:MUST_DOWNLOAD_TEXT] || [object isKindOfClass:[UIImage class]];
 }
 
 @end

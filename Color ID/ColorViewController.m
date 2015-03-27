@@ -527,16 +527,17 @@ static NSString *formatPercent(double val)
     int r = round(red*255);
     int g = round(green*255);
     int b = round(blue*255);
-    if (r == 0 && g == 0 && b == 0) {
-        // this could be the initial condition, and anyway it's black. not much color info to be had
-        return @"";
-    }
-    [str appendString:@"<table>"];
-    [str appendString:[NSString stringWithFormat:@"<tr><td>RGB</td><td>(%@, %@, %@)</td></tr><tr><td>RGB</td><td>(%d, %d, %d)</td></tr>", formatPercent(red*100), formatPercent(green*100), formatPercent(blue*100), r, g, b]];
     NSMutableString *hex = [@"#" mutableCopy];
     [hex appendString:hexForVal(r)];
     [hex appendString:hexForVal(g)];
     [hex appendString:hexForVal(b)];
+    if (r == 0 && g == 0 && b == 0) {
+        // this could be the initial condition, and anyway it's black. not much color info to be had
+        return @"";
+    }
+    [str appendFormat:@"<div style=\"background-color: %@;color: %@;\" >invisible<br />text</div>", [hex copy], [hex copy]];
+    [str appendString:@"<table>"];
+    [str appendString:[NSString stringWithFormat:@"<tr><td>RGB</td><td>(%@, %@, %@)</td></tr><tr><td>RGB</td><td>(%d, %d, %d)</td></tr>", formatPercent(red*100), formatPercent(green*100), formatPercent(blue*100), r, g, b]];
     [str appendString:[NSString stringWithFormat:@"<tr><td>Hue</td><td>%@</td></tr><tr><td>Saturation</td><td>%@</td></tr><tr><td>Lightness</td><td>%@</td></tr><tr><td>Hex</td><td>%@</td></tr>", formatPercent(hue*100), formatPercent(saturation*100), formatPercent(brightness*100), [hex copy]]];
     [str appendString:@"</table>"];
     NSDictionary *names = [self.displayedColor likelyNames];
