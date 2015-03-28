@@ -98,6 +98,7 @@
 - (void)viewDidLoad
 {
   //self.searchResultsTableView.tableHeaderView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.view.frame.size.width, 20)];
+    self.title = @"Search Colors by Name";
   self.searchBar.showsCancelButton = YES;
   //self.searchBar.returnKeyType = UIReturnKeyDone;
     onScreen=YES;

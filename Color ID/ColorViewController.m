@@ -433,7 +433,7 @@
     UIViewController *vc = [[UIViewController alloc] init];
     vc.view.backgroundColor=[UIColor blackColor];
     
-    if (UIUserInterfaceIdiomPad==UI_USER_INTERFACE_IDIOM()) vc.title=@"Info";
+    //if (UIUserInterfaceIdiomPad==UI_USER_INTERFACE_IDIOM()) vc.title=@"Info";
     UINavigationController *navcon = [[UINavigationController alloc] initWithRootViewController:vc];
     navcon.navigationBar.barStyle=UIBarStyleBlackOpaque;
     UIBarButtonItem *backButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(dismissVC)];
