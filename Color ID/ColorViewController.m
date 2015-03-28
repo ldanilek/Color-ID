@@ -559,8 +559,12 @@ static NSString *formatPercent(double val)
     [str appendString:@"</table>"];
     NSDictionary *names = [self.displayedColor likelyNames];
     NSMutableArray *namesAndValues = [NSMutableArray array];
+    double sum = 0;
     for (NSString *name in names) {
-        [namesAndValues addObject:@[name, names[name]]];
+        sum += [names[name] doubleValue];
+    }
+    for (NSString *name in names) {
+        [namesAndValues addObject:@[name, @([names[name] doubleValue]/sum)]];
     }
     [namesAndValues sortUsingComparator:^NSComparisonResult(NSArray *obj1, NSArray *obj2) {
         if ([obj1[1] doubleValue] > [obj2[1] doubleValue]) {
@@ -573,7 +577,7 @@ static NSString *formatPercent(double val)
         [str appendString:[NSString stringWithFormat:@"<li>%@: %@</li>", namesAndValues[i][0], formatPercent(100*[namesAndValues[i][1] doubleValue])]];
     }
     [str appendString:@"</ol>"];
-    [str appendString:@"<p><sup>1</sup>Probabilities were found using a machine learning algorithm, specifically multiclass logistic regression using one-vs-rest divisions. Since each probability is found by a separate logistic regression, the probabilities are separate. Features used are fractional red, green, blue, hue, saturation, and lightness.</p>"];
+    [str appendString:@"<p><sup>1</sup>Probabilities were found using a machine learning algorithm, specifically multiclass logistic regression using one-vs-rest divisions. Then the individual probabilities are normalized so their sum is 100%. Features used are fractional red, green, blue, hue, saturation, and lightness.</p>"];
     return [str copy];
 }
 
