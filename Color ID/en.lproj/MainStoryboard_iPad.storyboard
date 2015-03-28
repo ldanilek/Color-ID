@@ -57,21 +57,21 @@
                                 <nil key="highlightedColor"/>
                             </label>
                             <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" id="OQg-sZ-h6R">
-                                <rect key="frame" x="118.00000081775468" y="881" width="632" height="29"/>
+                                <rect key="frame" x="118" y="881" width="632.00000124140979" height="29"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES"/>
                                 <connections>
                                     <action selector="sliderMoved:" destination="2" eventType="valueChanged" id="gRc-73-1DW"/>
                                 </connections>
                             </slider>
                             <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" id="NM8-u8-9Lj">
-                                <rect key="frame" x="118.00000081775468" y="911" width="632" height="29"/>
+                                <rect key="frame" x="118.00000124140982" y="911" width="632" height="29"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES"/>
                                 <connections>
                                     <action selector="sliderMoved:" destination="2" eventType="valueChanged" id="JNQ-TE-0Na"/>
                                 </connections>
                             </slider>
                             <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" id="G7w-ak-Dwn">
-                                <rect key="frame" x="118.00000081775468" y="941" width="632" height="29"/>
+                                <rect key="frame" x="118" y="941" width="632.00000124140979" height="29"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES"/>
                                 <connections>
                                     <action selector="sliderMoved:" destination="2" eventType="valueChanged" id="355-Gv-0W6"/>
@@ -79,7 +79,7 @@
                             </slider>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="XoD-Rj-5wz">
                                 <rect key="frame" x="8" y="974" width="160" height="37"/>
-                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <fontDescription key="fontDescription" type="boldSystem" pointSize="15"/>
                                 <state key="normal" title="Choose Picture">
                                     <color key="titleColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
@@ -89,16 +89,6 @@
                                     <action selector="setColorImage:" destination="2" eventType="touchUpInside" id="EgV-yh-sA3"/>
                                 </connections>
                             </button>
-                            <textField opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" text="Color" borderStyle="bezel" textAlignment="center" minimumFontSize="17" id="aa6-T7-ifB">
-                                <rect key="frame" x="176.0000034037497" y="974" width="538" height="37"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES"/>
-                                <color key="backgroundColor" red="0.50647239960000001" green="0.50225250909999997" blue="0.50558850359999996" alpha="1" colorSpace="calibratedRGB"/>
-                                <fontDescription key="fontDescription" name="MarkerFelt-Wide" family="Marker Felt" pointSize="26"/>
-                                <textInputTraits key="textInputTraits"/>
-                                <connections>
-                                    <outlet property="delegate" destination="2" id="5aq-Z6-ygb"/>
-                                </connections>
-                            </textField>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="infoLight" showsTouchWhenHighlighted="YES" lineBreakMode="middleTruncation" id="emx-1g-raM">
                                 <rect key="frame" x="726" y="982" width="22" height="22"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
@@ -135,6 +125,13 @@
                                 <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="calibratedWhite"/>
                                 <nil key="highlightedColor"/>
                             </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Color" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="4HD-VD-HTE">
+                                <rect key="frame" x="176" y="974" width="538" height="37"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="calibratedRGB"/>
+                                <nil key="highlightedColor"/>
+                            </label>
                         </subviews>
                         <color key="backgroundColor" white="0.0" alpha="1" colorSpace="calibratedWhite"/>
                     </view>
@@ -146,7 +143,7 @@
                         <outlet property="imageCoverView" destination="1f3-Bz-RM3" id="0PX-KA-Map"/>
                         <outlet property="imageDrawView" destination="c5U-Fs-4CC" id="4SC-DO-x3a"/>
                         <outlet property="imageView" destination="tjr-lU-C4x" id="KYh-7d-ONI"/>
-                        <outlet property="nameField" destination="aa6-T7-ifB" id="IHv-IU-92V"/>
+                        <outlet property="nameLabel" destination="4HD-VD-HTE" id="seh-ut-ufP"/>
                         <outlet property="redLabel" destination="0Hd-5Y-r5S" id="U80-S1-eBp"/>
                         <outlet property="redSlider" destination="OQg-sZ-h6R" id="tsz-VV-gb6"/>
                         <outlet property="scrollView" destination="6bs-Dx-Mre" id="f8t-SK-fGb"/>

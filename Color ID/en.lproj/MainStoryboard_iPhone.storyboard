@@ -79,7 +79,7 @@
                             </slider>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="hBc-dc-oCI">
                                 <rect key="frame" x="7" y="431" width="145" height="37"/>
-                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <fontDescription key="fontDescription" type="boldSystem" pointSize="15"/>
                                 <state key="normal" title="Choose Picture">
                                     <color key="titleColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
@@ -89,16 +89,6 @@
                                     <action selector="setColorImage:" destination="2" eventType="touchUpInside" id="qZB-eo-Li4"/>
                                 </connections>
                             </button>
-                            <textField opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" text="Color" borderStyle="bezel" textAlignment="center" minimumFontSize="17" id="MmU-MQ-mmk">
-                                <rect key="frame" x="160" y="431" width="129" height="37"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES"/>
-                                <color key="backgroundColor" red="0.50647239963503654" green="0.50225250912408759" blue="0.50558850364963492" alpha="1" colorSpace="calibratedRGB"/>
-                                <fontDescription key="fontDescription" name="MarkerFelt-Wide" family="Marker Felt" pointSize="26"/>
-                                <textInputTraits key="textInputTraits"/>
-                                <connections>
-                                    <outlet property="delegate" destination="2" id="KEb-48-LQZ"/>
-                                </connections>
-                            </textField>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="infoLight" showsTouchWhenHighlighted="YES" lineBreakMode="middleTruncation" id="wtI-m6-HG9">
                                 <rect key="frame" x="292" y="446" width="22" height="22"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
@@ -135,6 +125,13 @@
                                 <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="calibratedWhite"/>
                                 <nil key="highlightedColor"/>
                             </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Color" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="dKX-WZ-XIw">
+                                <rect key="frame" x="160" y="431" width="129" height="37"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="calibratedRGB"/>
+                                <nil key="highlightedColor"/>
+                            </label>
                         </subviews>
                         <color key="backgroundColor" white="0.0" alpha="1" colorSpace="calibratedWhite"/>
                     </view>
@@ -148,7 +145,7 @@
                         <outlet property="imageCoverView" destination="bOn-J8-EOA" id="XpS-x0-kL7"/>
                         <outlet property="imageDrawView" destination="gxD-am-u0C" id="PNw-Ns-iLK"/>
                         <outlet property="imageView" destination="Xjc-sO-vhy" id="kN6-Vb-Z8r"/>
-                        <outlet property="nameField" destination="MmU-MQ-mmk" id="x3A-UL-7qT"/>
+                        <outlet property="nameLabel" destination="dKX-WZ-XIw" id="dJl-hx-CgN"/>
                         <outlet property="redLabel" destination="P0T-EN-Ysu" id="nOs-0d-Ooy"/>
                         <outlet property="redSlider" destination="oKj-LN-L8Z" id="IO0-ct-cGi"/>
                         <outlet property="scrollView" destination="oGl-3W-Kv7" id="v2V-Dh-ssl"/>

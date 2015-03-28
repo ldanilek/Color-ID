@@ -20,7 +20,7 @@
 @property (retain) IBOutlet UILabel *greenLabel;
 @property (retain) IBOutlet UILabel *blueLabel;
 
-@property (retain) IBOutlet UITextField *nameField;
+@property (retain) IBOutlet UILabel *nameLabel;
 @property (retain) IBOutlet UIImageView *imageView;
 @property (retain, nonatomic) UIImage *image;
 @property (retain) IBOutlet UIView *imageCoverView;

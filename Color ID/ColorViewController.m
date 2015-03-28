@@ -13,6 +13,7 @@
 #import "ColorCollectDataViewController.h"
 #import "ColorSamplerTableViewController.h"
 #import "ColorImageDownloader.h"
+#import <QuartzCore/QuartzCore.h>
 
 //#define WHEEL
 
@@ -27,6 +28,7 @@
 @property ColorImage *imageColorFinder;
 
 @property NSArray *persistentDetailObjects; // this needs to be here to persist
+//@property BOOL shouldSayColorSoon;
 
 @end
 
@@ -137,10 +139,6 @@
     [self presentViewController:collect animated:YES completion:nil];
 }
 
-@synthesize popover=_popover;
-
-@synthesize nameField;
-
 - (void)actionSheet:(UIActionSheet *)actionSheet clickedButtonAtIndex:(NSInteger)buttonIndex
 {
     self.presentingAlert = NO;
@@ -207,8 +205,6 @@
     // Release any cached data, images, etc that aren't in use.
 }
 
-@synthesize imageCoverView;
-
 - (void)analyzeTap:(UITapGestureRecognizer *)tap
 {
     if (CGRectContainsPoint(self.imageView.frame, [tap locationInView:self.imageView.superview])) {
@@ -225,7 +221,7 @@
 - (void)displayColor:(UIColor *)color
 {
     self.displayedColor = color;
-    self.nameField.backgroundColor = color;
+    self.nameLabel.backgroundColor = color;
     CGFloat hue;
     CGFloat saturation;
     CGFloat brightness;
@@ -241,14 +237,22 @@
     self.greenLabel.text=[NSString stringWithFormat:@"%d", (int)round(green*100)];
     self.redLabel.text=[NSString stringWithFormat:@"%d", (int)round(red*100)];
     self.blueLabel.text = [NSString stringWithFormat:@"%d", (int)round(blue*100)];
-    self.greenLabel.text=[self.greenLabel.text stringByAppendingString:@"%"];
-    self.redLabel.text=[self.redLabel.text stringByAppendingString:@"%"];
-    self.blueLabel.text=[self.blueLabel.text stringByAppendingString:@"%"];
-    if (brightness>.5) nameField.textColor=[UIColor blackColor];
-    else nameField.textColor=[UIColor whiteColor];
-    nameField.text = [color name];
+    self.greenLabel.accessibilityValue = self.greenLabel.text=[self.greenLabel.text stringByAppendingString:@"%"];
+    self.redLabel.accessibilityValue = self.redLabel.text=[self.redLabel.text stringByAppendingString:@"%"];
+    self.blueLabel.accessibilityValue = self.blueLabel.text=[self.blueLabel.text stringByAppendingString:@"%"];
+    if (brightness>.5) self.nameLabel.textColor=[UIColor blackColor];
+    else self.nameLabel.textColor=[UIColor whiteColor];
+    self.nameLabel.accessibilityValue = self.nameLabel.text = [color name];
+    //[self performSelector:@selector(afterVoiceover) withObject:nil afterDelay:8];
 }
-
+/*
+- (void)afterVoiceover
+{
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(afterVoiceover) object:nil];
+    NSString *announcement = [NSString stringWithFormat:@"color %@ selected", self.displayedColor.name];
+    UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, announcement);
+}
+*/
 - (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender {
     if ([segue.identifier isEqualToString:@"Search Color"]) {
         ColorNamePickerViewController *searchViewController = [[segue.destinationViewController viewControllers] lastObject];
@@ -270,11 +274,9 @@
     [self dismissViewControllerAnimated:YES completion:nil];
 }
 
-- (BOOL)textFieldShouldBeginEditing:(UITextField *)textField
+- (void)searchColors:(id)sender
 {
-    [self performSegueWithIdentifier:@"Search Color" sender:textField];
-    
-    return NO;
+    [self performSegueWithIdentifier:@"Search Color" sender:sender];
 }
 
 + (BOOL)colorBlind
@@ -328,12 +330,6 @@
 }
 
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView {
-    /*
-     CGPoint point = [scrollView.pinchGestureRecognizer locationInView:self.imageDrawView];
-     double scale = [scrollView.pinchGestureRecognizer scale];
-     NSLog(@"Scale %g", scale);
-     [self.imageDrawView zoom:scale aroundPoint:point];
-     */
     self.imageDrawView.offsetOfImageView=scrollView.contentOffset;
 }
 
@@ -364,8 +360,23 @@
     self.scrollView.minimumZoomScale=.03;
     self.scrollView.bouncesZoom=NO;
     self.scrollView.bounces=YES;
+    self.scrollView.isAccessibilityElement = YES;
+    self.scrollView.accessibilityLabel = @"Image scroll view";
+    self.scrollView.accessibilityHint = @"Double tap for center color";
     UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(analyzeTap:)];
     [self.imageCoverView addGestureRecognizer:tap];
+    [self.imageCoverView setIsAccessibilityElement:YES];
+    
+    self.nameLabel.textAlignment=NSTextAlignmentCenter;
+    self.nameLabel.accessibilityLabel = @"Color selected";
+    self.nameLabel.accessibilityHint = @"Double tap to search colors";
+    self.nameLabel.layer.borderColor = [UIColor lightGrayColor].CGColor;
+    self.nameLabel.layer.borderWidth = 2;
+    // NSArray *markers = [UIFont fontNamesForFamilyName:@"Marker Felt"];
+    self.nameLabel.font = [UIFont fontWithName:@"MarkerFelt-Wide" size:26];
+    self.nameLabel.userInteractionEnabled = YES;
+    [self.nameLabel addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(searchColors:)]];
+    
 #ifdef WHEEL
     UIGestureRecognizer *rotation = [[UIRotationGestureRecognizer alloc] initWithTarget:self action:@selector(wheel:)];
     [self.imageCoverView addGestureRecognizer:rotation];
@@ -378,8 +389,14 @@
     if (!newImage) newImage = [UIImage imageNamed:@"ColorIcon.png"];
     self.image=newImage;
     self.redSlider.value=0;
+    self.redSlider.accessibilityLabel = @"Red slider";
     self.greenSlider.value=0;
+    self.greenSlider.accessibilityLabel = @"Green slider";
     self.blueSlider.value=0;
+    self.blueSlider.accessibilityLabel = @"Blue slider";
+    self.redLabel.accessibilityLabel = @"Red component";
+    self.greenLabel.accessibilityLabel = @"Green component";
+    self.blueLabel.accessibilityLabel = @"Blue component";
     [self sliderMoved:nil];
 }
 
@@ -535,7 +552,7 @@ static NSString *formatPercent(double val)
         // this could be the initial condition, and anyway it's black. not much color info to be had
         return @"";
     }
-    [str appendFormat:@"<div style=\"background-color: %@;color: %@;\" >invisible<br />text</div>", [hex copy], [hex copy]];
+    [str appendFormat:@"<div style=\"background-color: %@;color: %@;\" ><p width='100%%'>invisible<br />text</p></div>", [hex copy], [hex copy]];
     [str appendString:@"<table>"];
     [str appendString:[NSString stringWithFormat:@"<tr><td>RGB</td><td>(%@, %@, %@)</td></tr><tr><td>RGB</td><td>(%d, %d, %d)</td></tr>", formatPercent(red*100), formatPercent(green*100), formatPercent(blue*100), r, g, b]];
     [str appendString:[NSString stringWithFormat:@"<tr><td>Hue</td><td>%@</td></tr><tr><td>Saturation</td><td>%@</td></tr><tr><td>Lightness</td><td>%@</td></tr><tr><td>Hex</td><td>%@</td></tr>", formatPercent(hue*100), formatPercent(saturation*100), formatPercent(brightness*100), [hex copy]]];
@@ -560,20 +577,6 @@ static NSString *formatPercent(double val)
     return [str copy];
 }
 
-
-- (void)viewDidUnload
-{
-    self.redLabel=nil;
-    self.blueLabel=nil;
-    self.greenLabel=nil;
-    self.blueSlider=nil;
-    self.greenSlider=nil;
-    self.redSlider=nil;
-    [super viewDidUnload];
-    // Release any retained subviews of the main view.
-    // e.g. self.myOutlet = nil;
-}
-
 - (void)wheel:(UIRotationGestureRecognizer *)rotation {
     if (!presentedWheel) {
         //NSLog(@"rotation: %g", (double)rotation.rotation);
@@ -587,10 +590,11 @@ static NSString *formatPercent(double val)
 
 - (void)viewWillAppear:(BOOL)animated
 {
+    /*[[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(announcementFinished:)
+                                                 name:UIAccessibilityAnnouncementDidFinishNotification
+                                               object:nil];*/
     presentedWheel=NO;
-#ifdef __IPHONE_6_0
-    self.nameField.textAlignment=NSTextAlignmentCenter;
-#endif
     [super viewWillAppear:animated];
 }
 
@@ -602,6 +606,7 @@ static NSString *formatPercent(double val)
 
 - (void)viewWillDisappear:(BOOL)animated
 {
+    //[[NSNotificationCenter defaultCenter] removeObserver:self];
     [super viewWillDisappear:animated];
 }
 
