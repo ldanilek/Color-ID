@@ -1,0 +1,520 @@
+//
+//  ColorCameraSamplerViewController.m
+//  Color ID
+//
+//  Created by Lee Danilek on 4/3/15.
+//  Copyright (c) 2015 Ship Shape. All rights reserved.
+//
+
+// Most of this code is from the Apple Documentation example AVCam
+
+#import "ColorCameraSamplerViewController.h"
+#import <AVFoundation/AVFoundation.h>
+#import "ColorCameraPreviewView.h"
+#import "UIColor+Naming.h"
+#import "ColorImageDownloader.h"
+#import "ColorImageView.h"
+#import <QuartzCore/QuartzCore.h>
+
+#define AVERAGING_RADIUS (10) // this is the radius of pixels to average around point of interest
+
+// TODO: Get this to work, so can tap to see color at that point. not strictly necessary, because it's easy enough to move camera.
+// #define TAPCOLOR
+
+static void * CapturingStillImageContext = &CapturingStillImageContext;
+static void * SessionRunningAndDeviceAuthorizedContext = &SessionRunningAndDeviceAuthorizedContext;
+
+@interface ColorCameraSamplerViewController () <AVCaptureVideoDataOutputSampleBufferDelegate>
+
+// For use in the storyboards.
+@property (nonatomic, weak) IBOutlet ColorCameraPreviewView *previewView;
+@property (nonatomic, weak) IBOutlet UIButton *cameraButton;
+@property (nonatomic, weak) IBOutlet UIButton *stillButton;
+@property (nonatomic, weak) IBOutlet UIButton *cancelButton;
+@property (nonatomic, weak) IBOutlet UILabel *colorNameLabel;
+@property (nonatomic, weak) IBOutlet ColorImageView *colorImageView;
+
+@property BOOL textColorWasBlack;
+#ifdef TAPCOLOR
+@property CGPoint locationTapped;
+#endif
+
+- (IBAction)cancel:(id)sender;
+- (IBAction)changeCamera:(id)sender;
+- (IBAction)snapStillImage:(id)sender;
+- (IBAction)focusAndExposeTap:(UIGestureRecognizer *)gestureRecognizer;
+
+// Session management.
+@property (nonatomic) dispatch_queue_t sessionQueue; // Communicate with the session and other session objects on this queue.
+@property (nonatomic) AVCaptureSession *session;
+@property (nonatomic) AVCaptureDeviceInput *videoDeviceInput;
+@property (nonatomic) AVCaptureStillImageOutput *stillImageOutput;
+
+// Utilities.
+@property (nonatomic, getter = isDeviceAuthorized) BOOL deviceAuthorized;
+@property (nonatomic, readonly, getter = isSessionRunningAndDeviceAuthorized) BOOL sessionRunningAndDeviceAuthorized;
+@property (nonatomic) id runtimeErrorHandlingObserver;
+
+@end
+
+@implementation ColorCameraSamplerViewController
+
+- (IBAction)buttonPressed:(UIView *)sender
+{
+    sender.alpha = 0.5;
+}
+
+- (IBAction)buttonUnpressed:(UIView *)sender
+{
+    sender.alpha = 1;
+}
+
+// from http://www.oomesvisionsystems.com/OVS/Guides/Entries/2012/7/11_Access_camera_pixels_with_AVFoundation.html
+- (void)captureOutput:(AVCaptureOutput *)captureOutput
+didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
+       fromConnection:(AVCaptureConnection *)connection
+{
+    // pixels are in 32BGRA
+    CVPixelBufferRef pixelBuffer =
+    CMSampleBufferGetImageBuffer(sampleBuffer);
+    
+    CVPixelBufferLockBaseAddress( pixelBuffer, 0 );
+    
+    size_t bufferWidth = CVPixelBufferGetWidth(pixelBuffer);
+    size_t bufferHeight = CVPixelBufferGetHeight(pixelBuffer);
+    size_t rowBytes = CVPixelBufferGetBytesPerRow(pixelBuffer);
+    size_t pixelBytes = rowBytes/bufferWidth;
+    
+    unsigned char *base = (unsigned char *)
+    CVPixelBufferGetBaseAddress(pixelBuffer);
+    
+#ifdef TAPCOLOR
+    CGPoint location = self.locationTapped;
+    CGSize bounds = self.view.bounds.size;
+    int centerColumn = bufferWidth * (location.x / bounds.width);
+    int centerRow = bufferHeight * (location.y / bounds.height);
+#else
+    int centerColumn = (int)bufferWidth/2;
+    int centerRow = (int)bufferHeight/2;
+#endif
+    int count = 0;
+    CGFloat red = 0;
+    CGFloat green = 0;
+    CGFloat blue = 0;
+    
+    for (int row = centerRow-AVERAGING_RADIUS; row <= centerRow+AVERAGING_RADIUS; row++)
+    {
+        if (row < 0 || row > bufferHeight) break;
+        for (int col = centerColumn-AVERAGING_RADIUS; col <= centerColumn+AVERAGING_RADIUS; col++)
+        {
+            if (col < 0 || col > bufferWidth) break;
+            unsigned char *pixel = base + (row * rowBytes) + (col * pixelBytes);
+            red += ((CGFloat)pixel[2])/255.0;
+            green += ((CGFloat)pixel[1])/255.0;
+            blue += ((CGFloat)pixel[0])/255.0;
+            count++;
+        }
+    }
+    red /= count;
+    green /= count;
+    blue /= count;
+    
+    CVPixelBufferUnlockBaseAddress( pixelBuffer, 0 );
+    
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UIColor *color = [UIColor colorWithRed:red green:green blue:blue alpha:1];
+        self.colorImageView.colorAtPoint = color;
+        self.colorNameLabel.text = [color name];
+        BOOL textColorBlack = green > 0.5 || red > 0.5 || blue > 0.5;
+        if (textColorBlack && !self.textColorWasBlack) self.colorNameLabel.textColor = [UIColor blackColor];
+        else if (!textColorBlack && self.textColorWasBlack) self.colorNameLabel.textColor = [UIColor whiteColor];
+        self.textColorWasBlack = textColorBlack;
+        self.colorNameLabel.backgroundColor = color;
+    });
+
+}
+
+- (IBAction)cancel:(id)sender
+{
+    [self.delegate cameraSamplerCanceled];
+}
+
+- (BOOL)isSessionRunningAndDeviceAuthorized
+{
+    return [[self session] isRunning] && [self isDeviceAuthorized];
+}
+
++ (NSSet *)keyPathsForValuesAffectingSessionRunningAndDeviceAuthorized
+{
+    return [NSSet setWithObjects:@"session.running", @"deviceAuthorized", nil];
+}
+
+- (void)viewDidLoad
+{
+    self.view.backgroundColor = [UIColor whiteColor];
+    self.colorNameLabel.text = nil;
+    self.colorNameLabel.backgroundColor = [UIColor clearColor];
+    [super viewDidLoad];
+    self.previewView.frame = self.view.bounds;
+    
+    self.cancelButton.accessibilityLabel = @"Back button";
+    self.stillButton.accessibilityLabel = @"Shutter button";
+    self.stillButton.accessibilityHint = @"Double tap to take picture";
+    self.cameraButton.accessibilityLabel = @"Camera toggle button";
+    self.cameraButton.accessibilityHint = @"Double tap to toggle between front and rear cameras";
+    
+    self.textColorWasBlack = YES;
+    
+    UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(focusAndExposeTap:)];
+    [self.previewView addGestureRecognizer:tap];
+    
+    // Create the AVCaptureSession
+    AVCaptureSession *session = [[AVCaptureSession alloc] init];
+    [self setSession:session];
+    
+    // Setup the preview view
+    [[self previewView] setSession:session];
+    
+    // Check for device authorization
+    [self checkDeviceAuthorizationStatus];
+    
+    // In general it is not safe to mutate an AVCaptureSession or any of its inputs, outputs, or connections from multiple threads at the same time.
+    // Why not do all of this on the main queue?
+    // -[AVCaptureSession startRunning] is a blocking call which can take a long time. We dispatch session setup to the sessionQueue so that the main queue isn't blocked (which keeps the UI responsive).
+    
+    dispatch_queue_t sessionQueue = dispatch_queue_create("session queue", DISPATCH_QUEUE_SERIAL);
+    [self setSessionQueue:sessionQueue];
+    
+    dispatch_async(sessionQueue, ^{
+        NSError *error = nil;
+        
+        AVCaptureDevice *videoDevice = [ColorCameraSamplerViewController deviceWithMediaType:AVMediaTypeVideo preferringPosition:AVCaptureDevicePositionBack];
+        AVCaptureDeviceInput *videoDeviceInput = [AVCaptureDeviceInput deviceInputWithDevice:videoDevice error:&error];
+        
+        if (error)
+        {
+            NSLog(@"%@", error);
+            UIAlertController* alert = [UIAlertController alertControllerWithTitle:@"No Camera" message:@"To use this feature, your device must have video capabilities" preferredStyle:UIAlertControllerStyleAlert];
+            [alert addAction:[UIAlertAction actionWithTitle:@"Ok" style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+                [self.delegate cameraSamplerCanceled];
+            }]];
+            [self showViewController:alert sender:nil];
+        }
+        
+        if ([session canAddInput:videoDeviceInput])
+        {
+            [session addInput:videoDeviceInput];
+            [self setVideoDeviceInput:videoDeviceInput];
+            
+            dispatch_async(dispatch_get_main_queue(), ^{
+                // Why are we dispatching this to the main queue?
+                // Because AVCaptureVideoPreviewLayer is the backing layer for AVCamPreviewView and UIView can only be manipulated on main thread.
+                // Note: As an exception to the above rule, it is not necessary to serialize video orientation changes on the AVCaptureVideoPreviewLayer’s connection with other session manipulation.
+                
+                [[(AVCaptureVideoPreviewLayer *)[[self previewView] layer] connection] setVideoOrientation:(AVCaptureVideoOrientation)[self interfaceOrientation]];
+            });
+        }
+        
+        AVCaptureStillImageOutput *stillImageOutput = [[AVCaptureStillImageOutput alloc] init];
+        if ([session canAddOutput:stillImageOutput])
+        {
+            [stillImageOutput setOutputSettings:@{AVVideoCodecKey : AVVideoCodecJPEG}];
+            [session addOutput:stillImageOutput];
+            [self setStillImageOutput:stillImageOutput];
+        }
+        
+        //from http://www.oomesvisionsystems.com/OVS/Guides/Entries/2012/7/11_Access_camera_pixels_with_AVFoundation.html
+        AVCaptureVideoDataOutput *output = [[AVCaptureVideoDataOutput alloc] init];
+        if ([session canAddOutput:output]) {
+            [output setAlwaysDiscardsLateVideoFrames:YES];
+            [output setVideoSettings:[NSDictionary dictionaryWithObject:[NSNumber numberWithInt:kCVPixelFormatType_32BGRA] forKey:(id)kCVPixelBufferPixelFormatTypeKey]];
+            [output setSampleBufferDelegate:self queue:self.sessionQueue];
+            [session addOutput:output];
+        }
+        
+    });
+}
+
+- (void)viewWillAppear:(BOOL)animated
+{
+    dispatch_async([self sessionQueue], ^{
+        [self addObserver:self forKeyPath:@"sessionRunningAndDeviceAuthorized" options:(NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew) context:SessionRunningAndDeviceAuthorizedContext];
+        [self addObserver:self forKeyPath:@"stillImageOutput.capturingStillImage" options:(NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew) context:CapturingStillImageContext];
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(subjectAreaDidChange:) name:AVCaptureDeviceSubjectAreaDidChangeNotification object:[[self videoDeviceInput] device]];
+        
+        __weak ColorCameraSamplerViewController *weakSelf = self;
+        [self setRuntimeErrorHandlingObserver:[[NSNotificationCenter defaultCenter] addObserverForName:AVCaptureSessionRuntimeErrorNotification object:[self session] queue:nil usingBlock:^(NSNotification *note) {
+            ColorCameraSamplerViewController *strongSelf = weakSelf;
+            dispatch_async([strongSelf sessionQueue], ^{
+                // Manually restarting the session since it must have been stopped due to an error.
+                [[strongSelf session] startRunning];
+            });
+        }]];
+        [[self session] startRunning];
+    });
+    self.colorImageView.frame = self.view.bounds;
+    self.colorImageView.drawCrosshairs = YES;
+    self.colorImageView.locationOfInterest = CGPointMake(self.colorImageView.bounds.size.width/2, self.colorImageView.bounds.size.height/2);
+#ifdef TAPCOLOR
+    self.locationTapped = self.colorImageView.locationOfInterest;
+#endif
+    self.colorNameLabel.layer.borderColor = [UIColor grayColor].CGColor;
+    self.colorNameLabel.layer.borderWidth = 2;
+}
+
+- (void)viewDidDisappear:(BOOL)animated
+{
+    dispatch_async([self sessionQueue], ^{
+        [[self session] stopRunning];
+        
+        [[NSNotificationCenter defaultCenter] removeObserver:self name:AVCaptureDeviceSubjectAreaDidChangeNotification object:[[self videoDeviceInput] device]];
+        [[NSNotificationCenter defaultCenter] removeObserver:[self runtimeErrorHandlingObserver]];
+        
+        [self removeObserver:self forKeyPath:@"sessionRunningAndDeviceAuthorized" context:SessionRunningAndDeviceAuthorizedContext];
+        [self removeObserver:self forKeyPath:@"stillImageOutput.capturingStillImage" context:CapturingStillImageContext];
+    });
+}
+
+- (BOOL)prefersStatusBarHidden
+{
+    return YES;
+}
+
+- (BOOL)shouldAutorotate
+{
+    return NO;
+}
+
+- (NSUInteger)supportedInterfaceOrientations
+{
+    return UIInterfaceOrientationMaskAll;
+}
+
+- (void)willRotateToInterfaceOrientation:(UIInterfaceOrientation)toInterfaceOrientation duration:(NSTimeInterval)duration
+{
+    [[(AVCaptureVideoPreviewLayer *)[[self previewView] layer] connection] setVideoOrientation:(AVCaptureVideoOrientation)toInterfaceOrientation];
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
+{
+    if (context == CapturingStillImageContext)
+    {
+        BOOL isCapturingStillImage = [change[NSKeyValueChangeNewKey] boolValue];
+        
+        if (isCapturingStillImage)
+        {
+            [self runStillImageCaptureAnimation];
+        }
+    }
+    else if (context == SessionRunningAndDeviceAuthorizedContext)
+    {
+        BOOL isRunning = [change[NSKeyValueChangeNewKey] boolValue];
+        
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.cameraButton.enabled = isRunning;
+            self.stillButton.enabled = isRunning;
+        });
+    }
+    else
+    {
+        [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+    }
+}
+
+#pragma mark Actions
+
+- (IBAction)changeCamera:(id)sender
+{
+    [[self cameraButton] setEnabled:NO];
+    [[self stillButton] setEnabled:NO];
+    
+    dispatch_async([self sessionQueue], ^{
+        AVCaptureDevice *currentVideoDevice = [[self videoDeviceInput] device];
+        AVCaptureDevicePosition preferredPosition = AVCaptureDevicePositionUnspecified;
+        AVCaptureDevicePosition currentPosition = [currentVideoDevice position];
+        
+        switch (currentPosition)
+        {
+            case AVCaptureDevicePositionUnspecified:
+                preferredPosition = AVCaptureDevicePositionBack;
+                break;
+            case AVCaptureDevicePositionBack:
+                preferredPosition = AVCaptureDevicePositionFront;
+                break;
+            case AVCaptureDevicePositionFront:
+                preferredPosition = AVCaptureDevicePositionBack;
+                break;
+        }
+        
+        AVCaptureDevice *videoDevice = [ColorCameraSamplerViewController deviceWithMediaType:AVMediaTypeVideo preferringPosition:preferredPosition];
+        AVCaptureDeviceInput *videoDeviceInput = [AVCaptureDeviceInput deviceInputWithDevice:videoDevice error:nil];
+        
+        [[self session] beginConfiguration];
+        
+        [[self session] removeInput:[self videoDeviceInput]];
+        if ([[self session] canAddInput:videoDeviceInput])
+        {
+            [[NSNotificationCenter defaultCenter] removeObserver:self name:AVCaptureDeviceSubjectAreaDidChangeNotification object:currentVideoDevice];
+            
+            [ColorCameraSamplerViewController setFlashMode:AVCaptureFlashModeAuto forDevice:videoDevice];
+            [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(subjectAreaDidChange:) name:AVCaptureDeviceSubjectAreaDidChangeNotification object:videoDevice];
+            
+            [[self session] addInput:videoDeviceInput];
+            [self setVideoDeviceInput:videoDeviceInput];
+        }
+        else
+        {
+            [[self session] addInput:[self videoDeviceInput]];
+            preferredPosition = currentPosition;
+        }
+        
+        [[self session] commitConfiguration];
+        
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self.cameraButton setImage:[UIImage imageNamed:preferredPosition == AVCaptureDevicePositionBack ? @"camera_front.png" : @"camera_rear.png"] forState:UIControlStateNormal];
+            [[self cameraButton] setEnabled:YES];
+            [[self stillButton] setEnabled:YES];
+        });
+    });
+}
+
+- (IBAction)snapStillImage:(id)sender
+{
+    dispatch_async([self sessionQueue], ^{
+        // Update the orientation on the still image output video connection before capturing.
+        [[[self stillImageOutput] connectionWithMediaType:AVMediaTypeVideo] setVideoOrientation:[[(AVCaptureVideoPreviewLayer *)[[self previewView] layer] connection] videoOrientation]];
+        
+        // Flash set to Auto for Still Capture
+        [ColorCameraSamplerViewController setFlashMode:AVCaptureFlashModeAuto forDevice:[[self videoDeviceInput] device]];
+        
+        // Capture a still image.
+        [[self stillImageOutput] captureStillImageAsynchronouslyFromConnection:[[self stillImageOutput] connectionWithMediaType:AVMediaTypeVideo] completionHandler:^(CMSampleBufferRef imageDataSampleBuffer, NSError *error) {
+            
+            if (imageDataSampleBuffer)
+            {
+                NSData *imageData = [AVCaptureStillImageOutput jpegStillImageNSDataRepresentation:imageDataSampleBuffer];
+                UIImage *image = [[UIImage alloc] initWithData:imageData];
+                [self.delegate cameraSamplerTookPhoto:image];
+            }
+        }];
+    });
+}
+
+- (IBAction)focusAndExposeTap:(UIGestureRecognizer *)gestureRecognizer
+{
+    CGPoint location = [gestureRecognizer locationInView:[gestureRecognizer view]];
+    CGPoint devicePoint = [(AVCaptureVideoPreviewLayer *)[[self previewView] layer] captureDevicePointOfInterestForPoint:location];
+#ifdef TAPCOLOR
+    self.locationTapped = location;
+    self.colorImageView.locationOfInterest = location;
+#endif
+    [self focusWithMode:AVCaptureFocusModeAutoFocus exposeWithMode:AVCaptureExposureModeAutoExpose atDevicePoint:devicePoint monitorSubjectAreaChange:YES];
+}
+
+- (void)subjectAreaDidChange:(NSNotification *)notification
+{
+    CGPoint devicePoint = CGPointMake(.5, .5);
+    [self focusWithMode:AVCaptureFocusModeContinuousAutoFocus exposeWithMode:AVCaptureExposureModeContinuousAutoExposure atDevicePoint:devicePoint monitorSubjectAreaChange:NO];
+}
+
+#pragma mark Device Configuration
+
+- (void)focusWithMode:(AVCaptureFocusMode)focusMode exposeWithMode:(AVCaptureExposureMode)exposureMode atDevicePoint:(CGPoint)point monitorSubjectAreaChange:(BOOL)monitorSubjectAreaChange
+{
+    dispatch_async([self sessionQueue], ^{
+        AVCaptureDevice *device = [[self videoDeviceInput] device];
+        NSError *error = nil;
+        if ([device lockForConfiguration:&error])
+        {
+            if ([device isFocusPointOfInterestSupported] && [device isFocusModeSupported:focusMode])
+            {
+                [device setFocusMode:focusMode];
+                [device setFocusPointOfInterest:point];
+            }
+            if ([device isExposurePointOfInterestSupported] && [device isExposureModeSupported:exposureMode])
+            {
+                [device setExposureMode:exposureMode];
+                [device setExposurePointOfInterest:point];
+            }
+            [device setSubjectAreaChangeMonitoringEnabled:monitorSubjectAreaChange];
+            [device unlockForConfiguration];
+        }
+        else
+        {
+            NSLog(@"%@", error);
+        }
+    });
+}
+
++ (void)setFlashMode:(AVCaptureFlashMode)flashMode forDevice:(AVCaptureDevice *)device
+{
+    if ([device hasFlash] && [device isFlashModeSupported:flashMode])
+    {
+        NSError *error = nil;
+        if ([device lockForConfiguration:&error])
+        {
+            [device setFlashMode:flashMode];
+            [device unlockForConfiguration];
+        }
+        else
+        {
+            NSLog(@"%@", error);
+        }
+    }
+}
+
++ (AVCaptureDevice *)deviceWithMediaType:(NSString *)mediaType preferringPosition:(AVCaptureDevicePosition)position
+{
+    NSArray *devices = [AVCaptureDevice devicesWithMediaType:mediaType];
+    AVCaptureDevice *captureDevice = [devices firstObject];
+    
+    for (AVCaptureDevice *device in devices)
+    {
+        if ([device position] == position)
+        {
+            captureDevice = device;
+            break;
+        }
+    }
+    
+    return captureDevice;
+}
+
+#pragma mark UI
+
+- (void)runStillImageCaptureAnimation
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [[[self previewView] layer] setOpacity:0.0];
+        [UIView animateWithDuration:.25 animations:^{
+            [[[self previewView] layer] setOpacity:1.0];
+        }];
+    });
+}
+
+- (void)checkDeviceAuthorizationStatus
+{
+    NSString *mediaType = AVMediaTypeVideo;
+    
+    [AVCaptureDevice requestAccessForMediaType:mediaType completionHandler:^(BOOL granted) {
+        if (granted)
+        {
+            //Granted access to mediaType
+            [self setDeviceAuthorized:YES];
+        }
+        else
+        {
+            //Not granted access to mediaType
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [[[UIAlertView alloc] initWithTitle:@"Camera Error"
+                                            message:@"Color ID doesn't have permission to use Camera, please change privacy settings"
+                                           delegate:self
+                                  cancelButtonTitle:@"OK"
+                                  otherButtonTitles:nil] show];
+                [self setDeviceAuthorized:NO];
+            });
+        }
+    }];
+}
+
+@end

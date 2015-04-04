@@ -102,6 +102,12 @@
     return self;
 }
 
+- (void)setColorAtPoint:(UIColor *)colorAtPoint
+{
+    _colorAtPoint = colorAtPoint;
+    [self setNeedsDisplay];
+}
+
 #define CIRCLE_RADIUS 10
 
 - (void)drawRect:(CGRect)rect {

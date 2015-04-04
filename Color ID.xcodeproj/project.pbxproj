@@ -32,6 +32,13 @@
 		9B47CA491ABE6C7F000C18FB /* ColorSamplerTableViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B47CA481ABE6C7F000C18FB /* ColorSamplerTableViewController.m */; };
 		9B47CA4C1ABE861B000C18FB /* ColorImageDownloader.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B47CA4B1ABE861B000C18FB /* ColorImageDownloader.m */; };
 		9B47CA4F1ABE9344000C18FB /* ColorImage.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B47CA4E1ABE9344000C18FB /* ColorImage.m */; };
+		9B7B170A1ACF56D8004D93E3 /* camera_icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B7B17091ACF56D8004D93E3 /* camera_icon.png */; };
+		9B7B170F1ACF5B94004D93E3 /* ColorCameraSamplerViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B7B170E1ACF5B94004D93E3 /* ColorCameraSamplerViewController.m */; };
+		9B7B17121ACF5F4D004D93E3 /* ColorCameraPreviewView.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B7B17111ACF5F4D004D93E3 /* ColorCameraPreviewView.m */; };
+		9B7B17171ACFA76C004D93E3 /* camera_rear.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B7B17161ACFA76C004D93E3 /* camera_rear.png */; };
+		9B7B17191ACFA78F004D93E3 /* camera_front.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B7B17181ACFA78F004D93E3 /* camera_front.png */; };
+		9B7B171B1ACFA7B0004D93E3 /* camera_shutter.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B7B171A1ACFA7B0004D93E3 /* camera_shutter.png */; };
+		9B7B171D1ACFAC6D004D93E3 /* arrow_back.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B7B171C1ACFAC6D004D93E3 /* arrow_back.png */; };
 		9B8D232215C4D9790057F152 /* ColorTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B8D232115C4D9790057F152 /* ColorTests.m */; };
 		9B97820118D67660009898B1 /* ColorCollectDataViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B97820018D67660009898B1 /* ColorCollectDataViewController.m */; };
 		9B97820318D6788C009898B1 /* MessageUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B97820218D6788C009898B1 /* MessageUI.framework */; };
@@ -93,6 +100,15 @@
 		9B47CA4E1ABE9344000C18FB /* ColorImage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorImage.m; sourceTree = "<group>"; };
 		9B48353A1A1981DE00469681 /* Color ID-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Color ID-Bridging-Header.h"; sourceTree = "<group>"; };
 		9B48353B1A1981DE00469681 /* Color IDTests-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Color IDTests-Bridging-Header.h"; sourceTree = "<group>"; };
+		9B7B17091ACF56D8004D93E3 /* camera_icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = camera_icon.png; sourceTree = "<group>"; };
+		9B7B170D1ACF5B94004D93E3 /* ColorCameraSamplerViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ColorCameraSamplerViewController.h; sourceTree = "<group>"; };
+		9B7B170E1ACF5B94004D93E3 /* ColorCameraSamplerViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorCameraSamplerViewController.m; sourceTree = "<group>"; };
+		9B7B17101ACF5F4D004D93E3 /* ColorCameraPreviewView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ColorCameraPreviewView.h; sourceTree = "<group>"; };
+		9B7B17111ACF5F4D004D93E3 /* ColorCameraPreviewView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorCameraPreviewView.m; sourceTree = "<group>"; };
+		9B7B17161ACFA76C004D93E3 /* camera_rear.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = camera_rear.png; sourceTree = "<group>"; };
+		9B7B17181ACFA78F004D93E3 /* camera_front.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = camera_front.png; sourceTree = "<group>"; };
+		9B7B171A1ACFA7B0004D93E3 /* camera_shutter.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = camera_shutter.png; sourceTree = "<group>"; };
+		9B7B171C1ACFAC6D004D93E3 /* arrow_back.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = arrow_back.png; sourceTree = "<group>"; };
 		9B8D232015C4D9790057F152 /* ColorTests.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ColorTests.h; sourceTree = "<group>"; };
 		9B8D232115C4D9790057F152 /* ColorTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorTests.m; sourceTree = "<group>"; };
 		9B9781FF18D67660009898B1 /* ColorCollectDataViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ColorCollectDataViewController.h; sourceTree = "<group>"; };
@@ -170,10 +186,19 @@
 				9B21AD90157EB10D0004AFC8 /* help.css */,
 				9B21AD91157EB10D0004AFC8 /* help.html */,
 				9BBD90C915ACAEC300C55E8D /* ColorIcon.png */,
+				9B7B17091ACF56D8004D93E3 /* camera_icon.png */,
+				9B7B17161ACFA76C004D93E3 /* camera_rear.png */,
+				9B7B17181ACFA78F004D93E3 /* camera_front.png */,
+				9B7B171A1ACFA7B0004D93E3 /* camera_shutter.png */,
+				9B7B171C1ACFAC6D004D93E3 /* arrow_back.png */,
 				9B21AD64157EAFE10004AFC8 /* MainStoryboard_iPhone.storyboard */,
 				9B21AD67157EAFE10004AFC8 /* MainStoryboard_iPad.storyboard */,
 				9B21AD6A157EAFE10004AFC8 /* ColorViewController.h */,
 				9B21AD6B157EAFE10004AFC8 /* ColorViewController.m */,
+				9B7B170D1ACF5B94004D93E3 /* ColorCameraSamplerViewController.h */,
+				9B7B170E1ACF5B94004D93E3 /* ColorCameraSamplerViewController.m */,
+				9B7B17101ACF5F4D004D93E3 /* ColorCameraPreviewView.h */,
+				9B7B17111ACF5F4D004D93E3 /* ColorCameraPreviewView.m */,
 				9B47CA471ABE6C7F000C18FB /* ColorSamplerTableViewController.h */,
 				9B47CA481ABE6C7F000C18FB /* ColorSamplerTableViewController.m */,
 				9B47CA4A1ABE861B000C18FB /* ColorImageDownloader.h */,
@@ -316,10 +341,15 @@
 				9B21AD66157EAFE10004AFC8 /* MainStoryboard_iPhone.storyboard in Resources */,
 				9B97826A18D78D78009898B1 /* OutputWeights.xml in Resources */,
 				9B21AD69157EAFE10004AFC8 /* MainStoryboard_iPad.storyboard in Resources */,
+				9B7B171B1ACFA7B0004D93E3 /* camera_shutter.png in Resources */,
 				9BD49C7D1A199B4F0047D7E0 /* ColorResults.plist in Resources */,
 				9B470C5F1AB8C8A700A21EF3 /* Images.xcassets in Resources */,
 				9B21AD95157EB10D0004AFC8 /* help.css in Resources */,
 				9B23E5501787B469008C2ED5 /* Default-568h@2x.png in Resources */,
+				9B7B171D1ACFAC6D004D93E3 /* arrow_back.png in Resources */,
+				9B7B17191ACFA78F004D93E3 /* camera_front.png in Resources */,
+				9B7B17171ACFA76C004D93E3 /* camera_rear.png in Resources */,
+				9B7B170A1ACF56D8004D93E3 /* camera_icon.png in Resources */,
 				9B21AD96157EB10D0004AFC8 /* help.html in Resources */,
 				9BBD90CA15ACAEC300C55E8D /* ColorIcon.png in Resources */,
 			);
@@ -364,6 +394,8 @@
 				9B47CA4C1ABE861B000C18FB /* ColorImageDownloader.m in Sources */,
 				9B1CAFBB159559A4005DBE86 /* UIColor+Naming.m in Sources */,
 				9B47CA491ABE6C7F000C18FB /* ColorSamplerTableViewController.m in Sources */,
+				9B7B17121ACF5F4D004D93E3 /* ColorCameraPreviewView.m in Sources */,
+				9B7B170F1ACF5B94004D93E3 /* ColorCameraSamplerViewController.m in Sources */,
 				9B1CAFC9159664C4005DBE86 /* NSString+Compare.m in Sources */,
 				9BB396661597A1F500BCD46C /* ColorWheelView.m in Sources */,
 				9B2661C415A0F2650000750F /* ColorImageView.m in Sources */,
@@ -511,7 +543,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_IDENTITY = "iPhone Distribution: Christopher Danilek (DH36U6763S)";
+				CODE_SIGN_IDENTITY = "";
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Color ID/Color ID-Prefix.pch";
 				INFOPLIST_FILE = "Color ID/Color ID-Info.plist";
@@ -519,7 +551,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE = "e97a7125-118f-4448-b9f0-e03e727d8b49";
+				PROVISIONING_PROFILE = "7092efae-3b4b-4a84-9fa6-04eb178e6ec2";
 				SWIFT_OBJC_BRIDGING_HEADER = "Color ID/Color ID-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				WRAPPER_EXTENSION = app;
@@ -532,7 +564,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_IDENTITY = "iPhone Distribution: Christopher Danilek (DH36U6763S)";
+				CODE_SIGN_IDENTITY = "";
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Color ID/Color ID-Prefix.pch";
 				INFOPLIST_FILE = "Color ID/Color ID-Info.plist";
@@ -540,7 +572,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE = "e97a7125-118f-4448-b9f0-e03e727d8b49";
+				PROVISIONING_PROFILE = "7092efae-3b4b-4a84-9fa6-04eb178e6ec2";
 				SWIFT_OBJC_BRIDGING_HEADER = "Color ID/Color ID-Bridging-Header.h";
 				WRAPPER_EXTENSION = app;
 			};

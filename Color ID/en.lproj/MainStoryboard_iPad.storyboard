@@ -57,28 +57,28 @@
                                 <nil key="highlightedColor"/>
                             </label>
                             <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" id="OQg-sZ-h6R">
-                                <rect key="frame" x="118" y="881" width="632.00000163987602" height="29"/>
+                                <rect key="frame" x="118.00000122962641" y="881" width="632" height="29"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES"/>
                                 <connections>
                                     <action selector="sliderMoved:" destination="2" eventType="valueChanged" id="gRc-73-1DW"/>
                                 </connections>
                             </slider>
                             <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" id="NM8-u8-9Lj">
-                                <rect key="frame" x="118" y="911" width="632.00000163987602" height="29"/>
+                                <rect key="frame" x="118.00000122962641" y="911" width="632" height="29"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES"/>
                                 <connections>
                                     <action selector="sliderMoved:" destination="2" eventType="valueChanged" id="JNQ-TE-0Na"/>
                                 </connections>
                             </slider>
                             <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" id="G7w-ak-Dwn">
-                                <rect key="frame" x="118.00000163987603" y="941" width="632" height="29"/>
+                                <rect key="frame" x="118.00000122962641" y="941" width="632" height="29"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES"/>
                                 <connections>
                                     <action selector="sliderMoved:" destination="2" eventType="valueChanged" id="355-Gv-0W6"/>
                                 </connections>
                             </slider>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="XoD-Rj-5wz">
-                                <rect key="frame" x="8" y="974" width="160" height="37"/>
+                                <rect key="frame" x="65" y="974" width="174" height="37"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <fontDescription key="fontDescription" type="boldSystem" pointSize="15"/>
                                 <state key="normal" title="Choose Picture">
@@ -125,19 +125,34 @@
                                 <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="calibratedWhite"/>
                                 <nil key="highlightedColor"/>
                             </label>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Color" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="4HD-VD-HTE">
-                                <rect key="frame" x="176" y="974" width="538" height="37"/>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Color" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="4HD-VD-HTE">
+                                <rect key="frame" x="247" y="974" width="467" height="37"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                <color key="backgroundColor" white="0.33333333333333331" alpha="1" colorSpace="calibratedWhite"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="17"/>
                                 <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="calibratedRGB"/>
                                 <nil key="highlightedColor"/>
                             </label>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" id="pP8-cH-r6A">
+                                <rect key="frame" x="16" y="974" width="37" height="37"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <state key="normal" image="camera_icon.png">
+                                    <color key="titleShadowColor" white="0.5" alpha="1" colorSpace="calibratedWhite"/>
+                                </state>
+                                <connections>
+                                    <action selector="buttonPressed:" destination="2" eventType="touchDown" id="AZ3-dk-q1U"/>
+                                    <action selector="buttonUnpressed:" destination="2" eventType="touchUpInside" id="T3t-6O-VLr"/>
+                                    <action selector="buttonUnpressed:" destination="2" eventType="touchDragOutside" id="bMZ-3P-BP8"/>
+                                    <action selector="openCamera:" destination="2" eventType="touchUpInside" id="IUY-nz-N9A"/>
+                                </connections>
+                            </button>
                         </subviews>
                         <color key="backgroundColor" white="0.0" alpha="1" colorSpace="calibratedWhite"/>
                     </view>
                     <connections>
                         <outlet property="blueLabel" destination="wrC-1p-ZpF" id="RfD-Fo-6wp"/>
                         <outlet property="blueSlider" destination="G7w-ak-Dwn" id="VRj-1c-9kJ"/>
+                        <outlet property="cameraButton" destination="pP8-cH-r6A" id="6Hm-3G-VlR"/>
                         <outlet property="greenLabel" destination="3tN-ch-KLp" id="feg-jf-2Jo"/>
                         <outlet property="greenSlider" destination="NM8-u8-9Lj" id="gol-cF-BTu"/>
                         <outlet property="imageCoverView" destination="1f3-Bz-RM3" id="0PX-KA-Map"/>
@@ -151,6 +166,7 @@
                         <segue destination="91O-PS-F2c" kind="modal" identifier="Search Color" id="1c0-f6-E5x"/>
                         <segue destination="4zj-Zt-aGd" kind="modal" identifier="Wheel" modalTransitionStyle="flipHorizontal" id="N0H-qg-b9m"/>
                         <segue destination="rCA-dN-D9V" kind="modal" identifier="Sample" id="AQo-ao-jje"/>
+                        <segue destination="kvw-ZQ-2Gf" kind="modal" identifier="Camera" id="Ssp-6M-NM0"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="3" sceneMemberID="firstResponder"/>
@@ -193,6 +209,97 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="a7b-ME-ZvF" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="2560" y="-15"/>
+        </scene>
+        <!--Color Camera Sampler View Controller-->
+        <scene sceneID="bT4-91-muI">
+            <objects>
+                <viewController id="kvw-ZQ-2Gf" customClass="ColorCameraSamplerViewController" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="yQ9-Hv-VLA">
+                        <rect key="frame" x="0.0" y="0.0" width="768" height="1024"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" id="f33-Xa-NVX" customClass="ColorCameraPreviewView">
+                                <rect key="frame" x="77" y="85" width="533" height="274"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                <color key="backgroundColor" white="0.66666666666666663" alpha="1" colorSpace="calibratedWhite"/>
+                            </view>
+                            <view contentMode="scaleToFill" id="DUS-sb-tYK" customClass="ColorImageView">
+                                <rect key="frame" x="295" y="471" width="119" height="86"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <color key="backgroundColor" white="0.33333333333333331" alpha="1" colorSpace="calibratedWhite"/>
+                            </view>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Color Name" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="YXv-1m-6vn">
+                                <rect key="frame" x="170" y="20" width="429" height="34"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <color key="backgroundColor" red="0.0" green="1" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <color key="textColor" cocoaTouchSystemColor="darkTextColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <view contentMode="scaleToFill" id="n9R-50-Yib">
+                                <rect key="frame" x="0.0" y="954" width="768" height="70"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                <subviews>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" id="xXx-jN-h6y">
+                                        <rect key="frame" x="0.0" y="0.0" width="70" height="70"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="0.0" colorSpace="calibratedRGB"/>
+                                        <state key="normal" image="arrow_back.png">
+                                            <color key="titleShadowColor" white="0.5" alpha="1" colorSpace="calibratedWhite"/>
+                                        </state>
+                                        <connections>
+                                            <action selector="buttonPressed:" destination="kvw-ZQ-2Gf" eventType="touchDown" id="DXH-RY-4dm"/>
+                                            <action selector="buttonUnpressed:" destination="kvw-ZQ-2Gf" eventType="touchUpInside" id="Ro6-du-GI5"/>
+                                            <action selector="buttonUnpressed:" destination="kvw-ZQ-2Gf" eventType="touchDragOutside" id="pSP-t3-PSv"/>
+                                            <action selector="cancel:" destination="kvw-ZQ-2Gf" eventType="touchUpInside" id="yht-eS-smM"/>
+                                        </connections>
+                                    </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" id="QqU-PZ-t2S">
+                                        <rect key="frame" x="705" y="8" width="55" height="55"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
+                                        <state key="normal" image="camera_front.png">
+                                            <color key="titleShadowColor" white="0.5" alpha="1" colorSpace="calibratedWhite"/>
+                                        </state>
+                                        <connections>
+                                            <action selector="buttonPressed:" destination="kvw-ZQ-2Gf" eventType="touchDown" id="eMM-nI-sTX"/>
+                                            <action selector="buttonUnpressed:" destination="kvw-ZQ-2Gf" eventType="touchDragOutside" id="BRF-MC-Agc"/>
+                                            <action selector="buttonUnpressed:" destination="kvw-ZQ-2Gf" eventType="touchUpInside" id="hRL-2r-Gxk"/>
+                                            <action selector="changeCamera:" destination="kvw-ZQ-2Gf" eventType="touchUpInside" id="8wY-Sn-RN6"/>
+                                        </connections>
+                                    </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" id="ij7-3B-6WC">
+                                        <rect key="frame" x="357" y="8" width="55" height="55"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="0.0" colorSpace="calibratedRGB"/>
+                                        <state key="normal" image="camera_shutter.png">
+                                            <color key="titleShadowColor" white="0.5" alpha="1" colorSpace="calibratedWhite"/>
+                                        </state>
+                                        <connections>
+                                            <action selector="buttonPressed:" destination="kvw-ZQ-2Gf" eventType="touchDown" id="1rJ-5m-1Mb"/>
+                                            <action selector="buttonUnpressed:" destination="kvw-ZQ-2Gf" eventType="touchDragOutside" id="7YD-3l-bN5"/>
+                                            <action selector="buttonUnpressed:" destination="kvw-ZQ-2Gf" eventType="touchUpInside" id="evQ-Vb-Hog"/>
+                                            <action selector="snapStillImage:" destination="kvw-ZQ-2Gf" eventType="touchUpInside" id="b1c-Pg-V4J"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                                <color key="backgroundColor" cocoaTouchSystemColor="lightTextColor"/>
+                            </view>
+                        </subviews>
+                        <color key="backgroundColor" red="1" green="1" blue="0.0" alpha="1" colorSpace="calibratedRGB"/>
+                    </view>
+                    <connections>
+                        <outlet property="cameraButton" destination="QqU-PZ-t2S" id="UMI-AK-kXL"/>
+                        <outlet property="cancelButton" destination="xXx-jN-h6y" id="9nd-rS-cCi"/>
+                        <outlet property="colorImageView" destination="DUS-sb-tYK" id="Vut-KL-9Nt"/>
+                        <outlet property="colorNameLabel" destination="YXv-1m-6vn" id="kcP-9G-7iQ"/>
+                        <outlet property="previewView" destination="f33-Xa-NVX" id="L0x-pF-YMV"/>
+                        <outlet property="stillButton" destination="ij7-3B-6WC" id="bwC-qw-fhj"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="d88-6f-mRh" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="3436" y="727"/>
         </scene>
         <!--Search Colors by Name-->
         <scene sceneID="ziG-Q1-3ed">
@@ -310,6 +417,12 @@
             <point key="canvasLocation" x="1580" y="-15"/>
         </scene>
     </scenes>
+    <resources>
+        <image name="arrow_back.png" width="144" height="144"/>
+        <image name="camera_front.png" width="144" height="144"/>
+        <image name="camera_icon.png" width="600" height="540"/>
+        <image name="camera_shutter.png" width="144" height="144"/>
+    </resources>
     <simulatedMetricsContainer key="defaultSimulatedMetrics">
         <simulatedStatusBarMetrics key="statusBar"/>
         <simulatedOrientationMetrics key="orientation"/>

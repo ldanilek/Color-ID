@@ -14,10 +14,11 @@
 #import "ColorSamplerTableViewController.h"
 #import "ColorImageDownloader.h"
 #import <QuartzCore/QuartzCore.h>
+#import "ColorCameraSamplerViewController.h"
 
 //#define WHEEL
 
-@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate, UIWebViewDelegate> {
+@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate, UIWebViewDelegate, CameraSamplerDelegate> {
     BOOL presentedWheel;
 }
 @property BOOL presentingAlert;
@@ -33,6 +34,32 @@
 @end
 
 @implementation ColorViewController
+
+- (IBAction)buttonPressed:(UIView *)sender
+{
+    sender.alpha = 0.5;
+}
+
+- (IBAction)buttonUnpressed:(UIView *)sender
+{
+    sender.alpha = 1;
+}
+
+- (void)cameraSamplerCanceled
+{
+    [self dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (void)cameraSamplerTookPhoto:(UIImage *)image
+{
+    [self imagePicked:image];
+    [self dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (IBAction)openCamera:(id)sender
+{
+    [self performSegueWithIdentifier:@"Camera" sender:sender];
+}
 
 - (void)setDetailObjects:(NSArray *)detailObjects
 {
@@ -104,9 +131,14 @@
     UIImage *newImage = [info objectForKey:UIImagePickerControllerEditedImage];
     if (!newImage) newImage = [info objectForKey:UIImagePickerControllerOriginalImage];
     // store it locally. this way it will be in nice png format (I noticed downloaded sample images work better than camera images, so this is a hack)
-    [ColorImageDownloader storeImage:newImage named:CURRENT_IMAGE_NAME];
-    self.image = [ColorImageDownloader getImageNamed:CURRENT_IMAGE_NAME];
+    [self imagePicked:newImage];
     [self dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (void)imagePicked:(UIImage *)image
+{
+    [ColorImageDownloader storeImage:image named:CURRENT_IMAGE_NAME];
+    self.image = [ColorImageDownloader getImageNamed:CURRENT_IMAGE_NAME];
 }
 
 @synthesize selectImageButton=_selectImageButton;
@@ -244,6 +276,9 @@
     else self.nameLabel.textColor=[UIColor whiteColor];
     self.nameLabel.accessibilityValue = self.nameLabel.text = [color name];
     //[self performSelector:@selector(afterVoiceover) withObject:nil afterDelay:8];
+    
+    self.cameraButton.accessibilityLabel = @"Camera Button";
+    self.cameraButton.accessibilityHint = @"Double tap to open camera";
 }
 /*
 - (void)afterVoiceover
@@ -267,6 +302,9 @@
         UINavigationController *nav = segue.destinationViewController;
         ColorSamplerTableViewController *sampler = nav.viewControllers.lastObject;
         sampler.delegate = self;
+    } else if ([segue.identifier isEqualToString:@"Camera"]) {
+        ColorCameraSamplerViewController * dest = segue.destinationViewController;
+        dest.delegate = self;
     }
 }
 
@@ -398,6 +436,9 @@
     self.greenLabel.accessibilityLabel = @"Green component";
     self.blueLabel.accessibilityLabel = @"Blue component";
     [self sliderMoved:nil];
+    
+    self.selectImageButton.backgroundColor = [UIColor colorWithWhite:0.2 alpha:1];
+    self.selectImageButton.layer.cornerRadius = 10;
 }
 
 + (NSArray *)colorRed:(double)red green:(double)green blue:(double)blue
