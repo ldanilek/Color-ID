@@ -28,4 +28,9 @@
     [(AVCaptureVideoPreviewLayer *)[self layer] setSession:session];
 }
 
+- (void)freeze
+{
+    [(AVCaptureVideoPreviewLayer *)[self layer] connection].enabled = NO;
+}
+
 @end

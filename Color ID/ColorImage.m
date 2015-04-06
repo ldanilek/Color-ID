@@ -13,8 +13,8 @@ typedef int(^OffsetCalculator)(CGPoint);
 @interface ColorImage ()
 
 @property (strong) UIImage *image;
-@property unsigned char *data;
-@property (strong) OffsetCalculator offsetCalculation;
+@property (atomic) unsigned char *data; // is threadsafe
+@property (strong, atomic) OffsetCalculator offsetCalculation;
 
 @end
 
@@ -30,7 +30,9 @@ typedef int(^OffsetCalculator)(CGPoint);
 {
     if (self = [super init]) {
         self.image = image;
-        [self storeData];
+        [[[NSOperationQueue alloc] init] addOperationWithBlock:^{
+            [self storeData];
+        }];
     }
     return self;
 }

@@ -12,16 +12,65 @@
 @interface ColorSamplerTableViewController ()
 
 @property (strong) NSArray *photoData;
+@property (strong, nonatomic) NSOperationQueue *photoLoadingQueue;
+@property (strong, nonatomic) NSArray *tableViewCells;
 
 @end
 
+#define CELL_IMAGE_TAG -1
+#define CELL_PROGRESS_TAG -2
+#define IMAGE_HEIGHT 38
+#define IMAGE_WIDTH 90
+#define IMAGE_PADDING 3
+
 @implementation ColorSamplerTableViewController
+
+- (NSArray *)tableViewCells
+{
+    if (!_tableViewCells) {
+        NSMutableArray *cells = [NSMutableArray arrayWithCapacity:self.photoData.count];
+        for (int i = 0; i<self.photoData.count; i++) {
+            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:@"somethin"];
+            [cells addObject:cell];
+            UIImageView *imageView = [[UIImageView alloc] initWithFrame:CGRectMake(self.view.bounds.size.width - IMAGE_PADDING - IMAGE_WIDTH, IMAGE_PADDING, IMAGE_WIDTH, IMAGE_HEIGHT)];
+            imageView.tag = CELL_IMAGE_TAG;
+            imageView.contentMode = UIViewContentModeScaleAspectFit;
+            [cell.contentView addSubview:imageView];
+            UIProgressView *progressView = [[UIProgressView alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 2)];
+            progressView.tag = CELL_PROGRESS_TAG;
+            [cell.contentView addSubview:progressView];
+            
+            id detailObject = [self loadedDetailObjects][i];
+            if ([detailObject isKindOfClass:[NSNumber class]]) {
+                progressView.progress = [detailObject doubleValue];
+                progressView.alpha = progressView.progress < 0.999;
+            } else {
+                progressView.alpha = 0;
+            }
+            
+            imageView.image = [detailObject isKindOfClass:[UIImage class]] ? detailObject : nil;
+            cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : @" ";
+            cell.detailTextLabel.text = [detailObject isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)] : cell.detailTextLabel.text;
+            cell.textLabel.text = self.photoData[i][0];
+        }
+        _tableViewCells = [cells copy];
+    }
+    return _tableViewCells;
+}
+
+- (NSOperationQueue *)photoLoadingQueue
+{
+    if (!_photoLoadingQueue) {
+        _photoLoadingQueue = [[NSOperationQueue alloc] init];
+    }
+    return _photoLoadingQueue;
+}
 
 #define MUST_DOWNLOAD_TEXT @"Download"
 
 - (void)cancel
 {
-    [self.presentingViewController dismissViewControllerAnimated:YES completion:nil];
+    [self.delegate samplerCanceled:self];
 }
 
 - (void)viewDidLoad {
@@ -29,9 +78,20 @@
     
     self.title = @"Choose Sample Image";
     
-    UIBarButtonItem *cancel = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(cancel)];
-    self.navigationItem.rightBarButtonItem = cancel;
     self.navigationController.toolbarHidden = NO;
+    
+    self.photoData = [self samplePhotoData];
+    
+    // Uncomment the following line to preserve selection between presentations.
+    // self.clearsSelectionOnViewWillAppear = NO;
+    
+    // Uncomment the following line to display an Edit button in the navigation bar for this view controller.
+    // self.navigationItem.rightBarButtonItem = self.editButtonItem;
+}
+
+- (void)viewWillAppear:(BOOL)animated
+{
+    [super viewWillAppear:animated];
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, 11, self.view.bounds.size.width, 21)];
     label.text = @"* right side is colorblind";
     label.font = [UIFont fontWithName:@"Helvetica-Bold" size:18];
@@ -41,13 +101,10 @@
     UIBarButtonItem *labelButton = [[UIBarButtonItem alloc] initWithCustomView:label];
     self.toolbarItems = @[labelButton];
     
-    self.photoData = [self samplePhotoData];
-    
-    // Uncomment the following line to preserve selection between presentations.
-    // self.clearsSelectionOnViewWillAppear = NO;
-    
-    // Uncomment the following line to display an Edit button in the navigation bar for this view controller.
-    // self.navigationItem.rightBarButtonItem = self.editButtonItem;
+    if (!self.navigationController.popoverPresentationController) {
+        UIBarButtonItem *cancel = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(cancel)];
+        self.navigationItem.rightBarButtonItem = cancel;
+    }
 }
 
 - (void)didReceiveMemoryWarning {
@@ -65,19 +122,25 @@
     return self.photoData.count;
 }
 
-#define CELL_IMAGE_TAG -1
-#define CELL_PROGRESS_TAG -2
-#define IMAGE_HEIGHT 38
-#define IMAGE_WIDTH 90
-#define IMAGE_PADDING 3
+- (void)indexHasBumData:(int)indexWithBumData
+{
+    // mustRedownloadPhotoAtIndex:indexWithBumData];
+    NSMutableArray *mutablePhotosData = [NSMutableArray arrayWithArray:self.photoData];
+    [mutablePhotosData removeObjectAtIndex:indexWithBumData];
+    self.photoData = [mutablePhotosData copy];
+    [[NSUserDefaults standardUserDefaults] setObject:self.photoData forKey:SAMPLE_PHOTO_KEY];
+    [[NSUserDefaults standardUserDefaults] synchronize];
+    self.photoData = [self samplePhotoData];
+    [self.delegate setDetailObjects:nil]; // will reload
+}
 
 // do not put in getter because want to be threadsafe
 - (NSArray *)loadedDetailObjects
 {
     if (!self.delegate.detailObjects) {
         NSMutableArray *detailObjects = [NSMutableArray array];
-        int indexWithBumData = -1;
         int index = 0;
+        __block BOOL foundBumData = NO;
         for (NSArray *photoData in self.photoData) {
             switch ([photoData[2] intValue]) {
                 case StorageInternet:
@@ -86,12 +149,20 @@
                     
                 case StorageLocal:
                 {
-                    UIImage *downloaded = [ColorImageDownloader getImageNamed:photoData[1]];
-                    if (downloaded) {
-                        [detailObjects addObject:downloaded];
-                    } else {
-                        indexWithBumData = index;
-                    }
+                    NSString *name = photoData[1];
+                    [detailObjects addObject:@"Loading"];
+                    [self.photoLoadingQueue addOperationWithBlock:^{
+                        UIImage *downloaded = [ColorImageDownloader getImageNamed:name];
+                        if (foundBumData) return;
+                        [[NSOperationQueue mainQueue] addOperationWithBlock:^{
+                            if (downloaded) {
+                                [self.delegate setDetailObject:downloaded forIndexPath:[NSIndexPath indexPathForRow:index inSection:0]];
+                            } else {
+                                foundBumData = YES;
+                                [self indexHasBumData:index];
+                            }
+                        }];
+                    }];
                 }
                     break;
                     
@@ -103,19 +174,6 @@
                     break;
             }
             index++;
-            if (indexWithBumData >= 0) {
-                break;
-            }
-        }
-        if (indexWithBumData >= 0) {
-            // mustRedownloadPhotoAtIndex:indexWithBumData];
-            NSMutableArray *mutablePhotosData = [NSMutableArray arrayWithArray:self.photoData];
-            [mutablePhotosData removeObjectAtIndex:indexWithBumData];
-            self.photoData = [mutablePhotosData copy];
-            [[NSUserDefaults standardUserDefaults] setObject:self.photoData forKey:SAMPLE_PHOTO_KEY];
-            [[NSUserDefaults standardUserDefaults] synchronize];
-            self.photoData = [self samplePhotoData];
-            return [self loadedDetailObjects];
         }
         [self.delegate setDetailObjects:[detailObjects copy]];
     }
@@ -180,51 +238,48 @@
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
-    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"SamplePhotoCell" forIndexPath:indexPath];
-    
-    // Configure the cell...
-    cell.textLabel.text = self.photoData[indexPath.row][0];
-    
-    UIImageView *imageView;
-    if (!(imageView = (UIImageView *)[cell.contentView viewWithTag:CELL_IMAGE_TAG])) {
-        imageView = [[UIImageView alloc] initWithFrame:CGRectMake(self.view.bounds.size.width - IMAGE_PADDING - IMAGE_WIDTH, IMAGE_PADDING, IMAGE_WIDTH, IMAGE_HEIGHT)];
-        imageView.tag = CELL_IMAGE_TAG;
-        imageView.contentMode = UIViewContentModeScaleAspectFit;
-        [cell.contentView addSubview:imageView];
-    }
-    UIProgressView *progressView;
-    if (!(progressView = (UIProgressView *)[cell.contentView viewWithTag:CELL_PROGRESS_TAG])) {
-        progressView = [[UIProgressView alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 2)];
-        progressView.tag = CELL_PROGRESS_TAG;
-        [cell.contentView addSubview:progressView];
-    }
-    
-    id detailObject = [self loadedDetailObjects][indexPath.row];
-    if ([detailObject isKindOfClass:[NSNumber class]]) {
-        progressView.progress = [detailObject doubleValue];
-        progressView.alpha = progressView.progress < 0.999;
-    } else {
-        progressView.alpha = 0;
-    }
-    
-    imageView.image = [detailObject isKindOfClass:[UIImage class]] ? detailObject : nil;
-    cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : @" ";
-    cell.detailTextLabel.text = [detailObject isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)] : cell.detailTextLabel.text;
+    UITableViewCell *cell = self.tableViewCells[indexPath.row];
     
     return cell;
 }
 
-// sets text or image to be on screen in the right place (even including tableview dequeueing)
+// sets text or image to be on screen in the right place
 - (void)setDetailObject:(id)detailObject forIndexPath:(NSIndexPath *)indexPath
 {
-    UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:indexPath];
-    UIImageView *imageView = (UIImageView *)[cell.contentView viewWithTag:CELL_IMAGE_TAG];
-    imageView.image = [detailObject isKindOfClass:[UIImage class]] ? detailObject : nil;
-    cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : @" ";
-    cell.detailTextLabel.text = [detailObject isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)] : cell.detailTextLabel.text;
-    if ([detailObject isKindOfClass:[NSNumber class]]) {
-        [self setProgress:[detailObject floatValue] forIndexPath:indexPath];
+    UITableViewCell *cell = self.tableViewCells[indexPath.row];
+    if ([detailObject isKindOfClass:[UIImage class]]) {
+        [self.photoLoadingQueue addOperationWithBlock:^{
+            UIImage *image = detailObject;
+            CGFloat newHeight = image.size.height;
+            CGFloat newWidth = image.size.width;
+            CGFloat scaleToHeight = IMAGE_HEIGHT/newHeight;
+            CGFloat scaleToWidth = IMAGE_WIDTH/newWidth;
+            scaleToHeight = scaleToWidth = MIN(scaleToWidth, scaleToHeight);
+            UIImage *resized = [self.class imageWithImage:detailObject scaledToSize:CGSizeMake(newWidth*scaleToWidth, newHeight*scaleToHeight)];
+            [[NSOperationQueue mainQueue] addOperationWithBlock:^{
+                UIImageView *imageView = (UIImageView *)[cell.contentView viewWithTag:CELL_IMAGE_TAG];
+                imageView.image = resized; // NOTE: THIS IS EXTRAORDINARILY SLOW FOR BIG IMAGES (disrupting scrolling). THEREFORE SHRINK IMAGES FIRST
+                cell.detailTextLabel.text = @" ";
+            }];
+        }];
+    } else {
+        cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : @" ";
+        cell.detailTextLabel.text = [detailObject isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)] : cell.detailTextLabel.text;
+        if ([detailObject isKindOfClass:[NSNumber class]]) {
+            [self setProgress:[detailObject floatValue] forIndexPath:indexPath];
+        }
     }
+}
+
++ (UIImage *)imageWithImage:(UIImage *)image scaledToSize:(CGSize)newSize {
+    //UIGraphicsBeginImageContext(newSize);
+    // In next line, pass 0.0 to use the current device's pixel scaling factor (and thus account for Retina resolution).
+    // Pass 1.0 to force exact pixel size.
+    UIGraphicsBeginImageContextWithOptions(newSize, NO, 0.0);
+    [image drawInRect:CGRectMake(0, 0, newSize.width, newSize.height)];
+    UIImage *newImage = UIGraphicsGetImageFromCurrentImageContext();
+    UIGraphicsEndImageContext();
+    return newImage;
 }
 
 // puts image on screen, stores it in memory, and updates photoData (locally and in NSUserDefaults)
@@ -283,8 +338,7 @@
         }];
     } else if ([[self loadedDetailObjects][indexPath.row] isKindOfClass:[UIImage class]]) {
         // return image
-        UIImageView *imageView = (UIImageView *)[[tableView cellForRowAtIndexPath:indexPath].contentView viewWithTag:CELL_IMAGE_TAG];
-        [self.delegate colorSampler:self choseImage:imageView.image];
+        [self.delegate colorSampler:self choseImage:[self loadedDetailObjects][indexPath.row]];
     }
 }
 

@@ -26,11 +26,13 @@
 @property (retain) IBOutlet UIView *imageCoverView;
 @property (strong, nonatomic) IBOutlet ColorImageView *imageDrawView;
 @property (retain) IBOutlet UIScrollView *scrollView;
-@property (weak) IBOutlet UIButton *selectImageButton;
+@property (weak) IBOutlet UIButton *libraryButton;
+@property (weak) IBOutlet UIButton *samplesButton;
 @property (weak) IBOutlet UIButton *cameraButton;
-- (IBAction)setColorImage:(UIButton *)sender;
 - (IBAction)sliderMoved:(UISlider *)sender;
 - (IBAction)openCamera:(id)sender;
+- (IBAction)openLibary:(id)sender;
+- (IBAction)openSamples:(id)sender;
 
 @property (strong) UIPopoverController *popover;
 

@@ -18,7 +18,7 @@
 
 //#define WHEEL
 
-@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate, UIWebViewDelegate, CameraSamplerDelegate> {
+@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate, UIWebViewDelegate, CameraSamplerDelegate, UIPopoverControllerDelegate> {
     BOOL presentedWheel;
 }
 @property BOOL presentingAlert;
@@ -30,10 +30,17 @@
 
 @property NSArray *persistentDetailObjects; // this needs to be here to persist
 //@property BOOL shouldSayColorSoon;
+@property (strong) UIStoryboardPopoverSegue *popoverSegue;
 
 @end
 
 @implementation ColorViewController
+
+- (void)popoverControllerDidDismissPopover:(UIPopoverController *)popoverController
+{
+    self.samplesButton.enabled = YES;
+    self.libraryButton.enabled = YES;
+}
 
 - (IBAction)buttonPressed:(UIView *)sender
 {
@@ -48,17 +55,20 @@
 - (void)cameraSamplerCanceled
 {
     [self dismissViewControllerAnimated:YES completion:nil];
+    self.cameraButton.enabled = YES;
 }
 
 - (void)cameraSamplerTookPhoto:(UIImage *)image
 {
     [self imagePicked:image];
     [self dismissViewControllerAnimated:YES completion:nil];
+    self.cameraButton.enabled = YES;
 }
 
 - (IBAction)openCamera:(id)sender
 {
     [self performSegueWithIdentifier:@"Camera" sender:sender];
+    self.cameraButton.enabled = NO;
 }
 
 - (void)setDetailObjects:(NSArray *)detailObjects
@@ -115,6 +125,13 @@
 {
     self.image = image;
     [self dismissViewControllerAnimated:YES completion:nil];
+    self.samplesButton.enabled = YES;
+}
+
+- (void)samplerCanceled:(ColorSamplerTableViewController *)sampler
+{
+    [self dismissViewControllerAnimated:YES completion:nil];
+    self.samplesButton.enabled = YES;
 }
 
 @synthesize imageView;
@@ -126,6 +143,12 @@
 
 #define CURRENT_IMAGE_NAME @"current_image"
 
+- (void)imagePickerControllerDidCancel:(UIImagePickerController *)picker
+{
+    [self dismissViewControllerAnimated:YES completion:nil];
+    self.libraryButton.enabled = YES;
+}
+
 - (void)imagePickerController:(UIImagePickerController *)picker didFinishPickingMediaWithInfo:(NSDictionary *)info
 {
     UIImage *newImage = [info objectForKey:UIImagePickerControllerEditedImage];
@@ -133,6 +156,7 @@
     // store it locally. this way it will be in nice png format (I noticed downloaded sample images work better than camera images, so this is a hack)
     [self imagePicked:newImage];
     [self dismissViewControllerAnimated:YES completion:nil];
+    self.libraryButton.enabled = YES;
 }
 
 - (void)imagePicked:(UIImage *)image
@@ -140,8 +164,6 @@
     [ColorImageDownloader storeImage:image named:CURRENT_IMAGE_NAME];
     self.image = [ColorImageDownloader getImageNamed:CURRENT_IMAGE_NAME];
 }
-
-@synthesize selectImageButton=_selectImageButton;
 
 - (void)showPhotoSampler {
     [self performSegueWithIdentifier:@"Sample" sender:self];
@@ -160,7 +182,8 @@
     if (inPopover) {
         picker.contentSizeForViewInPopover = CGSizeMake(100, 200);
         self.popover = [[UIPopoverController alloc] initWithContentViewController:picker];
-        [self.popover presentPopoverFromRect:self.selectImageButton.frame inView:self.view permittedArrowDirections:UIPopoverArrowDirectionDown animated:YES];
+        [self.popover presentPopoverFromRect:self.libraryButton.frame inView:self.view permittedArrowDirections:UIPopoverArrowDirectionDown animated:YES];
+        self.popover.delegate = self;
     } else {
         [self presentViewController:picker animated:YES completion:nil];
     }
@@ -192,43 +215,21 @@
     }
 }
 
-//#define DATA_ENTRY
-
-- (IBAction)setColorImage:(UIButton *)sender
+// damn typo. don't want to fix storyboards
+- (IBAction)openLibary:(UIButton *)sender
 {
-    if (self.presentingAlert)return;
-    [sender setTitle:@"Change Picture" forState:UIControlStateNormal];
-    NSMutableDictionary *options = [NSMutableDictionary dictionaryWithCapacity:8];
-    int index = 0;
-    if ([UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypeCamera]) {
-        options[@(index++)]=@"Camera";
-    }
     if ([UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypePhotoLibrary]) {
-        options[@(index++)]=@"Photo Library";
+        [self choosePhotoWithChooserType:@"Photo Library"];
     } else if ([UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypeSavedPhotosAlbum]) {
-        options[@(index++)]=@"Saved Photos Album";
+        [self choosePhotoWithChooserType:@"Saved Photos Album"];
     }
-    options[@(index++)]=@"Sample Photos";
-#ifdef DATA_ENTRY
-    options[@(index++)]=@"Collect Data";
-#endif
-    if (options.count==0) {
-        self.presentingAlert = YES;
-        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"No Sources Available" message:@"Allow access to camera or photo library from settings" preferredStyle:UIAlertControllerStyleAlert];
-        UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {}];
-        [alert addAction:cancelAction];
-        [self presentViewController:alert animated:YES completion:nil];
-    } else if (options.count == 1) {
-        [self choosePhotoWithChooserType:options.allValues.lastObject];
-    } else {
-        self.presentingAlert = YES;
-        UIActionSheet *actionSheet = [[UIActionSheet alloc] initWithTitle:@"Select Source" delegate:self cancelButtonTitle:@"Cancel" destructiveButtonTitle:nil otherButtonTitles:options[@(0)], options[@(1)], options[@(2)], options[@(3)], options[@(4)], options[@(5)], options[@(6)], options[@(7)], nil];
-        if (UI_USER_INTERFACE_IDIOM()==UIUserInterfaceIdiomPad) {
-            [actionSheet showFromRect:self.selectImageButton.frame inView:self.view animated:YES];
-        } else {
-            [actionSheet showInView:self.view];
-        }
-    }
+    sender.enabled = NO;
+}
+
+- (IBAction)openSamples:(UIButton *)sender
+{
+    sender.enabled = NO;
+    [self showPhotoSampler];
 }
 
 - (void)didReceiveMemoryWarning
@@ -250,8 +251,10 @@
     
 }
 
+// input can be nil
 - (void)displayColor:(UIColor *)color
 {
+    if (!color) return;
     self.displayedColor = color;
     self.nameLabel.backgroundColor = color;
     CGFloat hue;
@@ -277,8 +280,6 @@
     self.nameLabel.accessibilityValue = self.nameLabel.text = [color name];
     //[self performSelector:@selector(afterVoiceover) withObject:nil afterDelay:8];
     
-    self.cameraButton.accessibilityLabel = @"Camera Button";
-    self.cameraButton.accessibilityHint = @"Double tap to open camera";
 }
 /*
 - (void)afterVoiceover
@@ -305,6 +306,11 @@
     } else if ([segue.identifier isEqualToString:@"Camera"]) {
         ColorCameraSamplerViewController * dest = segue.destinationViewController;
         dest.delegate = self;
+    }
+    
+    if ([segue isKindOfClass:[UIStoryboardPopoverSegue class]]) {
+        self.popoverSegue = (UIStoryboardPopoverSegue *)segue;
+        self.popoverSegue.popoverController.delegate = self;
     }
 }
 
@@ -436,9 +442,6 @@
     self.greenLabel.accessibilityLabel = @"Green component";
     self.blueLabel.accessibilityLabel = @"Blue component";
     [self sliderMoved:nil];
-    
-    self.selectImageButton.backgroundColor = [UIColor colorWithWhite:0.2 alpha:1];
-    self.selectImageButton.layer.cornerRadius = 10;
 }
 
 + (NSArray *)colorRed:(double)red green:(double)green blue:(double)blue
@@ -641,6 +644,11 @@ static NSString *formatPercent(double val)
                                                object:nil];*/
     presentedWheel=NO;
     [super viewWillAppear:animated];
+    
+    self.cameraButton.accessibilityLabel = @"Camera Button";
+    self.cameraButton.accessibilityHint = @"Double tap to open camera";
+    self.libraryButton.accessibilityLabel = @"Library Button";
+    self.libraryButton.accessibilityHint = @"Double tap to open photo library";
 }
 
 - (void)viewDidAppear:(BOOL)animated

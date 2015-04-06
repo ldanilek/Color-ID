@@ -13,7 +13,7 @@
 
 // designated initializer. do NOT call init alone
 - initWithImage:(UIImage *)image;
-- (UIColor *)pixelColorAtPoint:(CGPoint)point;
+- (UIColor *)pixelColorAtPoint:(CGPoint)point; // returns nil if image hasn't been loaded
 // destructor to free the bitmap
 - (void)allDone;
 

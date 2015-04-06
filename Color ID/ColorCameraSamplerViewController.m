@@ -31,6 +31,7 @@ static void * SessionRunningAndDeviceAuthorizedContext = &SessionRunningAndDevic
 @property (nonatomic, weak) IBOutlet UIButton *cameraButton;
 @property (nonatomic, weak) IBOutlet UIButton *stillButton;
 @property (nonatomic, weak) IBOutlet UIButton *cancelButton;
+@property (nonatomic, weak) IBOutlet UIButton *flashButton;
 @property (nonatomic, weak) IBOutlet UILabel *colorNameLabel;
 @property (nonatomic, weak) IBOutlet ColorImageView *colorImageView;
 
@@ -42,6 +43,7 @@ static void * SessionRunningAndDeviceAuthorizedContext = &SessionRunningAndDevic
 - (IBAction)cancel:(id)sender;
 - (IBAction)changeCamera:(id)sender;
 - (IBAction)snapStillImage:(id)sender;
+- (IBAction)flashToggle:(id)sender;
 - (IBAction)focusAndExposeTap:(UIGestureRecognizer *)gestureRecognizer;
 
 // Session management.
@@ -55,9 +57,102 @@ static void * SessionRunningAndDeviceAuthorizedContext = &SessionRunningAndDevic
 @property (nonatomic, readonly, getter = isSessionRunningAndDeviceAuthorized) BOOL sessionRunningAndDeviceAuthorized;
 @property (nonatomic) id runtimeErrorHandlingObserver;
 
+@property BOOL shouldQuit;
+@property (nonatomic) AVCaptureFlashMode flashMode;
+
 @end
 
 @implementation ColorCameraSamplerViewController
+
+#define FLASH_MODE_KEY @"key for stored flash mode"
+
+- (AVCaptureFlashMode)flashMode
+{
+    NSNumber *flashModeNum;
+    int flashMode;
+    if ((flashModeNum = [[NSUserDefaults standardUserDefaults] objectForKey:FLASH_MODE_KEY])) {
+        flashMode = [flashModeNum intValue];
+    }
+    else
+    {
+        self.flashMode = AVCaptureFlashModeAuto;
+        flashMode = AVCaptureFlashModeAuto;
+    }
+    if ([self.class device:[[self videoDeviceInput] device] supportsFlashMode:flashMode]) {
+        return flashMode;
+    } else
+    {
+        return AVCaptureFlashModeOff;
+    }
+}
+
+- (void)showFlashMode
+{
+    AVCaptureFlashMode flashMode = self.flashMode;
+    switch (flashMode) {
+        case AVCaptureFlashModeAuto:
+            [self.flashButton setImage:[UIImage imageNamed:@"flash_auto.png"] forState:UIControlStateNormal];
+            break;
+            
+        case AVCaptureFlashModeOff:
+            [self.flashButton setImage:[UIImage imageNamed:@"flash_off.png"] forState:UIControlStateNormal];
+            break;
+            
+        case AVCaptureFlashModeOn:
+            [self.flashButton setImage:[UIImage imageNamed:@"flash_on.png"] forState:UIControlStateNormal];
+            break;
+            
+        default:
+            break;
+    }
+    self.flashButton.enabled = !![[[self videoDeviceInput] device] hasFlash];
+}
+
+- (void)setFlashMode:(AVCaptureFlashMode)flashMode
+{
+    NSNumber *mode = @(flashMode);
+    [[NSUserDefaults standardUserDefaults] setObject:mode forKey:FLASH_MODE_KEY];
+    [[NSUserDefaults standardUserDefaults] synchronize];
+    [self showFlashMode];
+}
+
+- (IBAction)flashToggle:(id)sender
+{
+    AVCaptureFlashMode next = self.flashMode;
+    do {
+        switch (next) {
+            case AVCaptureFlashModeAuto:
+            {
+                next = AVCaptureFlashModeOff;
+                break;
+            }
+                
+            case AVCaptureFlashModeOn:
+            {
+                next = AVCaptureFlashModeAuto;
+                break;
+            }
+                
+            case AVCaptureFlashModeOff:
+            {
+                next = AVCaptureFlashModeOn;
+                break;
+            }
+                
+            default:
+                break;
+        }
+    } while (![self.class device:[[self videoDeviceInput] device] supportsFlashMode:next]);
+    self.flashMode = next;
+}
+
++ (BOOL)device:(AVCaptureDevice *)device supportsFlashMode:(AVCaptureFlashMode)flashMode
+{
+    if (flashMode == AVCaptureFlashModeOff) {
+        return YES;
+    }
+    return [device hasFlash] && [device isFlashModeSupported:flashMode];
+}
 
 - (IBAction)buttonPressed:(UIView *)sender
 {
@@ -149,11 +244,30 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
     return [NSSet setWithObjects:@"session.running", @"deviceAuthorized", nil];
 }
 
+- (void)viewDidAppear:(BOOL)animated
+{
+    if (self.shouldQuit) {
+        UIAlertController* alert = [UIAlertController alertControllerWithTitle:@"No Camera" message:@"To use this feature, your device must have video capabilities" preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:@"Ok" style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+            [self.delegate cameraSamplerCanceled];
+        }]];
+        [self showViewController:alert sender:nil];
+    }
+    [[UIApplication sharedApplication] setIdleTimerDisabled:YES];
+    [super viewDidAppear:animated];
+}
+
+- (void)viewWillDisappear:(BOOL)animated
+{
+    [[UIApplication sharedApplication] setIdleTimerDisabled:NO];
+    [super viewWillDisappear:animated];
+}
+
 - (void)viewDidLoad
 {
     self.view.backgroundColor = [UIColor whiteColor];
     self.colorNameLabel.text = nil;
-    self.colorNameLabel.backgroundColor = [UIColor clearColor];
+    self.colorNameLabel.backgroundColor = [UIColor whiteColor];
     [super viewDidLoad];
     self.previewView.frame = self.view.bounds;
     
@@ -194,11 +308,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         if (error)
         {
             NSLog(@"%@", error);
-            UIAlertController* alert = [UIAlertController alertControllerWithTitle:@"No Camera" message:@"To use this feature, your device must have video capabilities" preferredStyle:UIAlertControllerStyleAlert];
-            [alert addAction:[UIAlertAction actionWithTitle:@"Ok" style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
-                [self.delegate cameraSamplerCanceled];
-            }]];
-            [self showViewController:alert sender:nil];
+            self.shouldQuit = YES;
         }
         
         if ([session canAddInput:videoDeviceInput])
@@ -212,6 +322,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
                 // Note: As an exception to the above rule, it is not necessary to serialize video orientation changes on the AVCaptureVideoPreviewLayer’s connection with other session manipulation.
                 
                 [[(AVCaptureVideoPreviewLayer *)[[self previewView] layer] connection] setVideoOrientation:(AVCaptureVideoOrientation)[self interfaceOrientation]];
+                [self showFlashMode]; // disable button if needed
             });
         }
         
@@ -260,6 +371,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
 #endif
     self.colorNameLabel.layer.borderColor = [UIColor grayColor].CGColor;
     self.colorNameLabel.layer.borderWidth = 2;
+    self.colorNameLabel.font = [UIFont fontWithName:@"MarkerFelt-Wide" size:26];
 }
 
 - (void)viewDidDisappear:(BOOL)animated
@@ -356,7 +468,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         {
             [[NSNotificationCenter defaultCenter] removeObserver:self name:AVCaptureDeviceSubjectAreaDidChangeNotification object:currentVideoDevice];
             
-            [ColorCameraSamplerViewController setFlashMode:AVCaptureFlashModeAuto forDevice:videoDevice];
+            [ColorCameraSamplerViewController setFlashMode:self.flashMode forDevice:videoDevice];
             [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(subjectAreaDidChange:) name:AVCaptureDeviceSubjectAreaDidChangeNotification object:videoDevice];
             
             [[self session] addInput:videoDeviceInput];
@@ -371,9 +483,10 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         [[self session] commitConfiguration];
         
         dispatch_async(dispatch_get_main_queue(), ^{
-            [self.cameraButton setImage:[UIImage imageNamed:preferredPosition == AVCaptureDevicePositionBack ? @"camera_front.png" : @"camera_rear.png"] forState:UIControlStateNormal];
+            [self.cameraButton setImage:[UIImage imageNamed:preferredPosition == AVCaptureDevicePositionBack ? @"camera_rear.png" : @"camera_front.png"] forState:UIControlStateNormal];
             [[self cameraButton] setEnabled:YES];
             [[self stillButton] setEnabled:YES];
+            [self showFlashMode];
         });
     });
 }
@@ -385,7 +498,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         [[[self stillImageOutput] connectionWithMediaType:AVMediaTypeVideo] setVideoOrientation:[[(AVCaptureVideoPreviewLayer *)[[self previewView] layer] connection] videoOrientation]];
         
         // Flash set to Auto for Still Capture
-        [ColorCameraSamplerViewController setFlashMode:AVCaptureFlashModeAuto forDevice:[[self videoDeviceInput] device]];
+        [ColorCameraSamplerViewController setFlashMode:self.flashMode forDevice:[[self videoDeviceInput] device]];
         
         // Capture a still image.
         [[self stillImageOutput] captureStillImageAsynchronouslyFromConnection:[[self stillImageOutput] connectionWithMediaType:AVMediaTypeVideo] completionHandler:^(CMSampleBufferRef imageDataSampleBuffer, NSError *error) {
@@ -448,7 +561,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
 
 + (void)setFlashMode:(AVCaptureFlashMode)flashMode forDevice:(AVCaptureDevice *)device
 {
-    if ([device hasFlash] && [device isFlashModeSupported:flashMode])
+    if ([device hasFlash] && [self.class device:device supportsFlashMode:flashMode])
     {
         NSError *error = nil;
         if ([device lockForConfiguration:&error])
@@ -489,6 +602,16 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         [UIView animateWithDuration:.25 animations:^{
             [[[self previewView] layer] setOpacity:1.0];
         }];
+        UIActivityIndicatorView *activity = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleGray];
+        activity.center = self.stillButton.center;
+        dispatch_async(self.sessionQueue, ^{
+            [self.previewView freeze];
+        });
+        [self.stillButton.superview addSubview:activity];
+        [activity startAnimating];
+        [UIView animateWithDuration:0.25 animations:^{
+            self.stillButton.transform = CGAffineTransformMakeScale(0.01, 0.01);
+        }];
     });
 }
 
@@ -515,6 +638,14 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
             });
         }
     }];
+}
+
+- (void)dealloc {
+    AVCaptureInput* input = [self.session.inputs objectAtIndex:0];
+    [self.session removeInput:input];
+    AVCaptureVideoDataOutput* output = [self.session.outputs objectAtIndex:0];
+    [self.session removeOutput:output];
+    [self.session stopRunning];
 }
 
 @end

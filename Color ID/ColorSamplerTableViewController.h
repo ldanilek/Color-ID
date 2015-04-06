@@ -21,6 +21,7 @@ typedef enum {
 @protocol ColorSamplerDelegate <NSObject>
 
 - (void)colorSampler:(ColorSamplerTableViewController *)sampler choseImage:(UIImage *)image;
+- (void)samplerCanceled:(ColorSamplerTableViewController *)sampler;
 
 //only sets once
 - (void)setDetailObjects:(NSArray *)objects;
