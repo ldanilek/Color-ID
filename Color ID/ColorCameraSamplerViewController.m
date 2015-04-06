@@ -35,6 +35,10 @@ static void * SessionRunningAndDeviceAuthorizedContext = &SessionRunningAndDevic
 @property (nonatomic, weak) IBOutlet UILabel *colorNameLabel;
 @property (nonatomic, weak) IBOutlet ColorImageView *colorImageView;
 
+@property (nonatomic, weak) IBOutlet UIProgressView *redSlider;
+@property (nonatomic, weak) IBOutlet UIProgressView *greenSlider;
+@property (nonatomic, weak) IBOutlet UIProgressView *blueSlider;
+
 @property BOOL textColorWasBlack;
 #ifdef TAPCOLOR
 @property CGPoint locationTapped;
@@ -221,6 +225,9 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         self.colorImageView.colorAtPoint = color;
         self.colorNameLabel.text = [color name];
         BOOL textColorBlack = green > 0.5 || red > 0.5 || blue > 0.5;
+        [self.redSlider setProgress:red animated:YES];
+        [self.greenSlider setProgress:green animated:YES];
+        [self.blueSlider setProgress:blue animated:YES];
         if (textColorBlack && !self.textColorWasBlack) self.colorNameLabel.textColor = [UIColor blackColor];
         else if (!textColorBlack && self.textColorWasBlack) self.colorNameLabel.textColor = [UIColor whiteColor];
         self.textColorWasBlack = textColorBlack;
@@ -641,11 +648,11 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
 }
 
 - (void)dealloc {
-    AVCaptureInput* input = [self.session.inputs objectAtIndex:0];
-    [self.session removeInput:input];
-    AVCaptureVideoDataOutput* output = [self.session.outputs objectAtIndex:0];
-    [self.session removeOutput:output];
-    [self.session stopRunning];
+    AVCaptureInput* input = self.session.inputs.lastObject;
+    if (input) [self.session removeInput:input];
+    AVCaptureVideoDataOutput* output = self.session.outputs.lastObject;
+    if (output) [self.session removeOutput:output];
+    if (self.session.isRunning) [self.session stopRunning];
 }
 
 @end
