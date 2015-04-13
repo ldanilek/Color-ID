@@ -186,7 +186,7 @@
     
     NSMutableArray *basePhotoData;
     basePhotoData = [@[
-                       @[@"Color Wheel", @"ColorIcon.png", @(StorageProject)],
+                       @[@"Color Wheel", @"ColorIcon", @(StorageProject)],
                        @[@"Puppies", @"http://leedanilek.com/colorphotos/puppies.JPG", @(StorageInternet)],
                        @[@"Markers*", @"http://leedanilek.com/colorphotos/blind_marker.png", @(StorageInternet)],
                        @[@"Snow Angel", @"http://leedanilek.com/colorphotos/snow_angel.JPG", @(StorageInternet)],

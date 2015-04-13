@@ -429,7 +429,7 @@
     
     [super viewDidLoad];
     UIImage *newImage = [ColorImageDownloader getImageNamed:CURRENT_IMAGE_NAME];
-    if (!newImage) newImage = [UIImage imageNamed:@"ColorIcon.png"];
+    if (!newImage) newImage = [UIImage imageNamed:@"ColorIcon"];
     self.image=newImage;
     self.redSlider.value=0;
     self.redSlider.accessibilityLabel = @"Red slider";

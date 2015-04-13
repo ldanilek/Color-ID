@@ -95,15 +95,15 @@ static void * SessionRunningAndDeviceAuthorizedContext = &SessionRunningAndDevic
     AVCaptureFlashMode flashMode = self.flashMode;
     switch (flashMode) {
         case AVCaptureFlashModeAuto:
-            [self.flashButton setImage:[UIImage imageNamed:@"flash_auto.png"] forState:UIControlStateNormal];
+            [self.flashButton setImage:[UIImage imageNamed:@"flash_auto"] forState:UIControlStateNormal];
             break;
             
         case AVCaptureFlashModeOff:
-            [self.flashButton setImage:[UIImage imageNamed:@"flash_off.png"] forState:UIControlStateNormal];
+            [self.flashButton setImage:[UIImage imageNamed:@"flash_off"] forState:UIControlStateNormal];
             break;
             
         case AVCaptureFlashModeOn:
-            [self.flashButton setImage:[UIImage imageNamed:@"flash_on.png"] forState:UIControlStateNormal];
+            [self.flashButton setImage:[UIImage imageNamed:@"flash_on"] forState:UIControlStateNormal];
             break;
             
         default:
@@ -492,7 +492,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         [[self session] commitConfiguration];
         
         dispatch_async(dispatch_get_main_queue(), ^{
-            [self.cameraButton setImage:[UIImage imageNamed:preferredPosition == AVCaptureDevicePositionBack ? @"camera_rear.png" : @"camera_front.png"] forState:UIControlStateNormal];
+            [self.cameraButton setImage:[UIImage imageNamed:preferredPosition == AVCaptureDevicePositionBack ? @"camera_rear" : @"camera_front"] forState:UIControlStateNormal];
             [[self cameraButton] setEnabled:YES];
             [[self stillButton] setEnabled:YES];
             [self showFlashMode];
