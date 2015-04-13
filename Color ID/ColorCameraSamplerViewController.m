@@ -223,7 +223,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
     dispatch_async(dispatch_get_main_queue(), ^{
         UIColor *color = [UIColor colorWithRed:red green:green blue:blue alpha:1];
         self.colorImageView.colorAtPoint = color;
-        self.colorNameLabel.text = [color name];
+        self.colorNameLabel.text = [UIColor nameForRed:red green:green blue:blue];
         BOOL textColorBlack = green > 0.5 || red > 0.5 || blue > 0.5;
         [self.redSlider setProgress:red animated:YES];
         [self.greenSlider setProgress:green animated:YES];
@@ -378,7 +378,8 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
 #endif
     self.colorNameLabel.layer.borderColor = [UIColor grayColor].CGColor;
     self.colorNameLabel.layer.borderWidth = 2;
-    self.colorNameLabel.font = [UIFont fontWithName:@"MarkerFelt-Wide" size:26];
+    self.colorNameLabel.font = [UIFont fontWithName:@"Futura-Medium" size:26];
+    [super viewWillAppear:animated];
 }
 
 - (void)viewDidDisappear:(BOOL)animated
@@ -392,6 +393,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         [self removeObserver:self forKeyPath:@"sessionRunningAndDeviceAuthorized" context:SessionRunningAndDeviceAuthorizedContext];
         [self removeObserver:self forKeyPath:@"stillImageOutput.capturingStillImage" context:CapturingStillImageContext];
     });
+    [super viewWillDisappear:animated];
 }
 
 - (BOOL)prefersStatusBarHidden

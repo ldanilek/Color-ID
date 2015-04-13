@@ -116,6 +116,7 @@
 - (void)viewWillDisappear:(BOOL)animated {
     onScreen=NO;
     [self.searchBar resignFirstResponder];
+    [super viewWillDisappear:animated];
 }
 
 - (void)viewDidUnload
@@ -145,8 +146,7 @@
     newLabel.backgroundColor=[UIColor clearColor];
     [cell.contentView addSubview:newLabel];
     UIColor *color = [UIColor colorNamed:[self.searchResults objectAtIndex:indexPath.row]];
-    UIColor *oppositeColor = [color oppositeColor];
-    newLabel.font=[UIFont boldSystemFontOfSize:[UIFont systemFontSize]];
+    UIColor *oppositeColor = [UIColor blackColor];
     newLabel.textColor=oppositeColor;
     UIView *backgroundView = [[UIView alloc] initWithFrame:cell.bounds];
     cell.backgroundView=backgroundView;
@@ -154,8 +154,9 @@
     cell.backgroundColor=color;
     cell.textLabel.backgroundColor=color;
     if ([color dark]) {
-        cell.textLabel.textColor=color;
+        newLabel.textColor=[UIColor whiteColor];
     }
+    newLabel.font = [UIFont fontWithName:@"Futura-Medium" size:20];
     return cell;
 }
 

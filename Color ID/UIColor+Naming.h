@@ -13,11 +13,12 @@
 + (UIColor *)colorNamed:(NSString *)name;
 + (NSDictionary *)searchColors;
 - (BOOL)dark;
-- (UIColor *)oppositeColor;
-- (BOOL)blendsInWith:(UIColor *)other;
 - (NSDictionary *)likelyNames; // key is name string. object is percentage number
 - (NSString *)name;
 + (UIColor *)closestColorToName:(NSString *)name;
-- (void)getCustomHue:(CGFloat *)hue saturation:(CGFloat *)saturation lightness:(CGFloat *)lightness;
+- (void)getCustomHue:(double *)hue saturation:(double *)saturation lightness:(double *)lightness;
+
+// want to be a able to go directly from rgb values to color name.
++ (NSString *)nameForRed:(double)r green:(double)g blue:(double)b;
 
 @end

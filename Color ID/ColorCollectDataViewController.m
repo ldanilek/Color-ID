@@ -88,10 +88,12 @@ static float randColorValue() {
 }
 
 - (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
     [self.dataEntry becomeFirstResponder];
 }
 
 - (void)viewWillDisappear:(BOOL)animated {
+    [super viewWillDisappear:animated];
     [[NSUserDefaults standardUserDefaults] setObject:self.colorData forKey:@"colorData"];
     [[NSUserDefaults standardUserDefaults] synchronize];
 }

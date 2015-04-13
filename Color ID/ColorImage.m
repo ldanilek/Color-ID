@@ -41,7 +41,6 @@ typedef int(^OffsetCalculator)(CGPoint);
 {
     CGImageRef inImage = self.image.CGImage;
     
-    
     // Create off screen bitmap context to draw the image into. Format ARGB is 4 bytes for each pixel: Alpa, Red, Green, Blue
     CGContextRef cgctx = [self.class createARGBBitmapContextFromImage:inImage];
     if (cgctx == NULL) { return; /* error */ }
@@ -63,6 +62,9 @@ typedef int(^OffsetCalculator)(CGPoint);
     // context.
     unsigned char* data = CGBitmapContextGetData (cgctx);
     self.data = data;
+    
+    // should free?
+    // CGContextRelease(cgctx);
 }
 
 - (UIColor *)pixelColorAtPoint:(CGPoint)point {

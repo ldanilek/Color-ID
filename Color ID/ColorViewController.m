@@ -416,8 +416,7 @@
     self.nameLabel.accessibilityHint = @"Double tap to search colors";
     self.nameLabel.layer.borderColor = [UIColor lightGrayColor].CGColor;
     self.nameLabel.layer.borderWidth = 2;
-    // NSArray *markers = [UIFont fontNamesForFamilyName:@"Marker Felt"];
-    self.nameLabel.font = [UIFont fontWithName:@"MarkerFelt-Wide" size:26];
+    self.nameLabel.font = [UIFont fontWithName:@"Futura-Medium" size:26];
     self.nameLabel.userInteractionEnabled = YES;
     [self.nameLabel addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(searchColors:)]];
     
@@ -649,6 +648,15 @@ static NSString *formatPercent(double val)
     self.cameraButton.accessibilityHint = @"Double tap to open camera";
     self.libraryButton.accessibilityLabel = @"Library Button";
     self.libraryButton.accessibilityHint = @"Double tap to open photo library";
+    
+    // NSLog(@"Futura Fonts: %@", [UIFont fontNamesForFamilyName:@"Futura"]);
+    for (UILabel *label in self.view.subviews)
+    {
+        if ([label respondsToSelector:@selector(setFont:)])
+        {
+            label.font = [UIFont fontWithName:@"Futura-Medium" size:label.font.pointSize];
+        }
+    }
 }
 
 - (void)viewDidAppear:(BOOL)animated

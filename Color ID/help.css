@@ -1,15 +1,18 @@
 h1, .pageTitle {
-    font-family: palatino, "Times New Roman", Times, Arial, serif;
-    font-style: bold;
+    font-family: futura, palatino, "Times New Roman", Times, Arial, serif;
+    font-weight: normal;
     text-align: center;
 }
-h2 	{
-    font-family: "Times New Roman";
+h2, h3 	{
+    font-weight: normal;
+    font-family: futura, "Times New Roman";
 }
 p {
     text-indent:2em;
 }
 body {
+    font-family: futura;
+    font-weight: normal;
     color: #FFFFFF;
     background: #000000;
 }

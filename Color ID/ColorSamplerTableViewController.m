@@ -52,6 +52,8 @@
             cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : @" ";
             cell.detailTextLabel.text = [detailObject isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)] : cell.detailTextLabel.text;
             cell.textLabel.text = self.photoData[i][0];
+            
+            cell.textLabel.font = [UIFont fontWithName:@"Futura-Medium" size:cell.textLabel.font.pointSize];
         }
         _tableViewCells = [cells copy];
     }
@@ -92,12 +94,12 @@
 - (void)viewWillAppear:(BOOL)animated
 {
     [super viewWillAppear:animated];
-    UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, 11, self.view.bounds.size.width, 21)];
+    UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, 11, self.view.bounds.size.width, 40)];
     label.text = @"* right side is colorblind";
-    label.font = [UIFont fontWithName:@"Helvetica-Bold" size:18];
+    label.font = [UIFont fontWithName:@"Futura-Medium" size:18];
     label.backgroundColor = [UIColor clearColor];
     label.textColor = [UIColor colorWithRed:157.0/255.0 green:157.0/255.0 blue:157.0/255.0 alpha:1.0];
-    label.textAlignment = NSTextAlignmentCenter;
+    label.textAlignment = NSTextAlignmentLeft;
     UIBarButtonItem *labelButton = [[UIBarButtonItem alloc] initWithCustomView:label];
     self.toolbarItems = @[labelButton];
     
