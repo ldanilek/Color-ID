@@ -185,8 +185,8 @@
                         <outlet property="scrollView" destination="oGl-3W-Kv7" id="v2V-Dh-ssl"/>
                         <segue destination="KM9-rq-51I" kind="modal" identifier="Wheel" modalTransitionStyle="flipHorizontal" id="moc-In-s5q"/>
                         <segue destination="t0t-Fh-DYo" kind="modal" identifier="Search Color" id="fce-vu-tzL"/>
-                        <segue destination="jBd-Sv-W9w" kind="modal" identifier="Sample" id="PXs-pU-tEC"/>
-                        <segue destination="zsh-1K-7Ra" kind="modal" identifier="Camera" modalTransitionStyle="coverVertical" id="7I5-qW-xtd"/>
+                        <segue destination="jBd-Sv-W9w" kind="modal" identifier="Sample" modalTransitionStyle="crossDissolve" id="PXs-pU-tEC"/>
+                        <segue destination="zsh-1K-7Ra" kind="modal" identifier="Camera" modalTransitionStyle="crossDissolve" id="7I5-qW-xtd"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="4" sceneMemberID="firstResponder"/>

@@ -13,7 +13,7 @@
 
 @property (strong) NSArray *photoData;
 @property (strong, nonatomic) NSOperationQueue *photoLoadingQueue;
-@property (strong, nonatomic) NSArray *tableViewCells;
+@property (strong, nonatomic, readonly) NSArray *tableViewCells;
 
 @end
 
@@ -27,7 +27,8 @@
 
 - (NSArray *)tableViewCells
 {
-    if (!_tableViewCells) {
+    static NSArray *cellsArray = nil;
+    if (!cellsArray) {
         NSMutableArray *cells = [NSMutableArray arrayWithCapacity:self.photoData.count];
         for (int i = 0; i<self.photoData.count; i++) {
             UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:@"somethin"];
@@ -41,6 +42,11 @@
             [cell.contentView addSubview:progressView];
             
             id detailObject = [self loadedDetailObjects][i];
+            if ([detailObject isKindOfClass:[UIImage class]]) {
+                [self resizeImage:detailObject forCell:cell];
+            } else {
+                imageView.image = nil;
+            }
             if ([detailObject isKindOfClass:[NSNumber class]]) {
                 progressView.progress = [detailObject doubleValue];
                 progressView.alpha = progressView.progress < 0.999;
@@ -48,16 +54,15 @@
                 progressView.alpha = 0;
             }
             
-            imageView.image = [detailObject isKindOfClass:[UIImage class]] ? detailObject : nil;
             cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : @" ";
             cell.detailTextLabel.text = [detailObject isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)] : cell.detailTextLabel.text;
             cell.textLabel.text = self.photoData[i][0];
             
             cell.textLabel.font = [UIFont fontWithName:@"Futura-Medium" size:cell.textLabel.font.pointSize];
         }
-        _tableViewCells = [cells copy];
+        cellsArray = [cells copy];
     }
-    return _tableViewCells;
+    return cellsArray;
 }
 
 - (NSOperationQueue *)photoLoadingQueue
@@ -245,25 +250,29 @@
     return cell;
 }
 
+- (void)resizeImage:(UIImage *)image forCell:(UITableViewCell *)cell
+{
+    [self.photoLoadingQueue addOperationWithBlock:^{
+        CGFloat newHeight = image.size.height;
+        CGFloat newWidth = image.size.width;
+        CGFloat scaleToHeight = IMAGE_HEIGHT/newHeight;
+        CGFloat scaleToWidth = IMAGE_WIDTH/newWidth;
+        scaleToHeight = scaleToWidth = MIN(scaleToWidth, scaleToHeight);
+        UIImage *resized = [self.class imageWithImage:image scaledToSize:CGSizeMake(newWidth*scaleToWidth, newHeight*scaleToHeight)];
+        [[NSOperationQueue mainQueue] addOperationWithBlock:^{
+            UIImageView *imageView = (UIImageView *)[cell.contentView viewWithTag:CELL_IMAGE_TAG];
+            imageView.image = resized; // NOTE: THIS IS EXTRAORDINARILY SLOW FOR BIG IMAGES (disrupting scrolling). THEREFORE SHRINK IMAGES FIRST
+            cell.detailTextLabel.text = @" ";
+        }];
+    }];
+}
+
 // sets text or image to be on screen in the right place
 - (void)setDetailObject:(id)detailObject forIndexPath:(NSIndexPath *)indexPath
 {
     UITableViewCell *cell = self.tableViewCells[indexPath.row];
     if ([detailObject isKindOfClass:[UIImage class]]) {
-        [self.photoLoadingQueue addOperationWithBlock:^{
-            UIImage *image = detailObject;
-            CGFloat newHeight = image.size.height;
-            CGFloat newWidth = image.size.width;
-            CGFloat scaleToHeight = IMAGE_HEIGHT/newHeight;
-            CGFloat scaleToWidth = IMAGE_WIDTH/newWidth;
-            scaleToHeight = scaleToWidth = MIN(scaleToWidth, scaleToHeight);
-            UIImage *resized = [self.class imageWithImage:detailObject scaledToSize:CGSizeMake(newWidth*scaleToWidth, newHeight*scaleToHeight)];
-            [[NSOperationQueue mainQueue] addOperationWithBlock:^{
-                UIImageView *imageView = (UIImageView *)[cell.contentView viewWithTag:CELL_IMAGE_TAG];
-                imageView.image = resized; // NOTE: THIS IS EXTRAORDINARILY SLOW FOR BIG IMAGES (disrupting scrolling). THEREFORE SHRINK IMAGES FIRST
-                cell.detailTextLabel.text = @" ";
-            }];
-        }];
+        [self resizeImage:detailObject forCell:cell];
     } else {
         cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : @" ";
         cell.detailTextLabel.text = [detailObject isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)] : cell.detailTextLabel.text;
@@ -318,7 +327,8 @@
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    if ([[self loadedDetailObjects][indexPath.row] isEqual:MUST_DOWNLOAD_TEXT]) {
+    id detailObject = [self loadedDetailObjects][indexPath.row];
+    if ([detailObject isEqual:MUST_DOWNLOAD_TEXT]) {
         // download image
         [tableView deselectRowAtIndexPath:indexPath animated:YES];
         [self.delegate setDetailObject:@(0) forIndexPath:indexPath];
@@ -338,9 +348,9 @@
             double progress = ((double)loadedBytes)/totalBytes;
             [self.delegate setDetailObject:@(progress) forIndexPath:indexPath];
         }];
-    } else if ([[self loadedDetailObjects][indexPath.row] isKindOfClass:[UIImage class]]) {
+    } else if ([detailObject isKindOfClass:[UIImage class]]) {
         // return image
-        [self.delegate colorSampler:self choseImage:[self loadedDetailObjects][indexPath.row]];
+        [self.delegate colorSampler:self choseImage:detailObject];
     }
 }
 

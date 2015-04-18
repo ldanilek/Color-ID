@@ -185,6 +185,7 @@
         [self.popover presentPopoverFromRect:self.libraryButton.frame inView:self.view permittedArrowDirections:UIPopoverArrowDirectionDown animated:YES];
         self.popover.delegate = self;
     } else {
+        picker.modalTransitionStyle = UIModalTransitionStyleCrossDissolve;
         [self presentViewController:picker animated:YES completion:nil];
     }
 }
