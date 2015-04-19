@@ -32,6 +32,8 @@
 //@property BOOL shouldSayColorSoon;
 @property (strong) UIStoryboardPopoverSegue *popoverSegue;
 
+@property BOOL slidersExpanded;
+
 @end
 
 @implementation ColorViewController
@@ -182,7 +184,7 @@
     if (inPopover) {
         picker.contentSizeForViewInPopover = CGSizeMake(100, 200);
         self.popover = [[UIPopoverController alloc] initWithContentViewController:picker];
-        [self.popover presentPopoverFromRect:self.libraryButton.frame inView:self.view permittedArrowDirections:UIPopoverArrowDirectionDown animated:YES];
+        [self.popover presentPopoverFromRect:[self.view convertRect:self.libraryButton.frame fromView:self.libraryButton.superview] inView:self.view permittedArrowDirections:UIPopoverArrowDirectionDown animated:YES];
         self.popover.delegate = self;
     } else {
         picker.modalTransitionStyle = UIModalTransitionStyleCrossDissolve;
@@ -270,12 +272,17 @@
     self.greenSlider.value=green;
     self.redSlider.value=red;
     self.blueSlider.value=blue;
-    self.greenLabel.text=[NSString stringWithFormat:@"%d", (int)round(green*100)];
-    self.redLabel.text=[NSString stringWithFormat:@"%d", (int)round(red*100)];
-    self.blueLabel.text = [NSString stringWithFormat:@"%d", (int)round(blue*100)];
+    self.greenAmount.progress = green;
+    self.redAmount.progress = red;
+    self.blueAmount.progress = blue;
+    // self.greenLabel.text=[NSString stringWithFormat:@"%d", (int)round(green*100)];
+    // self.redLabel.text=[NSString stringWithFormat:@"%d", (int)round(red*100)];
+    // self.blueLabel.text = [NSString stringWithFormat:@"%d", (int)round(blue*100)];
+    /*
     self.greenLabel.accessibilityValue = self.greenLabel.text=[self.greenLabel.text stringByAppendingString:@"%"];
     self.redLabel.accessibilityValue = self.redLabel.text=[self.redLabel.text stringByAppendingString:@"%"];
     self.blueLabel.accessibilityValue = self.blueLabel.text=[self.blueLabel.text stringByAppendingString:@"%"];
+     */
     if (brightness>.5) self.nameLabel.textColor=[UIColor blackColor];
     else self.nameLabel.textColor=[UIColor whiteColor];
     self.nameLabel.accessibilityValue = self.nameLabel.text = [color name];
@@ -319,7 +326,7 @@
     [self dismissViewControllerAnimated:YES completion:nil];
 }
 
-- (void)searchColors:(id)sender
+- (IBAction)searchColors:(id)sender
 {
     [self performSegueWithIdentifier:@"Search Color" sender:sender];
 }
@@ -334,7 +341,7 @@
 - (void)setImage:(UIImage *)image {
     self.scrollView.zoomScale = 1;
     self.imageDrawView.drawCrosshairs=NO;
-    self.scrollView.clipsToBounds=YES;
+    self.scrollView.clipsToBounds=NO;
     self.imageView.image=image;
     self.imageCoverView.frame=CGRectMake(0, 0, image.size.width, image.size.height);
     self.imageView.frame=self.imageCoverView.bounds;
@@ -398,8 +405,93 @@
     
 }
 
+- (IBAction)expandSliders:(id)sender
+{
+    CGFloat redChange = 15;
+    CGFloat greenChange = 40;
+    CGFloat blueChange = 65;
+    CGFloat backgroundGrow = 80;
+    NSTimeInterval duration = 0.5;
+    if (self.slidersExpanded) {
+        redChange *= -1;
+        greenChange *= -1;
+        blueChange *= -1;
+        backgroundGrow *= -1;
+        // remove sliders
+        [UIView animateWithDuration:duration delay:0 options:UIViewAnimationOptionAllowUserInteraction | UIViewAnimationOptionBeginFromCurrentState animations:^{
+            self.redSlider.alpha = 0;
+            self.greenSlider.alpha = 0;
+            self.blueSlider.alpha = 0;
+            self.redAmount.alpha = 1;
+            self.greenAmount.alpha = 1;
+            self.blueAmount.alpha = 1;
+            self.redSlider.center = self.redAmount.center = CGPointMake(self.redSlider.center.x, self.redSlider.center.y+redChange);
+            self.greenSlider.center = self.greenAmount.center = CGPointMake(self.greenSlider.center.x, self.greenSlider.center.y+greenChange);
+            self.blueSlider.center = self.blueAmount.center = CGPointMake(self.blueSlider.center.x, self.blueSlider.center.y+blueChange);
+            CGRect oldFrame = self.blueSlider.superview.frame;
+            self.blueSlider.superview.frame = CGRectMake(oldFrame.origin.x, oldFrame.origin.y, oldFrame.size.width, oldFrame.size.height+backgroundGrow);
+        } completion:^(BOOL finished) {
+            if (finished) {
+                self.redSlider.hidden = YES;
+                self.greenSlider.hidden = YES;
+                self.blueSlider.hidden = YES;
+            }
+        }];
+    } else {
+        self.redSlider.hidden = NO;
+        self.greenSlider.hidden = NO;
+        self.blueSlider.hidden = NO;
+        [UIView animateWithDuration:duration delay:0 options:UIViewAnimationOptionAllowUserInteraction | UIViewAnimationOptionBeginFromCurrentState animations:^{
+            self.redSlider.alpha = 1;
+            self.greenSlider.alpha = 1;
+            self.blueSlider.alpha = 1;
+            self.redAmount.alpha = 0;
+            self.greenAmount.alpha = 0;
+            self.blueAmount.alpha = 0;
+            self.redSlider.center = self.redAmount.center = CGPointMake(self.redSlider.center.x, self.redSlider.center.y+redChange);
+            self.greenSlider.center = self.greenAmount.center = CGPointMake(self.greenSlider.center.x, self.greenSlider.center.y+greenChange);
+            self.blueSlider.center = self.blueAmount.center = CGPointMake(self.blueSlider.center.x, self.blueSlider.center.y+blueChange);
+            CGRect oldFrame = self.blueSlider.superview.frame;
+            self.blueSlider.superview.frame = CGRectMake(oldFrame.origin.x, oldFrame.origin.y, oldFrame.size.width, oldFrame.size.height+backgroundGrow);
+        } completion:^(BOOL finished) {
+        }];
+    }
+    self.slidersExpanded = !self.slidersExpanded;
+}
+
 - (void)viewDidLoad
 {
+    CGFloat sliderHeight = 31;
+    CGRect sliderFrame = self.redAmount.frame;
+    sliderFrame.size.height = sliderHeight;
+    self.redSlider = [[UISlider alloc] initWithFrame:sliderFrame];
+    self.redSlider.center = self.redAmount.center;
+    self.redSlider.minimumTrackTintColor = [UIColor redColor];
+    self.greenSlider = [[UISlider alloc] initWithFrame:sliderFrame];
+    self.greenSlider.center = self.greenAmount.center;
+    self.greenSlider.minimumTrackTintColor = [UIColor greenColor];
+    self.blueSlider = [[UISlider alloc] initWithFrame:sliderFrame];
+    self.blueSlider.center = self.blueAmount.center;
+    self.blueSlider.minimumTrackTintColor = [UIColor blueColor];
+    [self.blueAmount.superview addSubview:self.blueSlider];
+    [self.greenAmount.superview addSubview:self.greenSlider];
+    [self.redAmount.superview addSubview:self.redSlider];
+    self.redSlider.alpha = 0;
+    self.greenSlider.alpha = 0;
+    self.blueSlider.alpha = 0;
+    self.redSlider.hidden = YES;
+    self.greenSlider.hidden = YES;
+    self.blueSlider.hidden = YES;
+    [self.redSlider addTarget:self action:@selector(sliderMoved:) forControlEvents:UIControlEventValueChanged];
+    [self.greenSlider addTarget:self action:@selector(sliderMoved:) forControlEvents:UIControlEventValueChanged];
+    [self.blueSlider addTarget:self action:@selector(sliderMoved:) forControlEvents:UIControlEventValueChanged];
+    self.redAmount.userInteractionEnabled = NO;
+    self.greenAmount.userInteractionEnabled = NO;
+    self.blueAmount.userInteractionEnabled = NO;
+    self.greenSlider.superview.userInteractionEnabled = YES;
+    [self.greenSlider.superview addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(expandSliders:)]];
+    self.redSlider.maximumTrackTintColor = self.greenSlider.maximumTrackTintColor = self.blueSlider.maximumTrackTintColor = [UIColor whiteColor];
+    
     self.scrollView.delegate=self;
     self.scrollView.maximumZoomScale=8;
     self.scrollView.minimumZoomScale=.03;
@@ -415,11 +507,11 @@
     self.nameLabel.textAlignment=NSTextAlignmentCenter;
     self.nameLabel.accessibilityLabel = @"Color selected";
     self.nameLabel.accessibilityHint = @"Double tap to search colors";
-    self.nameLabel.layer.borderColor = [UIColor lightGrayColor].CGColor;
+    self.nameLabel.layer.borderColor = [UIColor darkGrayColor].CGColor;
     self.nameLabel.layer.borderWidth = 2;
     self.nameLabel.font = [UIFont fontWithName:@"Futura-Medium" size:26];
-    self.nameLabel.userInteractionEnabled = YES;
-    [self.nameLabel addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(searchColors:)]];
+    self.nameLabel.userInteractionEnabled = NO;
+    
     
 #ifdef WHEEL
     UIGestureRecognizer *rotation = [[UIRotationGestureRecognizer alloc] initWithTarget:self action:@selector(wheel:)];
@@ -432,16 +524,18 @@
     UIImage *newImage = [ColorImageDownloader getImageNamed:CURRENT_IMAGE_NAME];
     if (!newImage) newImage = [UIImage imageNamed:@"ColorIcon"];
     self.image=newImage;
-    self.redSlider.value=0;
-    self.redSlider.accessibilityLabel = @"Red slider";
-    self.greenSlider.value=0;
-    self.greenSlider.accessibilityLabel = @"Green slider";
-    self.blueSlider.value=0;
-    self.blueSlider.accessibilityLabel = @"Blue slider";
-    self.redLabel.accessibilityLabel = @"Red component";
-    self.greenLabel.accessibilityLabel = @"Green component";
-    self.blueLabel.accessibilityLabel = @"Blue component";
+    self.redAmount.progress=self.redSlider.value = 1;
+    self.redAmount.accessibilityLabel = self.redSlider.accessibilityLabel = @"Red component";
+    self.greenAmount.progress=self.greenSlider.value=1;
+    self.greenAmount.accessibilityLabel = self.greenSlider.accessibilityLabel =  @"Green component";
+    self.blueAmount.progress=self.blueSlider.value=1;
+    self.blueAmount.accessibilityLabel = self.blueSlider.accessibilityLabel = @"Blue component";
+    // self.redLabel.accessibilityLabel = @"Red component";
+    // self.greenLabel.accessibilityLabel = @"Green component";
+    // self.blueLabel.accessibilityLabel = @"Blue component";
     [self sliderMoved:nil];
+    
+    self.imageDrawView.frame = self.scrollView.frame;
 }
 
 + (NSArray *)colorRed:(double)red green:(double)green blue:(double)blue
@@ -452,10 +546,6 @@
         return [NSArray arrayWithObjects:[NSNumber numberWithDouble:red], [NSNumber numberWithDouble:green], [NSNumber numberWithDouble:blue], nil];
     }
 }
-
-
-@synthesize blueLabel, blueSlider, greenLabel, greenSlider, redLabel, redSlider;
-
 
 - (IBAction)sliderMoved:(UISlider *)sender{
     self.imageDrawView.drawCrosshairs=NO;
@@ -576,9 +666,9 @@ static NSString *formatPercent(double val)
     NSMutableString *str = [NSMutableString string];
     [str appendString:@"<h2>About this Color</h2>"];
     UIColor *color = self.displayedColor;
-    CGFloat hue;
-    CGFloat saturation;
-    CGFloat brightness;
+    double hue;
+    double saturation;
+    double brightness;
     CGFloat alpha;
     CGFloat red;
     CGFloat green;

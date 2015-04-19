@@ -278,6 +278,8 @@
         cell.detailTextLabel.text = [detailObject isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)] : cell.detailTextLabel.text;
         if ([detailObject isKindOfClass:[NSNumber class]]) {
             [self setProgress:[detailObject floatValue] forIndexPath:indexPath];
+        } else {
+            [self setProgress:nanf("download failed") forIndexPath:indexPath];
         }
     }
 }
@@ -318,11 +320,17 @@
     }];
 }
 
+// set to NaN to hide progress bar immediately
 - (void)setProgress:(float)progress forIndexPath:(NSIndexPath *)indexPath
 {
     UIProgressView *progressView = (UIProgressView *)[[self.tableView cellForRowAtIndexPath:indexPath].contentView viewWithTag:CELL_PROGRESS_TAG];
-    progressView.progress = progress;
-    progressView.alpha = progress < 0.999;
+    if (isnan(progress)) {
+        progressView.progress = 0;
+        progressView.alpha = 0;
+    } else {
+        progressView.progress = progress;
+        progressView.alpha = progress < 0.999;
+    }
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
@@ -347,6 +355,13 @@
             if (bytesTotal > 0) totalBytes = bytesTotal;
             double progress = ((double)loadedBytes)/totalBytes;
             [self.delegate setDetailObject:@(progress) forIndexPath:indexPath];
+        } failureBlock:^(NSError *error) {
+            UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Connection Failure" message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert];
+            [alert addAction:[UIAlertAction actionWithTitle:@"Ok" style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+                [self.delegate setDetailObject:MUST_DOWNLOAD_TEXT forIndexPath:indexPath];
+            }]];
+            [self presentViewController:alert animated:YES completion:nil];
+            [self.delegate setDetailObject:@"Download Failed" forIndexPath:indexPath];
         }];
     } else if ([detailObject isKindOfClass:[UIImage class]]) {
         // return image

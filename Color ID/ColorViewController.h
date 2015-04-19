@@ -13,12 +13,15 @@
 
 + (BOOL)colorBlind;
 - (void)displayColor:(UIColor *)color;
-@property (retain) IBOutlet UISlider *redSlider;
-@property (retain) IBOutlet UISlider *greenSlider;
-@property (retain) IBOutlet UISlider *blueSlider;
-@property (retain) IBOutlet UILabel *redLabel;
-@property (retain) IBOutlet UILabel *greenLabel;
-@property (retain) IBOutlet UILabel *blueLabel;
+@property (strong) IBOutlet UISlider *redSlider;
+@property (strong) IBOutlet UISlider *greenSlider;
+@property (strong) IBOutlet UISlider *blueSlider;
+@property (strong) IBOutlet UIProgressView *redAmount;
+@property (strong) IBOutlet UIProgressView *greenAmount;
+@property (strong) IBOutlet UIProgressView *blueAmount;
+// @property (retain) IBOutlet UILabel *redLabel;
+// @property (retain) IBOutlet UILabel *greenLabel;
+// @property (retain) IBOutlet UILabel *blueLabel;
 
 @property (retain) IBOutlet UILabel *nameLabel;
 @property (retain) IBOutlet UIImageView *imageView;

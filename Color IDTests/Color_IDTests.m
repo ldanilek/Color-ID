@@ -14,7 +14,7 @@
 
 - (void)testColorNames
 {
-    UIColor *color = [UIColor colorWithRed:.88 green:.44 blue:.17 alpha:1];
+    //UIColor *color = [UIColor colorWithRed:.88 green:.44 blue:.17 alpha:1];
     //NSString *nameOfOrangeColor = [color name];
 }
 

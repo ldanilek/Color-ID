@@ -11,13 +11,15 @@
 //define a little class here to keep track of the progress of loading an image.
 typedef void(^Completion)(UIImage*, NSUInteger);
 typedef void(^ByteCallback)(NSUInteger);
+typedef void(^ErrorCallback)(NSError *);
 
 @interface ColorDownloaderDelegate : NSObject <NSURLConnectionDataDelegate>
 
 @property (strong) Completion completionBlock;
 @property (strong) ByteCallback loadedBytes;
 @property (strong) ByteCallback totalBytes;
-- (id)initWithCompletionBlock:(Completion)cblock progressBlocks:(ByteCallback)loadedBytes :(ByteCallback)totalBytes;
+@property (strong) ErrorCallback failureBlock;
+- (id)initWithCompletionBlock:(Completion)cblock progressBlocks:(ByteCallback)loadedBytes :(ByteCallback)totalBytes failureBlock:(ErrorCallback)failure;
 @property NSUInteger expectedBytes;
 @property (strong, nonatomic) NSMutableData *dataLoading;
 
@@ -25,12 +27,13 @@ typedef void(^ByteCallback)(NSUInteger);
 
 @implementation ColorDownloaderDelegate
 
-- (id)initWithCompletionBlock:(Completion)cblock progressBlocks:(ByteCallback)loadedBytes :(ByteCallback)totalBytes
+- (id)initWithCompletionBlock:(Completion)cblock progressBlocks:(ByteCallback)loadedBytes :(ByteCallback)totalBytes failureBlock:(ErrorCallback)failure;
 {
     if (self=[super init]) {
         self.completionBlock = cblock;
         self.loadedBytes = loadedBytes;
         self.totalBytes = totalBytes;
+        self.failureBlock = failure;
     }
     return self;
 }
@@ -45,6 +48,11 @@ typedef void(^ByteCallback)(NSUInteger);
     }
 }
 
+- (void)connection:(NSURLConnection *)connection didFailWithError:(NSError *)error
+{
+    if (self.failureBlock) self.failureBlock(error);
+}
+
 - (void)connection:(NSURLConnection *)connection didReceiveResponse:(NSURLResponse *)response
 {
     self.expectedBytes = (NSUInteger)response.expectedContentLength;
@@ -57,11 +65,12 @@ typedef void(^ByteCallback)(NSUInteger);
 
 @implementation ColorImageDownloader
 
-+ (void)downloadImageForURL:(NSURL *)url completionBlock:(void (^)(UIImage *, NSUInteger))completionBlock progressBlocks:(void (^)(NSUInteger))bytesLoaded :(void (^)(NSUInteger))bytesTotal
++ (void)downloadImageForURL:(NSURL *)url completionBlock:(void (^)(UIImage *, NSUInteger))completionBlock progressBlocks:(void (^)(NSUInteger))bytesLoaded :(void (^)(NSUInteger))bytesTotal failureBlock:(ErrorCallback)failed
 {
     //Return UIImage for URL
     NSURLRequest *request = [NSURLRequest requestWithURL:url];
-    [NSURLConnection connectionWithRequest:request delegate:[[ColorDownloaderDelegate alloc] initWithCompletionBlock:completionBlock progressBlocks:bytesLoaded :bytesTotal]];
+    NSURLConnection *connection = [NSURLConnection connectionWithRequest:request delegate:[[ColorDownloaderDelegate alloc] initWithCompletionBlock:completionBlock progressBlocks:bytesLoaded :bytesTotal failureBlock:failed]];
+    if (!connection && failed) failed([NSError errorWithDomain:@"Connection error" code:100 userInfo:@{NSLocalizedDescriptionKey : @"Could not create connection"}]);
 }
 
 // from http://stackoverflow.com/questions/3554244/uiimagepngrepresentation-issues-images-rotated-by-90-degrees

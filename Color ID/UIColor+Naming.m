@@ -81,12 +81,78 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
     [self.class getCustomHue:hue saturation:saturation lightness:lightness forRGB:red :green :blue];
 }
 
+#define RESULTS_FILE_NAME @"learningresults.plist"
+#define RESULTS_URL @"http://leedanilek.com/colorid_data/ColorResults.plist"
+#define RESULTS_UPDATE_KEY @"key for date when results should be updated"
+
+static NSDictionary *dictionaryOfChanceCalculators = nil;
+
++ (NSDictionary *)learningResults
+{
+    static NSDictionary *results = nil;
+    // since this static variable might be changed after the first time by asynchronous code, this function's return value could actually change.
+    if (!results) {
+        
+        // asynchronously try to update or access the cache.
+        [[[NSOperationQueue alloc] init] addOperationWithBlock:^{
+            
+            NSDate *dateToUpdate = [[NSUserDefaults standardUserDefaults] objectForKey:RESULTS_UPDATE_KEY];
+            // should reload cache
+            NSString *pathToLocalFile = [(NSString *)NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).lastObject stringByAppendingPathComponent:RESULTS_FILE_NAME];
+            BOOL lookOnline = !dateToUpdate || [dateToUpdate timeIntervalSinceNow] < 0;
+            if (lookOnline) {
+                // update cache asynchronously
+                
+                NSLog(@"Updating cache");
+                NSDictionary *internetResults = [NSDictionary dictionaryWithContentsOfURL:[NSURL URLWithString:RESULTS_URL]];
+                if (internetResults) {
+                    results = internetResults;
+                    dictionaryOfChanceCalculators = nil;
+                    NSLog(@"Downloading data succeeded");
+                    NSLog(@"Online Data found: %@", results);
+                    
+                    // store cache file asynchronously
+                    if ([results writeToFile:pathToLocalFile atomically:YES]) {
+                        NSTimeInterval interval = 30;//60*60*24;
+                        NSDate *expirationDate = [NSDate dateWithTimeIntervalSinceNow:interval]; // update every day
+                        [[NSUserDefaults standardUserDefaults] setObject:expirationDate forKey:RESULTS_UPDATE_KEY];
+                        [[NSUserDefaults standardUserDefaults] synchronize];
+                        NSLog(@"Update cache succeeded. Cache expires %@", expirationDate);
+                    }
+                } else {
+                    lookOnline = NO;
+                    // might not be able to access internet
+                    NSLog(@"Updating cache failed.");
+                }
+            }
+            if (!lookOnline) {
+                // load from the cache
+                NSLog(@"Accessing local cache");
+                NSDictionary *localResults = [NSDictionary dictionaryWithContentsOfFile:pathToLocalFile];
+                if (localResults) {
+                    dictionaryOfChanceCalculators = nil;
+                    results = localResults;
+                }
+                NSLog(@"Cache Data found: %@", localResults);
+                NSLog(@"Cache expires: %@", dateToUpdate);
+            }
+        }];
+        
+        // this is guarenteed to succeed (loading the project file), but there could be a better version online or in cache
+        // this method should be as fast as possible, even the first time. don't want to load synchronously twice, so load a worse file that must exist first. then, try to load the better file from the cache.
+        NSLog(@"Using project data");
+        results = [NSDictionary dictionaryWithContentsOfFile:[[NSBundle mainBundle] pathForResource:@"ColorResults" ofType:@"plist"]];
+        NSLog(@"Project data: %@", results);
+    }
+    return results;
+}
+
 // only loaded once. dictionary has string colorName as key and block (all doubles) (r, g, b, h, s, l) -> chance
 + (NSDictionary *)chanceCalculators {
-    static NSDictionary *dictionaryOfChanceCalculators = nil;
     if (!dictionaryOfChanceCalculators) {
+        NSLog(@"Reloading chance colors");
         NSMutableDictionary *dict = [NSMutableDictionary dictionary];
-        NSDictionary *learningResults = [NSDictionary dictionaryWithContentsOfFile:[[NSBundle mainBundle] pathForResource:@"ColorResults" ofType:@"plist"]];
+        NSDictionary *learningResults = [self.class learningResults];
         for (NSString *possibleName in learningResults) {
             NSArray *theta = learningResults[possibleName];
             double t0 = [theta[0] doubleValue];
