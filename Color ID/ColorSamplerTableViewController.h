@@ -23,7 +23,7 @@ typedef enum {
 - (void)colorSampler:(ColorSamplerTableViewController *)sampler choseImage:(UIImage *)image;
 - (void)samplerCanceled:(ColorSamplerTableViewController *)sampler;
 
-//only sets once
+// set this to nil to reload
 - (void)setDetailObjects:(NSArray *)objects;
 - (NSArray *)detailObjects;
 - (void)setDetailObject:(id)detailObject forIndexPath:(NSIndexPath *)indexPath;

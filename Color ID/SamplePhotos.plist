@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ToDelete</key>
+	<array/>
 	<key>Photos</key>
 	<array>
 		<array>
@@ -97,11 +99,6 @@
 		<array>
 			<string>Large Rainbow</string>
 			<string>http://leedanilek.com/colorphotos/full_rainbow.JPG</string>
-			<integer>1</integer>
-		</array>
-		<array>
-			<string>Stained Glass</string>
-			<string>http://leedanilek.com/colorphotos/stained_glass.JPG</string>
 			<integer>1</integer>
 		</array>
 	</array>

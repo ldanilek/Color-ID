@@ -98,6 +98,13 @@
     // self.navigationItem.rightBarButtonItem = self.editButtonItem;
 }
 
+- (void)plistLoaderNamed:(NSString *)name updatedPlist:(NSDictionary *)plist
+{
+    self.photoData = [self samplePhotoDataFromPlist:plist];
+    [self.delegate setDetailObjects:nil];
+    [self.tableView reloadData];
+}
+
 - (void)viewWillAppear:(BOOL)animated
 {
     [super viewWillAppear:animated];
@@ -192,15 +199,20 @@
 - (ColorPlistLoader *)plistLoader
 {
     if (!_plistLoader) {
-        _plistLoader = [[ColorPlistLoader alloc] initWithName:@"SamplePhotos" defaultName:@"SamplePhotos" url:@"http://leedanilek.com/colorid_data/SamplePhotos.plist" delegate:self];
+        _plistLoader = [[ColorPlistLoader alloc] initWithName:@"Sample Photos" defaultName:@"SamplePhotos" url:@"http://leedanilek.com/colorid_data/SamplePhotos.plist" delegate:self];
     }
     return _plistLoader;
 }
 
 - (NSArray *)samplePhotoData {
-    
+    return [self samplePhotoDataFromPlist:nil];
+}
+
+- (NSArray *)samplePhotoDataFromPlist:(NSDictionary *)plist {
+    if (!plist) plist = self.plistLoader.plist;
     NSMutableArray *basePhotoData;
-    basePhotoData = [self.plistLoader.plist[@"Photos"] mutableCopy];
+    basePhotoData = [plist[@"Photos"] mutableCopy];
+    NSArray *photoNamesToDelete = plist[@"ToDelete"];
     NSMutableArray *photoData;
     if ((photoData = [[[NSUserDefaults standardUserDefaults] objectForKey:SAMPLE_PHOTO_KEY] mutableCopy])) {
         for (NSArray *photo in basePhotoData) {
@@ -213,17 +225,14 @@
                 [photoData addObject:photo];
             }
         }
+        
         for (int i = (int)photoData.count - 1; i >= 0; i--) {
-            // search for name in basePhotoData. if name doesn't exist, remove it
-            BOOL found = NO;
-            for (NSArray *shouldHavePhoto in basePhotoData)
-            {
-                found = found || [photoData[i][0] isEqualToString:shouldHavePhoto[0]];
-            }
-            if (!found) {
+            // search for name in names to delete. if name exists, remove it
+            if ([photoNamesToDelete containsObject:photoData[i][0]]) {
                 [photoData removeObjectAtIndex:i];
             }
         }
+        
     } else {
         // first value is name, second is file path, third is where file is stored.
         photoData = basePhotoData;

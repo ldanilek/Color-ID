@@ -76,9 +76,7 @@
 
 - (void)setDetailObjects:(NSArray *)detailObjects
 {
-    if (!self.persistentDetailObjects) {
-        self.persistentDetailObjects = detailObjects;
-    }
+    self.persistentDetailObjects = detailObjects;
 }
 
 - (NSArray *)detailObjects

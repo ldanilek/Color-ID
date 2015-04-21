@@ -29,6 +29,7 @@
 - (id)initWithName:(NSString *)name defaultName:(NSString *)projectName url:(NSString *)url delegate:(id<PlistLoaderDelegate>)delegate
 {
     if (!(self=[super init])) return nil;
+    self.delegate = delegate;
     self.name = name;
     NSString *resultsUpdateKey = [NSString stringWithFormat:@"key for expiration date of %@", name];
     NSString *localFileName = [NSString stringWithFormat:@"Cached_%@.plist", projectName];

@@ -16,6 +16,7 @@
 
 @interface ColorPlistLoader : NSObject
 
+// name must be unique to the file being loaded (used to store expiration date)
 // default name is of form "ColorResults" where "ColorResults.plist" is the project file name
 - (id)initWithName:(NSString *)name defaultName:(NSString *)projectName url:(NSString *)url delegate:(id <PlistLoaderDelegate>)delegate;
 
