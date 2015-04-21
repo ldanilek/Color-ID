@@ -6,9 +6,9 @@
 //  Copyright (c) 2012 Hanover High School. All rights reserved.
 //
 
+#import "ColorPlistLoader.h"
 
-
-@interface UIColor (Naming)
+@interface UIColor (Naming) <PlistLoaderDelegate>
 
 + (UIColor *)colorNamed:(NSString *)name;
 + (NSDictionary *)searchColors;

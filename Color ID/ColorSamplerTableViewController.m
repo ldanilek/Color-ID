@@ -8,12 +8,14 @@
 
 #import "ColorSamplerTableViewController.h"
 #import "ColorImageDownloader.h"
+#import "ColorPlistLoader.h"
 
-@interface ColorSamplerTableViewController ()
+@interface ColorSamplerTableViewController () <PlistLoaderDelegate>
 
 @property (strong) NSArray *photoData;
 @property (strong, nonatomic) NSOperationQueue *photoLoadingQueue;
 @property (strong, nonatomic, readonly) NSArray *tableViewCells;
+@property (strong, nonatomic) ColorPlistLoader *plistLoader;
 
 @end
 
@@ -187,31 +189,18 @@
     return self.delegate.detailObjects;
 }
 
+- (ColorPlistLoader *)plistLoader
+{
+    if (!_plistLoader) {
+        _plistLoader = [[ColorPlistLoader alloc] initWithName:@"SamplePhotos" defaultName:@"SamplePhotos" url:@"http://leedanilek.com/colorid_data/SamplePhotos.plist" delegate:self];
+    }
+    return _plistLoader;
+}
+
 - (NSArray *)samplePhotoData {
     
     NSMutableArray *basePhotoData;
-    basePhotoData = [@[
-                       @[@"Color Wheel", @"ColorIcon", @(StorageProject)],
-                       @[@"Puppies", @"http://leedanilek.com/colorphotos/puppies.JPG", @(StorageInternet)],
-                       @[@"Markers*", @"http://leedanilek.com/colorphotos/blind_marker.png", @(StorageInternet)],
-                       @[@"Snow Angel", @"http://leedanilek.com/colorphotos/snow_angel.JPG", @(StorageInternet)],
-                       @[@"Rainbow", @"http://leedanilek.com/colorphotos/rainbow.JPG", @(StorageInternet)],
-                       @[@"Rubik's Cube*", @"http://leedanilek.com/colorphotos/blind_rubik.png", @(StorageInternet)],
-                       @[@"Treehouse", @"http://leedanilek.com/colorphotos/treehouse.jpg", @(StorageInternet)],
-                       @[@"Juggling Balls", @"http://leedanilek.com/colorphotos/juggling_balls.JPG", @(StorageInternet)],
-                       @[@"Ship", @"http://leedanilek.com/colorphotos/ship.JPG", @(StorageInternet)],
-                       @[@"Color Wheel*", @"http://leedanilek.com/colorphotos/blind_wheel.png", @(StorageInternet)],
-                       @[@"Mountainside", @"http://leedanilek.com/colorphotos/mountainside.JPG", @(StorageInternet)],
-                       @[@"Bee", @"http://leedanilek.com/colorphotos/bee.JPG", @(StorageInternet)],
-                       @[@"Sunset", @"http://leedanilek.com/colorphotos/sunset.JPG", @(StorageInternet)],
-                       @[@"Big Color Wheel", @"http://leedanilek.com/colorphotos/bigwheel.png", @(StorageInternet)],
-                       @[@"Hummingbird", @"http://leedanilek.com/colorphotos/hummingbird.JPG", @(StorageInternet)],
-                       @[@"Crayons*", @"http://leedanilek.com/colorphotos/blind_crayons.png", @(StorageInternet)],
-                       @[@"Dinghy", @"http://leedanilek.com/colorphotos/duckling.JPG", @(StorageInternet)],
-                       @[@"Puppy", @"http://leedanilek.com/colorphotos/puppy.JPG", @(StorageInternet)],
-                       @[@"Large Rainbow", @"http://leedanilek.com/colorphotos/full_rainbow.JPG", @(StorageInternet)],
-                       @[@"Stained Glass", @"http://leedanilek.com/colorphotos/stained_glass.JPG", @(StorageInternet)],
-                       ] mutableCopy];
+    basePhotoData = [self.plistLoader.plist[@"Photos"] mutableCopy];
     NSMutableArray *photoData;
     if ((photoData = [[[NSUserDefaults standardUserDefaults] objectForKey:SAMPLE_PHOTO_KEY] mutableCopy])) {
         for (NSArray *photo in basePhotoData) {

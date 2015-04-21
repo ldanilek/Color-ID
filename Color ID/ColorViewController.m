@@ -33,6 +33,7 @@
 @property (strong) UIStoryboardPopoverSegue *popoverSegue;
 
 @property BOOL slidersExpanded;
+@property int expansionAnimations;
 
 @end
 
@@ -260,21 +261,21 @@
     if (!color) return;
     self.displayedColor = color;
     self.nameLabel.backgroundColor = color;
-    CGFloat hue;
-    CGFloat saturation;
-    CGFloat brightness;
+    // CGFloat hue;
+    // CGFloat saturation;
+    // CGFloat brightness;
     CGFloat alpha;
     CGFloat red;
     CGFloat green;
     CGFloat blue;
-    [color getHue:&hue saturation:&saturation brightness:&brightness alpha:&alpha];
+    // [color getHue:&hue saturation:&saturation brightness:&brightness alpha:&alpha];
     [color getRed:&red green:&green blue:&blue alpha:&alpha];
     self.greenSlider.value=green;
     self.redSlider.value=red;
     self.blueSlider.value=blue;
-    self.greenAmount.progress = green;
-    self.redAmount.progress = red;
-    self.blueAmount.progress = blue;
+    [self.greenAmount setProgress:green animated:YES];
+    [self.redAmount setProgress:red animated:YES];
+    [self.blueAmount setProgress:blue animated:YES];
     // self.greenLabel.text=[NSString stringWithFormat:@"%d", (int)round(green*100)];
     // self.redLabel.text=[NSString stringWithFormat:@"%d", (int)round(red*100)];
     // self.blueLabel.text = [NSString stringWithFormat:@"%d", (int)round(blue*100)];
@@ -283,7 +284,7 @@
     self.redLabel.accessibilityValue = self.redLabel.text=[self.redLabel.text stringByAppendingString:@"%"];
     self.blueLabel.accessibilityValue = self.blueLabel.text=[self.blueLabel.text stringByAppendingString:@"%"];
      */
-    if (brightness>.5) self.nameLabel.textColor=[UIColor blackColor];
+    if (red>.5 || green > 0.5 || blue > 0.5) self.nameLabel.textColor=[UIColor blackColor];
     else self.nameLabel.textColor=[UIColor whiteColor];
     self.nameLabel.accessibilityValue = self.nameLabel.text = [color name];
     //[self performSelector:@selector(afterVoiceover) withObject:nil afterDelay:8];
@@ -407,11 +408,13 @@
 
 - (IBAction)expandSliders:(id)sender
 {
+    self.expansionAnimations++;
     CGFloat redChange = 15;
     CGFloat greenChange = 40;
     CGFloat blueChange = 65;
     CGFloat backgroundGrow = 80;
     NSTimeInterval duration = 0.5;
+    self.imageDrawView.drawCrosshairs = NO; // crosshairs end up in the wrong place or get distorted if this doesn't happen
     if (self.slidersExpanded) {
         redChange *= -1;
         greenChange *= -1;
@@ -430,8 +433,12 @@
             self.blueSlider.center = self.blueAmount.center = CGPointMake(self.blueSlider.center.x, self.blueSlider.center.y+blueChange);
             CGRect oldFrame = self.blueSlider.superview.frame;
             self.blueSlider.superview.frame = CGRectMake(oldFrame.origin.x, oldFrame.origin.y, oldFrame.size.width, oldFrame.size.height+backgroundGrow);
+            oldFrame = self.scrollView.frame;
+            self.scrollView.frame = CGRectMake(oldFrame.origin.x, oldFrame.origin.y+backgroundGrow, oldFrame.size.width, oldFrame.size.height-backgroundGrow);
+            self.imageDrawView.frame = self.scrollView.frame;
         } completion:^(BOOL finished) {
-            if (finished) {
+            if (--self.expansionAnimations == 0) {
+                NSLog(@"Un-expand finished. Hiding sliders");
                 self.redSlider.hidden = YES;
                 self.greenSlider.hidden = YES;
                 self.blueSlider.hidden = YES;
@@ -453,10 +460,21 @@
             self.blueSlider.center = self.blueAmount.center = CGPointMake(self.blueSlider.center.x, self.blueSlider.center.y+blueChange);
             CGRect oldFrame = self.blueSlider.superview.frame;
             self.blueSlider.superview.frame = CGRectMake(oldFrame.origin.x, oldFrame.origin.y, oldFrame.size.width, oldFrame.size.height+backgroundGrow);
+            oldFrame = self.scrollView.frame;
+            self.scrollView.frame = CGRectMake(oldFrame.origin.x, oldFrame.origin.y+backgroundGrow, oldFrame.size.width, oldFrame.size.height-backgroundGrow);
+            self.imageDrawView.frame = self.scrollView.frame;
         } completion:^(BOOL finished) {
+            if (--self.expansionAnimations == 0) {
+                NSLog(@"Expand finished");
+            }
         }];
     }
     self.slidersExpanded = !self.slidersExpanded;
+}
+
+// doesn't do anything, but necessary so tap on slider isn't interpreted as tap on background of slider, which would dismiss sliders.
+- (void)tapOnSlider:(UISlider *)slider {
+    //NSLog(@"Tap on slider %@", slider);
 }
 
 - (void)viewDidLoad
@@ -491,6 +509,9 @@
     self.greenSlider.superview.userInteractionEnabled = YES;
     [self.greenSlider.superview addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(expandSliders:)]];
     self.redSlider.maximumTrackTintColor = self.greenSlider.maximumTrackTintColor = self.blueSlider.maximumTrackTintColor = [UIColor whiteColor];
+    [self.redSlider addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tapOnSlider:)]];
+    [self.greenSlider addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tapOnSlider:)]];
+    [self.blueSlider addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tapOnSlider:)]];
     
     self.scrollView.delegate=self;
     self.scrollView.maximumZoomScale=8;

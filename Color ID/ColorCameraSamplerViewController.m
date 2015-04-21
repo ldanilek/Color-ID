@@ -225,9 +225,12 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         self.colorImageView.colorAtPoint = color;
         self.colorNameLabel.text = [UIColor nameForRed:red green:green blue:blue];
         BOOL textColorBlack = green > 0.5 || red > 0.5 || blue > 0.5;
-        [self.redSlider setProgress:red animated:YES];
-        [self.greenSlider setProgress:green animated:YES];
-        [self.blueSlider setProgress:blue animated:YES];
+        /*if (red < 0 || green < 0 || blue < 0 || red > 1 || green > 1 || blue > 1) {
+            NSLog(@"WTF?");
+        }*/
+        [self.redSlider setProgress:red animated:NO];
+        [self.greenSlider setProgress:green animated:NO];
+        [self.blueSlider setProgress:blue animated:NO];
         if (textColorBlack && !self.textColorWasBlack) self.colorNameLabel.textColor = [UIColor blackColor];
         else if (!textColorBlack && self.textColorWasBlack) self.colorNameLabel.textColor = [UIColor whiteColor];
         self.textColorWasBlack = textColorBlack;
