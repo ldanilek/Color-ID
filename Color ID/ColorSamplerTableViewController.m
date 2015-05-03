@@ -10,12 +10,11 @@
 #import "ColorImageDownloader.h"
 #import "ColorPlistLoader.h"
 
-@interface ColorSamplerTableViewController () <PlistLoaderDelegate>
+@interface ColorSamplerTableViewController ()
 
 @property (strong) NSArray *photoData;
 @property (strong, nonatomic) NSOperationQueue *photoLoadingQueue;
 @property (strong, nonatomic, readonly) NSArray *tableViewCells;
-@property (strong, nonatomic) ColorPlistLoader *plistLoader;
 
 @end
 
@@ -29,8 +28,7 @@
 
 - (NSArray *)tableViewCells
 {
-    static NSArray *cellsArray = nil;
-    if (!cellsArray) {
+    if (!self.delegate.tableViewCells) {
         NSMutableArray *cells = [NSMutableArray arrayWithCapacity:self.photoData.count];
         for (int i = 0; i<self.photoData.count; i++) {
             UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:@"somethin"];
@@ -62,9 +60,9 @@
             
             cell.textLabel.font = [UIFont fontWithName:@"Futura-Medium" size:cell.textLabel.font.pointSize];
         }
-        cellsArray = [cells copy];
+        self.delegate.tableViewCells = [cells copy];
     }
-    return cellsArray;
+    return self.delegate.tableViewCells;
 }
 
 - (NSOperationQueue *)photoLoadingQueue
@@ -102,7 +100,8 @@
 {
     self.photoData = [self samplePhotoDataFromPlist:plist];
     [self.delegate setDetailObjects:nil];
-    [self.tableView reloadData];
+    self.delegate.tableViewCells = nil;
+    [self.tableView performSelector:@selector(reloadData) withObject:nil afterDelay:0.1];
 }
 
 - (void)viewWillAppear:(BOOL)animated
@@ -196,20 +195,14 @@
     return self.delegate.detailObjects;
 }
 
-- (ColorPlistLoader *)plistLoader
-{
-    if (!_plistLoader) {
-        _plistLoader = [[ColorPlistLoader alloc] initWithName:@"Sample Photos" defaultName:@"SamplePhotos" url:@"http://leedanilek.com/colorid_data/SamplePhotos.plist" delegate:self];
-    }
-    return _plistLoader;
-}
+
 
 - (NSArray *)samplePhotoData {
     return [self samplePhotoDataFromPlist:nil];
 }
 
 - (NSArray *)samplePhotoDataFromPlist:(NSDictionary *)plist {
-    if (!plist) plist = self.plistLoader.plist;
+    if (!plist) plist = self.delegate.plistLoader.plist;
     NSMutableArray *basePhotoData;
     basePhotoData = [plist[@"Photos"] mutableCopy];
     NSArray *photoNamesToDelete = plist[@"ToDelete"];

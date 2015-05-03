@@ -18,7 +18,7 @@
 
 //#define WHEEL
 
-@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate, UIWebViewDelegate, CameraSamplerDelegate, UIPopoverControllerDelegate> {
+@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate, UIWebViewDelegate, CameraSamplerDelegate, UIPopoverControllerDelegate, PlistLoaderDelegate> {
     BOOL presentedWheel;
 }
 @property BOOL presentingAlert;
@@ -38,6 +38,23 @@
 @end
 
 @implementation ColorViewController
+
+@synthesize plistLoader=_plistLoader;
+
+- (ColorPlistLoader *)plistLoader
+{
+    if (!_plistLoader) {
+        _plistLoader = [[ColorPlistLoader alloc] initWithName:@"Sample Photos" defaultName:@"SamplePhotos" url:@"http://leedanilek.com/colorid_data/SamplePhotos.plist" delegate:self];
+    }
+    return _plistLoader;
+}
+
+- (void)plistLoaderNamed:(NSString *)name updatedPlist:(NSDictionary *)plist
+{
+    [[self currentlyDisplayedSampler] plistLoaderNamed:name updatedPlist:plist];
+}
+
+@synthesize tableViewCells=_tableViewCells;
 
 - (void)popoverControllerDidDismissPopover:(UIPopoverController *)popoverController
 {
@@ -592,13 +609,6 @@
     UIBarButtonItem *backButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(dismissVC)];
     vc.navigationItem.rightBarButtonItem = backButton;
     vc.title = @"Color Identifier";
-    UILabel *colorLabel = [[UILabel alloc] initWithFrame:CGRectMake(20,5, 175, 30)];
-    colorLabel.text=@"Simple Colors Only:";
-    colorLabel.textColor=[UIColor whiteColor];
-    colorLabel.backgroundColor=[UIColor clearColor];
-    UISwitch *colorSwitch =[[UISwitch alloc] initWithFrame:CGRectMake(180, 5, 40, 30)];
-    [colorSwitch setOn:[self.class colorBlind]];
-    [colorSwitch addTarget:self action:@selector(switchChanged:) forControlEvents:UIControlEventValueChanged];
     CGRect webViewFrame = self.view.bounds;
     //webViewFrame.size.height-=[[navcon navigationBar] bounds].size.height;
     UIWebView *webView = [[UIWebView alloc] initWithFrame:webViewFrame];
@@ -614,8 +624,6 @@
     htmlString = [htmlString stringByReplacingOccurrencesOfString:@"TO_REPLACE" withString:[self aboutColorString]];
     [webView loadHTMLString:htmlString baseURL:baseURL];
     [vc.view addSubview:webView];
-    //[navcon.navigationBar addSubview:colorSwitch];
-    //[navcon.navigationBar addSubview:colorLabel];
     [self presentViewController:navcon animated:YES completion:nil];
 }
 
@@ -641,7 +649,7 @@ static NSString *hexForVal(int val)
 // input >= 100 will be 100%
 // does not use scientific notation
 // rounds to two significant figures, with no trailing zeroes
-static NSString *formatPercent(double val)
+static NSString *formatPercent(CGFloat val)
 {
     double startVal = val;
     if ((int)round(val) >= 100)
@@ -685,14 +693,14 @@ static NSString *formatPercent(double val)
     NSMutableString *str = [NSMutableString string];
     [str appendString:@"<h2>About this Color</h2>"];
     UIColor *color = self.displayedColor;
-    double hue;
-    double saturation;
-    double brightness;
+    CGFloat hue;
+    CGFloat saturation;
+    CGFloat brightness;
     CGFloat alpha;
     CGFloat red;
     CGFloat green;
     CGFloat blue;
-    [color getCustomHue:&hue saturation:&saturation lightness:&brightness];
+    [color getHue:&hue saturation:&saturation brightness:&brightness alpha:NULL];
     [color getRed:&red green:&green blue:&blue alpha:&alpha];
     int r = round(red*255);
     int g = round(green*255);
@@ -701,14 +709,14 @@ static NSString *formatPercent(double val)
     [hex appendString:hexForVal(r)];
     [hex appendString:hexForVal(g)];
     [hex appendString:hexForVal(b)];
-    if (r == 0 && g == 0 && b == 0) {
-        // this could be the initial condition, and anyway it's black. not much color info to be had
+    if (r == 255 && g==255 && b==255) {
+        // this could be the initial condition, and anyway it's white. not much color info to be had
         return @"";
     }
     [str appendFormat:@"<div style=\"background-color: %@;color: %@;\" ><p width='100%%'>invisible<br />text</p></div>", [hex copy], [hex copy]];
     [str appendString:@"<table>"];
     [str appendString:[NSString stringWithFormat:@"<tr><td>RGB</td><td>(%@, %@, %@)</td></tr><tr><td>RGB</td><td>(%d, %d, %d)</td></tr>", formatPercent(red*100), formatPercent(green*100), formatPercent(blue*100), r, g, b]];
-    [str appendString:[NSString stringWithFormat:@"<tr><td>Hue</td><td>%@</td></tr><tr><td>Saturation</td><td>%@</td></tr><tr><td>Lightness</td><td>%@</td></tr><tr><td>Hex</td><td>%@</td></tr>", formatPercent(hue*100), formatPercent(saturation*100), formatPercent(brightness*100), [hex copy]]];
+    [str appendString:[NSString stringWithFormat:@"<tr><td>Hue</td><td>%@</td></tr><tr><td>Saturation</td><td>%@</td></tr><tr><td>Brightness</td><td>%@</td></tr><tr><td>Hex</td><td>%@</td></tr>", formatPercent(hue*100), formatPercent(saturation*100), formatPercent(brightness*100), [hex copy]]];
     [str appendString:@"</table>"];
     NSDictionary *names = [self.displayedColor likelyNames];
     NSMutableArray *namesAndValues = [NSMutableArray array];

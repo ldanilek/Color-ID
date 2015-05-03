@@ -223,7 +223,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
     dispatch_async(dispatch_get_main_queue(), ^{
         UIColor *color = [UIColor colorWithRed:red green:green blue:blue alpha:1];
         self.colorImageView.colorAtPoint = color;
-        self.colorNameLabel.text = [UIColor nameForRed:red green:green blue:blue];
+        self.colorNameLabel.text = color.name;
         BOOL textColorBlack = green > 0.5 || red > 0.5 || blue > 0.5;
         /*if (red < 0 || green < 0 || blue < 0 || red > 1 || green > 1 || blue > 1) {
             NSLog(@"WTF?");

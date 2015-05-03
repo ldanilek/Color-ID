@@ -32,6 +32,8 @@
 		9B47CA491ABE6C7F000C18FB /* ColorSamplerTableViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B47CA481ABE6C7F000C18FB /* ColorSamplerTableViewController.m */; };
 		9B47CA4C1ABE861B000C18FB /* ColorImageDownloader.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B47CA4B1ABE861B000C18FB /* ColorImageDownloader.m */; };
 		9B47CA4F1ABE9344000C18FB /* ColorImage.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B47CA4E1ABE9344000C18FB /* ColorImage.m */; };
+		9B4E10DD1AF6BB5200BE5F6F /* MLAresults.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9B4E10DC1AF6BB5200BE5F6F /* MLAresults.plist */; };
+		9B4E10DE1AF6BB5200BE5F6F /* MLAresults.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9B4E10DC1AF6BB5200BE5F6F /* MLAresults.plist */; };
 		9B7B170F1ACF5B94004D93E3 /* ColorCameraSamplerViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B7B170E1ACF5B94004D93E3 /* ColorCameraSamplerViewController.m */; };
 		9B7B17121ACF5F4D004D93E3 /* ColorCameraPreviewView.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B7B17111ACF5F4D004D93E3 /* ColorCameraPreviewView.m */; };
 		9B8D232215C4D9790057F152 /* ColorTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B8D232115C4D9790057F152 /* ColorTests.m */; };
@@ -95,6 +97,7 @@
 		9B47CA4E1ABE9344000C18FB /* ColorImage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorImage.m; sourceTree = "<group>"; };
 		9B48353A1A1981DE00469681 /* Color ID-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Color ID-Bridging-Header.h"; sourceTree = "<group>"; };
 		9B48353B1A1981DE00469681 /* Color IDTests-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Color IDTests-Bridging-Header.h"; sourceTree = "<group>"; };
+		9B4E10DC1AF6BB5200BE5F6F /* MLAresults.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = MLAresults.plist; sourceTree = "<group>"; };
 		9B7B170D1ACF5B94004D93E3 /* ColorCameraSamplerViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ColorCameraSamplerViewController.h; sourceTree = "<group>"; };
 		9B7B170E1ACF5B94004D93E3 /* ColorCameraSamplerViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorCameraSamplerViewController.m; sourceTree = "<group>"; };
 		9B7B17101ACF5F4D004D93E3 /* ColorCameraPreviewView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ColorCameraPreviewView.h; sourceTree = "<group>"; };
@@ -140,6 +143,7 @@
 			isa = PBXGroup;
 			children = (
 				9BD49C7C1A199B4F0047D7E0 /* ColorResults.plist */,
+				9B4E10DC1AF6BB5200BE5F6F /* MLAresults.plist */,
 				9B23E54F1787B469008C2ED5 /* Default-568h@2x.png */,
 				9B21AD58157EAFE10004AFC8 /* Color ID */,
 				9B21AD79157EAFE20004AFC8 /* Color IDTests */,
@@ -333,6 +337,7 @@
 				9B21AD69157EAFE10004AFC8 /* MainStoryboard_iPad.storyboard in Resources */,
 				9BD49C7D1A199B4F0047D7E0 /* ColorResults.plist in Resources */,
 				9B470C5F1AB8C8A700A21EF3 /* Images.xcassets in Resources */,
+				9B4E10DD1AF6BB5200BE5F6F /* MLAresults.plist in Resources */,
 				9B21AD95157EB10D0004AFC8 /* help.css in Resources */,
 				9B23E5501787B469008C2ED5 /* Default-568h@2x.png in Resources */,
 				9B21AD96157EB10D0004AFC8 /* help.html in Resources */,
@@ -343,6 +348,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B4E10DE1AF6BB5200BE5F6F /* MLAresults.plist in Resources */,
 				9B21AD7E157EAFE20004AFC8 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

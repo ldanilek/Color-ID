@@ -8,13 +8,7 @@
 
 #import "UIColor+Naming.h"
 
-static void normalize(double *x) {
-    *x = (*x)*2-1;
-}
-
-typedef double(^ChanceCalculator)(double r, double g, double b, double h, double s, double l);
-
-typedef NSString *(^Hypothesis)(float red, float green, float blue);
+typedef CGFloat(^ChanceCalculator)(CGFloat *features);
 
 #import "NSString+Compare.h"
 
@@ -79,28 +73,7 @@ typedef NSString *(^Hypothesis)(float red, float green, float blue);
     return name;
 }
 
-+ (void)getCustomHue:(double *)hue saturation: (double *)saturation lightness:(double *)lightness forRGB:(double)red :(double)green :(double)blue
-{
-    // find HSL values (same way as found in colornameframework)
-    double alpha = (2*red-green-blue)/2;
-    double beta = sqrt(3)*(green-blue)/2;
-    *hue = (atan2(beta, alpha)+M_PI)/(2*M_PI);
-    *saturation = sqrt(alpha*alpha + beta*beta);
-    *lightness = MAX(MAX(red, green), blue)/2 + MIN(MIN(red, green), blue)/2;
-}
-
-- (void)getCustomHue:(double *)hue saturation:(double *)saturation lightness:(double *)lightness
-{
-    CGFloat red;
-    CGFloat green;
-    CGFloat blue;
-    [self getRed:&red green:&green blue:&blue alpha:NULL];
-    [self.class getCustomHue:hue saturation:saturation lightness:lightness forRGB:red :green :blue];
-}
-
-#define RESULTS_FILE_NAME @"learningresults.plist"
-#define RESULTS_URL @"http://leedanilek.com/colorid_data/ColorResults.plist"
-#define RESULTS_UPDATE_KEY @"key for date when results should be updated"
+#define RESULTS_URL @"http://leedanilek.com/colorid_data/MLAresults.plist" // for getting online
 
 static NSDictionary *dictionaryOfChanceCalculators = nil;
 
@@ -113,10 +86,13 @@ static NSDictionary *dictionaryOfChanceCalculators = nil;
 {
     static ColorPlistLoader *plistLoader = nil;
     if (!plistLoader) {
-        plistLoader = [[ColorPlistLoader alloc] initWithName:@"ColorLearnedResults" defaultName:@"ColorResults" url:RESULTS_URL delegate:[UIColor whiteColor]];
+        plistLoader = [[ColorPlistLoader alloc] initWithName:@"ColorMachineLearnedResults" defaultName:@"MLAresults" url:RESULTS_URL delegate:[UIColor whiteColor]];
     }
     return plistLoader.plist;
 }
+
+#define FEATURE_COUNT (18)
+#define THETA_SIZE (FEATURE_COUNT + 1)
 
 // only loaded once. dictionary has string colorName as key and block (all doubles) (r, g, b, h, s, l) -> chance
 + (NSDictionary *)chanceCalculators {
@@ -126,15 +102,16 @@ static NSDictionary *dictionaryOfChanceCalculators = nil;
         NSDictionary *learningResults = [self.class learningResults];
         for (NSString *possibleName in learningResults) {
             NSArray *theta = learningResults[possibleName];
-            double t0 = [theta[0] doubleValue];
-            double t1 = [theta[1] doubleValue];
-            double t2 = [theta[2] doubleValue];
-            double t3 = [theta[3] doubleValue];
-            double t4 = [theta[4] doubleValue];
-            double t5 = [theta[5] doubleValue];
-            double t6 = [theta[6] doubleValue];
-            ChanceCalculator chance = ^(double r, double g, double b, double h, double s, double l) {
-                return 1.0/(1.0+exp(-1*(t0 + t1*r + t2*g + t3*b + t4*h + t5*s + t6*l)));
+            CGFloat *ts = malloc(sizeof(CGFloat) * THETA_SIZE);
+            for (int i = 0; i < THETA_SIZE; i++) {
+                ts[i] = [theta[i] floatValue];
+            }
+            ChanceCalculator chance = ^(CGFloat *f) {
+                CGFloat sum = ts[0];
+                for (int i = 0; i < FEATURE_COUNT; i++) {
+                    sum += ts[i + 1] * f[i];
+                }
+                return (CGFloat)(1/(1+expf(-1*sum)));
             };
             dict[possibleName] = chance;
         }
@@ -143,55 +120,35 @@ static NSDictionary *dictionaryOfChanceCalculators = nil;
     return dictionaryOfChanceCalculators;
 }
 
-+ (NSString *)nameForRed:(double)r green:(double)g blue:(double)b
-{
-    double h,s,l;
-    [self getCustomHue:&h saturation:&s lightness:&l forRGB:r :g :b];
-    
-    normalize(&r), normalize(&g), normalize(&b);
-    normalize(&h), normalize(&s), normalize(&l);
-    
-    NSString *name = @"Unknown";
-    double chanceForName = 0;
-    NSDictionary *chances = [self chanceCalculators];
-    for (NSString *possibleName in chances) {
-        ChanceCalculator chance = chances[possibleName];
-        double thisChance = chance(r, g, b, h, s, l);
-        if (thisChance > chanceForName) {
-            name = possibleName;
-            chanceForName = thisChance;
-        }
-    }
-    return name;
-}
-
 - (NSDictionary *)likelyNames
 {
     NSMutableDictionary *names = [NSMutableDictionary dictionary];
     
-    CGFloat red;
-    CGFloat green;
-    CGFloat blue;
-    [self getRed:&red green:&green blue:&blue alpha:NULL];
-    double r = red, g = green, b = blue;
-    
-    double hue;
-    double saturation;
-    double lightness;
-    [self.class getCustomHue:&hue saturation:&saturation lightness:&lightness forRGB:r :g :b];
-    
-    //normalize color values so they range from -1 to 1
-    normalize(&r);
-    normalize(&g);
-    normalize(&b);
-    normalize(&hue);
-    normalize(&saturation);
-    normalize(&lightness);
+    CGFloat f[FEATURE_COUNT]; // features
+    // pointer arithmetic!
+    [self getRed:f green:f+1 blue:f+2 alpha:NULL];
+    [self getHue:f+3 saturation:f+4 brightness:f+5 alpha:NULL];
+    // quadratic features
+    CGFloat r = f[0], g = f[1], b = f[2];
+    f[6] = r*r;
+    f[7] = r*g;
+    f[8] = r*b;
+    f[9] = g*g;
+    f[10] = g*b;
+    f[11] = b*b;
+    // quadratic features in HSL space
+    CGFloat h = f[3], s = f[4], l = f[5];
+    f[12] = h*h;
+    f[13] = h*s;
+    f[14] = h*l;
+    f[15] = s*s;
+    f[16] = s*l;
+    f[17] = l*l;
 
     NSDictionary *chanceCalculators = [self.class chanceCalculators];
     for (NSString *possibleName in chanceCalculators) {
         ChanceCalculator chanceCalculator = chanceCalculators[possibleName];
-        double chance = chanceCalculator(r, g, b, hue, saturation, lightness);
+        CGFloat chance = chanceCalculator(f);
         names[possibleName] = @(chance);
     }
     return [names copy];
@@ -201,10 +158,10 @@ static NSDictionary *dictionaryOfChanceCalculators = nil;
     return self.brightness<.5;
 }
 
-- (double)brightness {
+- (CGFloat)brightness {
     CGFloat brightness;
     [self getHue:NULL saturation:NULL brightness:&brightness alpha:NULL];
-    return (double)brightness;
+    return brightness;
 }
 
 + (UIColor *)colorNamed:(NSString *)name {

@@ -7,6 +7,7 @@
 //
 
 #import <UIKit/UIKit.h>
+#import "ColorPlistLoader.h"
 
 typedef enum {
     StorageLocal, // full file path provided to location in NSPicturesDirectory
@@ -28,9 +29,13 @@ typedef enum {
 - (NSArray *)detailObjects;
 - (void)setDetailObject:(id)detailObject forIndexPath:(NSIndexPath *)indexPath;
 
+@property (strong) NSArray *tableViewCells;
+
+@property (strong, nonatomic) ColorPlistLoader *plistLoader;
+
 @end
 
-@interface ColorSamplerTableViewController : UITableViewController
+@interface ColorSamplerTableViewController : UITableViewController <PlistLoaderDelegate>
 
 @property (weak) id <ColorSamplerDelegate> delegate;
 - (void)setDetailObject:(id)detailObject forIndexPath:(NSIndexPath *)indexPath;
