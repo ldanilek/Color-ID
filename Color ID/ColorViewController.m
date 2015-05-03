@@ -738,7 +738,7 @@ static NSString *formatPercent(CGFloat val)
         [str appendString:[NSString stringWithFormat:@"<li>%@: %@</li>", namesAndValues[i][0], formatPercent(100*[namesAndValues[i][1] doubleValue])]];
     }
     [str appendString:@"</ol>"];
-    [str appendString:@"<p><sup>1</sup>Probabilities were found using a machine learning algorithm, specifically multiclass logistic regression using one-vs-rest divisions. Then the individual probabilities are normalized so their sum is 100%. Features used are fractional red, green, blue, hue, saturation, and lightness.</p>"];
+    [str appendString:@"<p><sup>1</sup>Probabilities were found using a machine learning algorithm, specifically multiclass logistic regression using one-vs-rest divisions. Then the individual probabilities are normalized so their sum is 100%. Features used are fractional red, green, blue, hue, saturation, and brightness, along with quadratic features in RGB and HSB.</p>"];
     return [str copy];
 }
 
