@@ -24,12 +24,13 @@ typedef enum {
 - (void)colorSampler:(ColorSamplerTableViewController *)sampler choseImage:(UIImage *)image;
 - (void)samplerCanceled:(ColorSamplerTableViewController *)sampler;
 
-// set this to nil to reload
-- (void)setDetailObjects:(NSArray *)objects;
-- (NSArray *)detailObjects;
-- (void)setDetailObject:(id)detailObject forIndexPath:(NSIndexPath *)indexPath;
+- (void)fullReloadSampler;
+- (void)reloadSamplerAtIndex:(int)index;
 
-@property (strong) NSArray *tableViewCells;
+// set this to nil to reload
+@property (strong) NSMutableArray *detailObjects;
+
+@property (strong) NSMutableArray *shrunkenImages; // for displaying only
 
 @property (strong, nonatomic) ColorPlistLoader *plistLoader;
 
@@ -38,6 +39,7 @@ typedef enum {
 @interface ColorSamplerTableViewController : UITableViewController <PlistLoaderDelegate>
 
 @property (weak) id <ColorSamplerDelegate> delegate;
-- (void)setDetailObject:(id)detailObject forIndexPath:(NSIndexPath *)indexPath;
+- (void)reload;
+- (void)reloadAtIndex:(int)index;
 
 @end

@@ -47,9 +47,9 @@
             NSLog(@"Updating cache");
             NSDictionary *internetResults = [NSDictionary dictionaryWithContentsOfURL:[NSURL URLWithString:url]];
             if (internetResults) {
-                self.results = internetResults;
                 NSLog(@"Downloading data succeeded");
                 NSLog(@"Online Data found: %@", internetResults);
+                self.results = internetResults;
                 
                 // store cache file asynchronously
                 if ([internetResults writeToFile:pathToLocalFile atomically:YES]) {
@@ -72,9 +72,9 @@
             NSLog(@"Accessing local cache");
             NSDictionary *localResults = [NSDictionary dictionaryWithContentsOfFile:pathToLocalFile];
             if (localResults) {
-                self.results = localResults;
                 NSLog(@"Cache Data found: %@", localResults);
                 NSLog(@"Cache expires: %@", dateToUpdate);
+                self.results = localResults;
             }
         }
     }];
@@ -85,8 +85,8 @@
     NSDictionary *projectResults = [NSDictionary dictionaryWithContentsOfFile:[[NSBundle mainBundle] pathForResource:projectName ofType:@"plist"]];
     if (!self.results) {
         // if somehow the cache has loaded faster, don't reload from project
-        self.results = projectResults;
         NSLog(@"Project data: %@", projectResults);
+        self.results = projectResults;
     }
     return self;
 }

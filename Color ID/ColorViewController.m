@@ -28,8 +28,6 @@
 
 @property ColorImage *imageColorFinder;
 
-@property NSArray *persistentDetailObjects; // this needs to be here to persist
-//@property BOOL shouldSayColorSoon;
 @property (strong) UIStoryboardPopoverSegue *popoverSegue;
 
 @property BOOL slidersExpanded;
@@ -54,7 +52,7 @@
     [[self currentlyDisplayedSampler] plistLoaderNamed:name updatedPlist:plist];
 }
 
-@synthesize tableViewCells=_tableViewCells;
+@synthesize shrunkenImages=_shrunkenImages;
 
 - (void)popoverControllerDidDismissPopover:(UIPopoverController *)popoverController
 {
@@ -91,15 +89,7 @@
     self.cameraButton.enabled = NO;
 }
 
-- (void)setDetailObjects:(NSArray *)detailObjects
-{
-    self.persistentDetailObjects = detailObjects;
-}
-
-- (NSArray *)detailObjects
-{
-    return self.persistentDetailObjects;
-}
+@synthesize detailObjects=_detailObjects;
 
 - (ColorSamplerTableViewController *)currentlyDisplayedSampler
 {
@@ -112,12 +102,13 @@
     return nil;
 }
 
-- (void)setDetailObject:(id)detailObject forIndexPath:(NSIndexPath *)indexPath
+- (void)fullReloadSampler {
+    [self.currentlyDisplayedSampler reload];
+}
+
+- (void)reloadSamplerAtIndex:(int)index
 {
-    NSMutableArray *details = [self.persistentDetailObjects mutableCopy];
-    details[indexPath.row] = detailObject;
-    self.persistentDetailObjects = details;
-    [self.currentlyDisplayedSampler setDetailObject:detailObject forIndexPath:indexPath];
+    [[self currentlyDisplayedSampler] reloadAtIndex:index];
 }
 
 @synthesize scrollView=_scrollView;

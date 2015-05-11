@@ -14,7 +14,6 @@
 
 @property (strong) NSArray *photoData;
 @property (strong, nonatomic) NSOperationQueue *photoLoadingQueue;
-@property (strong, nonatomic, readonly) NSArray *tableViewCells;
 
 @end
 
@@ -26,43 +25,29 @@
 
 @implementation ColorSamplerTableViewController
 
-- (NSArray *)tableViewCells
-{
-    if (!self.delegate.tableViewCells) {
-        NSMutableArray *cells = [NSMutableArray arrayWithCapacity:self.photoData.count];
-        for (int i = 0; i<self.photoData.count; i++) {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:@"somethin"];
-            [cells addObject:cell];
-            UIImageView *imageView = [[UIImageView alloc] initWithFrame:CGRectMake(self.view.bounds.size.width - IMAGE_PADDING - IMAGE_WIDTH, IMAGE_PADDING, IMAGE_WIDTH, IMAGE_HEIGHT)];
-            imageView.tag = CELL_IMAGE_TAG;
-            imageView.contentMode = UIViewContentModeScaleAspectFit;
-            [cell.contentView addSubview:imageView];
-            UIProgressView *progressView = [[UIProgressView alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 2)];
-            progressView.tag = CELL_PROGRESS_TAG;
-            [cell.contentView addSubview:progressView];
-            
-            id detailObject = [self loadedDetailObjects][i];
-            if ([detailObject isKindOfClass:[UIImage class]]) {
-                [self resizeImage:detailObject forCell:cell];
-            } else {
-                imageView.image = nil;
+- (void)reload {
+    [self.tableView reloadData];
+}
+
+// only reload one at a time if possible. this way the others remain interactive
+- (void)reloadAtIndex:(int)index {
+    [self.tableView reloadRowsAtIndexPaths:@[[NSIndexPath indexPathForRow:index inSection:0]] withRowAnimation:UITableViewRowAnimationNone];
+}
+
+- (NSArray *)shrunkenImages {
+    if (self.delegate.shrunkenImages.count < [self loadedDetailObjects].count) {
+        NSMutableArray *images = [NSMutableArray array];
+        int i = 0;
+        for (UIImage *object in [self loadedDetailObjects]) {
+            if ([object isKindOfClass:[UIImage class]]) {
+                [self resizeImage:object forIndex:i];
             }
-            if ([detailObject isKindOfClass:[NSNumber class]]) {
-                progressView.progress = [detailObject doubleValue];
-                progressView.alpha = progressView.progress < 0.999;
-            } else {
-                progressView.alpha = 0;
-            }
-            
-            cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : @" ";
-            cell.detailTextLabel.text = [detailObject isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)] : cell.detailTextLabel.text;
-            cell.textLabel.text = self.photoData[i][0];
-            
-            cell.textLabel.font = [UIFont fontWithName:@"Futura-Medium" size:cell.textLabel.font.pointSize];
+            [images addObject:[NSNull null]];
+            i++;
         }
-        self.delegate.tableViewCells = [cells copy];
+        self.delegate.shrunkenImages = images;
     }
-    return self.delegate.tableViewCells;
+    return self.delegate.shrunkenImages;
 }
 
 - (NSOperationQueue *)photoLoadingQueue
@@ -99,9 +84,14 @@
 - (void)plistLoaderNamed:(NSString *)name updatedPlist:(NSDictionary *)plist
 {
     self.photoData = [self samplePhotoDataFromPlist:plist];
-    [self.delegate setDetailObjects:nil];
-    self.delegate.tableViewCells = nil;
-    [self.tableView performSelector:@selector(reloadData) withObject:nil afterDelay:0.1];
+    self.delegate.detailObjects = nil;
+    self.delegate.detailObjects = [[self loadedDetailObjects] mutableCopy];
+    if (self.delegate.shrunkenImages.count) {
+        self.delegate.shrunkenImages = nil;
+        [self shrunkenImages];
+    }
+    [self.delegate fullReloadSampler];
+    //[self.tableView performSelector:@selector(reloadData) withObject:nil afterDelay:0.1];
 }
 
 - (void)viewWillAppear:(BOOL)animated
@@ -152,7 +142,8 @@
 // do not put in getter because want to be threadsafe
 - (NSArray *)loadedDetailObjects
 {
-    if (!self.delegate.detailObjects) {
+    if (self.delegate.detailObjects.count != self.photoData.count) {
+        NSLog(@"Loading Detail Objects");
         NSMutableArray *detailObjects = [NSMutableArray array];
         int index = 0;
         __block BOOL foundBumData = NO;
@@ -171,7 +162,9 @@
                         if (foundBumData) return;
                         [[NSOperationQueue mainQueue] addOperationWithBlock:^{
                             if (downloaded) {
-                                [self.delegate setDetailObject:downloaded forIndexPath:[NSIndexPath indexPathForRow:index inSection:0]];
+                                self.delegate.detailObjects[index] = downloaded;
+                                [self resizeImage:downloaded forIndex:index];
+                                [self.delegate reloadSamplerAtIndex:index];
                             } else {
                                 foundBumData = YES;
                                 [self indexHasBumData:index];
@@ -190,7 +183,7 @@
             }
             index++;
         }
-        [self.delegate setDetailObjects:[detailObjects copy]];
+        [self.delegate setDetailObjects:detailObjects];
     }
     return self.delegate.detailObjects;
 }
@@ -236,12 +229,58 @@
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
-    UITableViewCell *cell = self.tableViewCells[indexPath.row];
+    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"somethin"];
+    if (!cell) cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:@"somethin"];
+
+    UIImageView *imageView;
+    if (!(imageView = (UIImageView *)[cell.contentView viewWithTag:CELL_IMAGE_TAG])) {
+        imageView = [[UIImageView alloc] initWithFrame:CGRectMake(self.view.bounds.size.width - IMAGE_PADDING - IMAGE_WIDTH, IMAGE_PADDING, IMAGE_WIDTH, IMAGE_HEIGHT)];
+        imageView.contentMode = UIViewContentModeScaleAspectFit;
+        imageView.tag = CELL_IMAGE_TAG;
+        [cell.contentView addSubview:imageView];
+    }
+    
+    UIProgressView *progressView;
+    if (!(progressView = (UIProgressView *)[cell.contentView viewWithTag:CELL_PROGRESS_TAG])) {
+        progressView = [[UIProgressView alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 2)];
+        progressView.tag = CELL_PROGRESS_TAG;
+        [cell.contentView addSubview:progressView];
+    }
+    
+    id detailObject = self.delegate.detailObjects[indexPath.row];
+    
+    if ([detailObject isKindOfClass:[UIImage class]]) {
+        UIImage *image = self.shrunkenImages[indexPath.row];
+        if ([image isKindOfClass:[UIImage class]]) {
+            imageView.image = image;
+            cell.detailTextLabel.text = @" ";
+        } else {
+            imageView.image = nil;
+            cell.detailTextLabel.text = @"Loading";
+        }
+    } else {
+        imageView.image = nil;
+    }
+    
+    if ([detailObject isKindOfClass:[NSNumber class]]) {
+        progressView.progress = [detailObject doubleValue];
+        progressView.alpha = progressView.progress < 0.999;
+        cell.detailTextLabel.text = [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)];
+    } else {
+        progressView.alpha = 0;
+    }
+    
+    if ([detailObject isKindOfClass:[NSString class]]) {
+        cell.detailTextLabel.text = detailObject;
+    }
+    
+    cell.textLabel.text = self.photoData[indexPath.row][0];
+    cell.textLabel.font = [UIFont fontWithName:@"Futura-Medium" size:cell.textLabel.font.pointSize];
     
     return cell;
 }
 
-- (void)resizeImage:(UIImage *)image forCell:(UITableViewCell *)cell
+- (void)resizeImage:(UIImage *)image forIndex:(int)index
 {
     [self.photoLoadingQueue addOperationWithBlock:^{
         CGFloat newHeight = image.size.height;
@@ -251,28 +290,12 @@
         scaleToHeight = scaleToWidth = MIN(scaleToWidth, scaleToHeight);
         UIImage *resized = [self.class imageWithImage:image scaledToSize:CGSizeMake(newWidth*scaleToWidth, newHeight*scaleToHeight)];
         [[NSOperationQueue mainQueue] addOperationWithBlock:^{
-            UIImageView *imageView = (UIImageView *)[cell.contentView viewWithTag:CELL_IMAGE_TAG];
-            imageView.image = resized; // NOTE: THIS IS EXTRAORDINARILY SLOW FOR BIG IMAGES (disrupting scrolling). THEREFORE SHRINK IMAGES FIRST
-            cell.detailTextLabel.text = @" ";
+            if (index < self.delegate.shrunkenImages.count) {
+                self.delegate.shrunkenImages[index] = resized;
+                [self.delegate reloadSamplerAtIndex:index];
+            }
         }];
     }];
-}
-
-// sets text or image to be on screen in the right place
-- (void)setDetailObject:(id)detailObject forIndexPath:(NSIndexPath *)indexPath
-{
-    UITableViewCell *cell = self.tableViewCells[indexPath.row];
-    if ([detailObject isKindOfClass:[UIImage class]]) {
-        [self resizeImage:detailObject forCell:cell];
-    } else {
-        cell.detailTextLabel.text = [detailObject isKindOfClass:[NSString class]] ? detailObject : @" ";
-        cell.detailTextLabel.text = [detailObject isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%d%%", (int)([detailObject doubleValue]*100)] : cell.detailTextLabel.text;
-        if ([detailObject isKindOfClass:[NSNumber class]]) {
-            [self setProgress:[detailObject floatValue] forIndexPath:indexPath];
-        } else {
-            [self setProgress:nanf("download failed") forIndexPath:indexPath];
-        }
-    }
 }
 
 + (UIImage *)imageWithImage:(UIImage *)image scaledToSize:(CGSize)newSize {
@@ -289,7 +312,8 @@
 // puts image on screen, stores it in memory, and updates photoData (locally and in NSUserDefaults)
 - (void)storeImage:(UIImage *)image named:(NSString *)name forIndexPath:(NSIndexPath *)indexPath
 {
-    [self.delegate setDetailObject:@"Saving" forIndexPath:indexPath];
+    self.delegate.detailObjects[indexPath.row] = @"Saving";
+    [self.delegate reloadSamplerAtIndex:(int)indexPath.row];
     
     [[[NSOperationQueue alloc] init] addOperationWithBlock:^{
         
@@ -305,9 +329,8 @@
         [[NSUserDefaults standardUserDefaults] synchronize];
         
         UIImage *retrieveImage = [ColorImageDownloader getImageNamed:path];
-        [[NSOperationQueue mainQueue] addOperationWithBlock:^{
-            [self.delegate setDetailObject:retrieveImage forIndexPath:indexPath];
-        }];
+        self.delegate.detailObjects[indexPath.row] = retrieveImage;
+        [self resizeImage:retrieveImage forIndex:(int)indexPath.row];
     }];
 }
 
@@ -330,29 +353,35 @@
     if ([detailObject isEqual:MUST_DOWNLOAD_TEXT]) {
         // download image
         [tableView deselectRowAtIndexPath:indexPath animated:YES];
-        [self.delegate setDetailObject:@(0) forIndexPath:indexPath];
+        self.delegate.detailObjects[indexPath.row] = @(0);
+        [self.delegate reloadSamplerAtIndex:(int)indexPath.row];
         NSURL *url = [NSURL URLWithString:self.photoData[indexPath.row][1]];
         NSString *name = [[url lastPathComponent] substringToIndex:[[url lastPathComponent] rangeOfString:@"."].location];
         __block NSUInteger totalBytes = 100000;
         __block NSUInteger loadedBytes = 0;
         [ColorImageDownloader downloadImageForURL:url completionBlock:^(UIImage *image, NSUInteger bytes) {
-            [self.delegate setDetailObject:@(1) forIndexPath:indexPath];
+            self.delegate.detailObjects[indexPath.row] = @(1);
+            [self.delegate reloadSamplerAtIndex:(int)indexPath.row];
             [self storeImage:image named:name forIndexPath:indexPath];
         } progressBlocks:^(NSUInteger bytesLoaded) {
             loadedBytes += bytesLoaded;
             double progress = ((double)loadedBytes)/totalBytes;
-            [self.delegate setDetailObject:@(progress) forIndexPath:indexPath];
+            self.delegate.detailObjects[indexPath.row] = @(progress);
+            [self.delegate reloadSamplerAtIndex:(int)indexPath.row];
         } :^(NSUInteger bytesTotal) {
             if (bytesTotal > 0) totalBytes = bytesTotal;
             double progress = ((double)loadedBytes)/totalBytes;
-            [self.delegate setDetailObject:@(progress) forIndexPath:indexPath];
+            self.delegate.detailObjects[indexPath.row] = @(progress);
+            [self.delegate reloadSamplerAtIndex:(int)indexPath.row];
         } failureBlock:^(NSError *error) {
             UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Connection Failure" message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert];
             [alert addAction:[UIAlertAction actionWithTitle:@"Ok" style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
-                [self.delegate setDetailObject:MUST_DOWNLOAD_TEXT forIndexPath:indexPath];
+                self.delegate.detailObjects[indexPath.row] = MUST_DOWNLOAD_TEXT;
+                [self.delegate reloadSamplerAtIndex:(int)indexPath.row];
             }]];
             [self presentViewController:alert animated:YES completion:nil];
-            [self.delegate setDetailObject:@"Download Failed" forIndexPath:indexPath];
+            self.delegate.detailObjects[indexPath.row] = @"Download Failed";
+            [self.delegate reloadSamplerAtIndex:(int)indexPath.row];
         }];
     } else if ([detailObject isKindOfClass:[UIImage class]]) {
         // return image
@@ -364,6 +393,28 @@
 {
     id object = [self loadedDetailObjects][indexPath.row];
     return [object isEqual:MUST_DOWNLOAD_TEXT] || [object isKindOfClass:[UIImage class]];
+}
+
+- (void)deleteImageAtIndex:(int)index {
+    NSArray *photoData = self.photoData[index];
+    if ([photoData[2] intValue] == StorageLocal) {
+        [ColorImageDownloader removeImageNamed:photoData[1]];
+    }
+    
+    NSMutableArray *mutablePhotosData = [NSMutableArray arrayWithArray:self.photoData];
+    [mutablePhotosData removeObjectAtIndex:index];
+    self.photoData = [mutablePhotosData copy];
+    [[NSUserDefaults standardUserDefaults] setObject:self.photoData forKey:SAMPLE_PHOTO_KEY];
+    [[NSUserDefaults standardUserDefaults] synchronize];
+    [self.delegate.detailObjects removeObjectAtIndex:index];
+    [self.delegate.shrunkenImages removeObjectAtIndex:index];
+    [self.delegate fullReloadSampler];
+}
+
+- (void)tableView:(UITableView *)tableView commitEditingStyle:(UITableViewCellEditingStyle)editingStyle forRowAtIndexPath:(NSIndexPath *)indexPath {
+    if (editingStyle == UITableViewCellEditingStyleDelete) {
+        [self deleteImageAtIndex:(int)indexPath.row];
+    }
 }
 
 @end

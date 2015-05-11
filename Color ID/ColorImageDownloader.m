@@ -199,12 +199,21 @@ typedef void(^ErrorCallback)(NSError *);
 
 + (UIImage *)getImageNamed:(NSString *)name
 {
-    if ([name rangeOfString:@"."].length == 1) {
+    if ([name rangeOfString:@"."].length != 1) {
         name = [name stringByAppendingPathExtension:@"png"];
     }
     NSString *path = [(NSString *)NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).lastObject stringByAppendingPathComponent:name];
     UIImage *downloaded = [UIImage imageWithContentsOfFile:path];
     return downloaded;
+}
+
++ (void)removeImageNamed:(NSString *)name {
+    if ([name rangeOfString:@"."].length != 1) {
+        name = [name stringByAppendingPathExtension:@"png"];
+    }
+    NSString *path = [(NSString *)NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).lastObject stringByAppendingPathComponent:name];
+    NSFileManager *fileManager = [NSFileManager defaultManager];
+    [fileManager removeItemAtPath:path error:NULL];
 }
 
 @end
