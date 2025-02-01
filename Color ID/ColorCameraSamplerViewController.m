@@ -24,7 +24,7 @@
 static void * CapturingStillImageContext = &CapturingStillImageContext;
 static void * SessionRunningAndDeviceAuthorizedContext = &SessionRunningAndDeviceAuthorizedContext;
 
-@interface ColorCameraSamplerViewController () <AVCaptureVideoDataOutputSampleBufferDelegate>
+@interface ColorCameraSamplerViewController () <AVCaptureVideoDataOutputSampleBufferDelegate, AVCapturePhotoCaptureDelegate>
 
 // For use in the storyboards.
 @property (nonatomic, weak) IBOutlet ColorCameraPreviewView *previewView;
@@ -54,7 +54,7 @@ static void * SessionRunningAndDeviceAuthorizedContext = &SessionRunningAndDevic
 @property (nonatomic) dispatch_queue_t sessionQueue; // Communicate with the session and other session objects on this queue.
 @property (nonatomic) AVCaptureSession *session;
 @property (nonatomic) AVCaptureDeviceInput *videoDeviceInput;
-@property (nonatomic) AVCaptureStillImageOutput *stillImageOutput;
+@property (nonatomic) AVCapturePhotoOutput *stillImageOutput;
 
 // Utilities.
 @property (nonatomic, getter = isDeviceAuthorized) BOOL deviceAuthorized;
@@ -146,16 +146,16 @@ static void * SessionRunningAndDeviceAuthorizedContext = &SessionRunningAndDevic
             default:
                 break;
         }
-    } while (![self.class device:[[self videoDeviceInput] device] supportsFlashMode:next]);
+    } while (![self.class device:[[self videoDeviceInput] device] photoOutput:self.stillImageOutput supportsFlashMode:next]);
     self.flashMode = next;
 }
 
-+ (BOOL)device:(AVCaptureDevice *)device supportsFlashMode:(AVCaptureFlashMode)flashMode
++ (BOOL)device:(AVCaptureDevice *)device photoOutput:(AVCapturePhotoOutput *)photoOutput supportsFlashMode:(AVCaptureFlashMode)flashMode
 {
     if (flashMode == AVCaptureFlashModeOff) {
         return YES;
     }
-    return [device hasFlash] && [device isFlashModeSupported:flashMode];
+    return [device hasFlash] && [photoOutput.supportedFlashModes containsObject:@(flashMode)];
 }
 
 - (IBAction)buttonPressed:(UIView *)sender
@@ -513,7 +513,9 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         [ColorCameraSamplerViewController setFlashMode:self.flashMode forDevice:[[self videoDeviceInput] device]];
         
         // Capture a still image.
-        [[self stillImageOutput] captureStillImageAsynchronouslyFromConnection:[[self stillImageOutput] connectionWithMediaType:AVMediaTypeVideo] completionHandler:^(CMSampleBufferRef imageDataSampleBuffer, NSError *error) {
+        AVCapturePhotoSettings *settings = [AVCapturePhotoSettings photoSettings];
+        [[self stillImageOutput] capturePhotoWithSettings:settings delegate:self];
+        /* [[self stillImageOutput] captureStillImageAsynchronouslyFromConnection:[[self stillImageOutput] connectionWithMediaType:AVMediaTypeVideo] completionHandler:^(CMSampleBufferRef imageDataSampleBuffer, NSError *error) {
             
             if (imageDataSampleBuffer)
             {
@@ -521,8 +523,19 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
                 UIImage *image = [[UIImage alloc] initWithData:imageData];
                 [self.delegate cameraSamplerTookPhoto:image];
             }
-        }];
+        }];*/
     });
+}
+
+- (void)captureOutput:(AVCapturePhotoOutput *)output didFinishProcessingPhoto:(nonnull AVCapturePhoto *)photo error:(nullable NSError *)error {
+    if (error != nil) {
+        NSLog(@"error in capturing photo output: %@", error.localizedDescription);
+        return;
+    }
+    UIImage *image = [UIImage imageWithCGImage:photo.CGImageRepresentation];
+    if (image) {
+        [self.delegate cameraSamplerTookPhoto:image];
+    }
 }
 
 - (IBAction)focusAndExposeTap:(UIGestureRecognizer *)gestureRecognizer

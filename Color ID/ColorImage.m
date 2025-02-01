@@ -22,7 +22,7 @@ typedef int(^OffsetCalculator)(CGPoint);
 
 - (instancetype)init
 {
-    [NSException raise:@"Color Image must be initialized with an image" format:nil];
+    [NSException raise:@"Color Image must be initialized with an image" format:@"ABORT"];
     return nil;
 }
 

@@ -18,7 +18,7 @@
 
 //#define WHEEL
 
-@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate, UIWebViewDelegate, CameraSamplerDelegate, UIPopoverControllerDelegate, PlistLoaderDelegate> {
+@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate, UIWebViewDelegate, CameraSamplerDelegate, UIPopoverPresentationControllerDelegate, PlistLoaderDelegate> {
     BOOL presentedWheel;
 }
 @property BOOL presentingAlert;
@@ -27,8 +27,6 @@
 @property (strong) UIColor *displayedColor;
 
 @property ColorImage *imageColorFinder;
-
-@property (strong) UIStoryboardPopoverSegue *popoverSegue;
 
 @property BOOL slidersExpanded;
 @property int expansionAnimations;
@@ -54,8 +52,7 @@
 
 @synthesize shrunkenImages=_shrunkenImages;
 
-- (void)popoverControllerDidDismissPopover:(UIPopoverController *)popoverController
-{
+- (void)popoverPresentationControllerDidDismissPopover:(UIPopoverPresentationController *)popoverPresentationController {
     self.samplesButton.enabled = YES;
     self.libraryButton.enabled = YES;
 }
@@ -189,14 +186,18 @@
     //picker.allowsEditing=YES; // if yes, this will allow resize and crop, but in some cases some cropping is mandatory, so this isn't good
     picker.delegate=self;
     if (inPopover) {
-        picker.contentSizeForViewInPopover = CGSizeMake(100, 200);
-        self.popover = [[UIPopoverController alloc] initWithContentViewController:picker];
-        [self.popover presentPopoverFromRect:[self.view convertRect:self.libraryButton.frame fromView:self.libraryButton.superview] inView:self.view permittedArrowDirections:UIPopoverArrowDirectionDown animated:YES];
-        self.popover.delegate = self;
+        picker.modalPresentationStyle = UIModalPresentationPopover;
+        picker.popoverPresentationController.sourceView = self.libraryButton;
+        picker.popoverPresentationController.permittedArrowDirections = UIPopoverArrowDirectionDown;
+        picker.popoverPresentationController.delegate = self;
+        // picker.contentSizeForViewInPopover = CGSizeMake(100, 200);
+        // self.popover = [[UIPopoverController alloc] initWithContentViewController:picker];
+        // [self.popover presentPopoverFromRect:[self.view convertRect:self.libraryButton.frame fromView:self.libraryButton.superview] inView:self.view permittedArrowDirections:UIPopoverArrowDirectionDown animated:YES];
+        // self.popover.delegate = self;
     } else {
         picker.modalTransitionStyle = UIModalTransitionStyleCrossDissolve;
-        [self presentViewController:picker animated:YES completion:nil];
     }
+    [self presentViewController:picker animated:YES completion:nil];
 }
 
 - (void)collectData {
@@ -321,11 +322,6 @@
     } else if ([segue.identifier isEqualToString:@"Camera"]) {
         ColorCameraSamplerViewController * dest = segue.destinationViewController;
         dest.delegate = self;
-    }
-    
-    if ([segue isKindOfClass:[UIStoryboardPopoverSegue class]]) {
-        self.popoverSegue = (UIStoryboardPopoverSegue *)segue;
-        self.popoverSegue.popoverController.delegate = self;
     }
 }
 
@@ -621,7 +617,7 @@
 // from http://stackoverflow.com/questions/2899699/uiwebview-open-links-in-safari
 -(BOOL) webView:(UIWebView *)inWeb shouldStartLoadWithRequest:(NSURLRequest *)inRequest navigationType:(UIWebViewNavigationType)inType {
     if ( inType == UIWebViewNavigationTypeLinkClicked ) {
-        [[UIApplication sharedApplication] openURL:[inRequest URL]];
+        [[UIApplication sharedApplication] openURL:[inRequest URL] options:@{} completionHandler:nil];
         return NO;
     }
     

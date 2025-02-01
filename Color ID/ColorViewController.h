@@ -37,6 +37,4 @@
 - (IBAction)openLibary:(id)sender;
 - (IBAction)openSamples:(id)sender;
 
-@property (strong) UIPopoverController *popover;
-
 @end

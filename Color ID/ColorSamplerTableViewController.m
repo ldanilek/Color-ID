@@ -26,12 +26,16 @@
 @implementation ColorSamplerTableViewController
 
 - (void)reload {
-    [self.tableView reloadData];
+    [[NSOperationQueue mainQueue] addOperationWithBlock:^{
+        [self.tableView reloadData];
+    }];
 }
 
 // only reload one at a time if possible. this way the others remain interactive
 - (void)reloadAtIndex:(int)index {
-    [self.tableView reloadRowsAtIndexPaths:@[[NSIndexPath indexPathForRow:index inSection:0]] withRowAnimation:UITableViewRowAnimationNone];
+    [[NSOperationQueue mainQueue] addOperationWithBlock:^{
+        [self.tableView reloadRowsAtIndexPaths:@[[NSIndexPath indexPathForRow:index inSection:0]] withRowAnimation:UITableViewRowAnimationNone];
+    }];
 }
 
 - (NSArray *)shrunkenImages {
