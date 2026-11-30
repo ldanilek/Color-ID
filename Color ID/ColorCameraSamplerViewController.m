@@ -24,6 +24,7 @@
 static void * SessionRunningAndDeviceAuthorizedContext = &SessionRunningAndDeviceAuthorizedContext;
 
 @interface ColorCameraSamplerViewController () <AVCaptureVideoDataOutputSampleBufferDelegate, AVCapturePhotoCaptureDelegate>
+@property UIEdgeInsets appliedSafeInsets;
 
 // For use in the storyboards.
 @property (nonatomic, weak) IBOutlet ColorCameraPreviewView *previewView;
@@ -272,7 +273,16 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
 
 - (AVCaptureVideoOrientation)currentVideoOrientation
 {
-    UIInterfaceOrientation orientation = self.view.window.windowScene.interfaceOrientation;
+    UIWindowScene *scene = self.view.window.windowScene;
+    if (!scene) {
+        for (UIScene *connected in [UIApplication sharedApplication].connectedScenes) {
+            if ([connected isKindOfClass:[UIWindowScene class]]) {
+                scene = (UIWindowScene *)connected;
+                break;
+            }
+        }
+    }
+    UIInterfaceOrientation orientation = scene ? scene.interfaceOrientation : UIInterfaceOrientationUnknown;
     if (orientation == UIInterfaceOrientationUnknown) orientation = UIInterfaceOrientationPortrait;
     return (AVCaptureVideoOrientation)orientation;
 }
@@ -408,6 +418,28 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         [self removeObserver:self forKeyPath:@"sessionRunningAndDeviceAuthorized" context:SessionRunningAndDeviceAuthorizedContext];
     });
     [super viewDidDisappear:animated];
+}
+
+- (void)viewDidLayoutSubviews
+{
+    [super viewDidLayoutSubviews];
+    [self applySafeAreaInsets];
+}
+
+// The storyboards use fixed frames, so shift the header and toolbar out of the notch / home indicator.
+- (void)applySafeAreaInsets
+{
+    UIEdgeInsets safe = self.view.safeAreaInsets;
+    CGFloat top = MAX(0, safe.top - 0);
+    CGFloat bottom = safe.bottom;
+    CGFloat dTop = top - self.appliedSafeInsets.top;
+    CGFloat dBottom = bottom - self.appliedSafeInsets.bottom;
+    if (dTop == 0 && dBottom == 0) return;
+    self.appliedSafeInsets = UIEdgeInsetsMake(top, 0, bottom, 0);
+    UIView *header = self.colorNameLabel.superview;
+    UIView *toolbar = self.flashButton.superview;
+    header.frame = CGRectOffset(header.frame, 0, dTop);
+    toolbar.frame = CGRectOffset(toolbar.frame, 0, -dBottom);
 }
 
 - (BOOL)prefersStatusBarHidden

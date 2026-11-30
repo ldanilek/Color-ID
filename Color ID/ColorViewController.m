@@ -30,6 +30,7 @@
 @property ColorImage *imageColorFinder;
 
 @property BOOL slidersExpanded;
+@property UIEdgeInsets appliedSafeInsets;
 @property int expansionAnimations;
 
 @end
@@ -552,6 +553,31 @@
     // self.blueLabel.accessibilityLabel = @"Blue component";
     [self sliderMoved:nil];
     
+    self.imageDrawView.frame = self.scrollView.frame;
+}
+
+- (void)viewDidLayoutSubviews
+{
+    [super viewDidLayoutSubviews];
+    [self applySafeAreaInsets];
+}
+
+// The storyboards use fixed frames, so shift the header and toolbar out of the notch / home indicator.
+- (void)applySafeAreaInsets
+{
+    UIEdgeInsets safe = self.view.safeAreaInsets;
+    CGFloat top = MAX(0, safe.top - 20);
+    CGFloat bottom = safe.bottom;
+    CGFloat dTop = top - self.appliedSafeInsets.top;
+    CGFloat dBottom = bottom - self.appliedSafeInsets.bottom;
+    if (dTop == 0 && dBottom == 0) return;
+    self.appliedSafeInsets = UIEdgeInsetsMake(top, 0, bottom, 0);
+    UIView *header = self.nameLabel.superview;
+    UIView *toolbar = self.cameraButton.superview;
+    header.frame = CGRectOffset(header.frame, 0, dTop);
+    toolbar.frame = CGRectOffset(toolbar.frame, 0, -dBottom);
+    CGRect f = self.scrollView.frame;
+    self.scrollView.frame = CGRectMake(f.origin.x, f.origin.y + dTop, f.size.width, f.size.height - dTop - dBottom);
     self.imageDrawView.frame = self.scrollView.frame;
 }
 
