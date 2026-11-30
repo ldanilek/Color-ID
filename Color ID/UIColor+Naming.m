@@ -58,26 +58,32 @@ typedef CGFloat(^ChanceCalculator)(CGFloat *features);
     return colors;
 }
 
-// The learned model misnames saturated reds (pure red scores "orange"), so colors
-// very close to a saturated primary reference color take that name directly.
+// The learned model misnames saturated reds (pure red scores "orange") and near-neutral
+// pixels (#010000 scores "red"), so colors very close to a reference color take that name.
+// Black and white use a tighter radius so dark and pale tints still reach the model.
 #define REFERENCE_COLOR_DISTANCE (0.15)
+#define NEUTRAL_REFERENCE_DISTANCE (0.05)
 
 - (NSString *)referenceColorName
 {
     static NSDictionary *references = nil;
     if (!references) {
-        references = @{@"red": @[@1, @0, @0], @"green": @[@0, @1, @0], @"blue": @[@0, @0, @1],
-                       @"yellow": @[@1, @1, @0]};
+        references = @{@"red": @[@1, @0, @0, @REFERENCE_COLOR_DISTANCE],
+                       @"green": @[@0, @1, @0, @REFERENCE_COLOR_DISTANCE],
+                       @"blue": @[@0, @0, @1, @REFERENCE_COLOR_DISTANCE],
+                       @"yellow": @[@1, @1, @0, @REFERENCE_COLOR_DISTANCE],
+                       @"black": @[@0, @0, @0, @NEUTRAL_REFERENCE_DISTANCE],
+                       @"white": @[@1, @1, @1, @NEUTRAL_REFERENCE_DISTANCE]};
     }
     CGFloat r, g, b;
     if (![self getRed:&r green:&g blue:&b alpha:NULL]) return nil;
     NSString *closest = nil;
-    double closestDistance = REFERENCE_COLOR_DISTANCE;
+    double closestDistance = INFINITY;
     for (NSString *referenceName in references) {
         NSArray *rgb = references[referenceName];
         double dr = r - [rgb[0] doubleValue], dg = g - [rgb[1] doubleValue], db = b - [rgb[2] doubleValue];
         double distance = sqrt(dr*dr + dg*dg + db*db);
-        if (distance < closestDistance) {
+        if (distance < [rgb[3] doubleValue] && distance < closestDistance) {
             closestDistance = distance;
             closest = referenceName;
         }

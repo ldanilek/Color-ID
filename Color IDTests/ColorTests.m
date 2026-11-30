@@ -40,6 +40,8 @@
     XCTAssertEqualObjects([[UIColor colorWithRed:1 green:.5 blue:0 alpha:1] name], @"orange");
     XCTAssertEqualObjects([[UIColor colorWithRed:.5 green:0 blue:.5 alpha:1] name], @"purple");
     XCTAssertEqualObjects([[UIColor colorWithRed:0 green:.125 blue:0 alpha:1] name], @"green");
+    XCTAssertEqualObjects([[UIColor colorWithRed:1/255.0 green:0 blue:0 alpha:1] name], @"black");
+    XCTAssertEqualObjects([[UIColor colorWithRed:1 green:254/255.0 blue:1 alpha:1] name], @"white");
 }
 
 @end
