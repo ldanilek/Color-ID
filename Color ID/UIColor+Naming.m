@@ -59,7 +59,7 @@ typedef CGFloat(^ChanceCalculator)(CGFloat *features);
 }
 
 // The learned model misnames saturated reds (pure red scores "orange"), so colors
-// very close to a primary reference color take that name directly.
+// very close to a saturated primary reference color take that name directly.
 #define REFERENCE_COLOR_DISTANCE (0.15)
 
 - (NSString *)referenceColorName
@@ -67,7 +67,7 @@ typedef CGFloat(^ChanceCalculator)(CGFloat *features);
     static NSDictionary *references = nil;
     if (!references) {
         references = @{@"red": @[@1, @0, @0], @"green": @[@0, @1, @0], @"blue": @[@0, @0, @1],
-                       @"yellow": @[@1, @1, @0], @"white": @[@1, @1, @1], @"black": @[@0, @0, @0]};
+                       @"yellow": @[@1, @1, @0]};
     }
     CGFloat r, g, b;
     if (![self getRed:&r green:&g blue:&b alpha:NULL]) return nil;
