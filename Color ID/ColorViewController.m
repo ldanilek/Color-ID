@@ -14,11 +14,12 @@
 #import "ColorSamplerTableViewController.h"
 #import "ColorImageDownloader.h"
 #import <QuartzCore/QuartzCore.h>
+#import <WebKit/WebKit.h>
 #import "ColorCameraSamplerViewController.h"
 
 //#define WHEEL
 
-@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate, UIWebViewDelegate, CameraSamplerDelegate, UIPopoverPresentationControllerDelegate, PlistLoaderDelegate> {
+@interface ColorViewController () <ColorSearchDelegate, ColorSamplerDelegate, WKNavigationDelegate, CameraSamplerDelegate, UIPopoverPresentationControllerDelegate, PlistLoaderDelegate> {
     BOOL presentedWheel;
 }
 @property BOOL presentingAlert;
@@ -40,7 +41,7 @@
 - (ColorPlistLoader *)plistLoader
 {
     if (!_plistLoader) {
-        _plistLoader = [[ColorPlistLoader alloc] initWithName:@"Sample Photos" defaultName:@"SamplePhotos" url:@"http://leedanilek.com/colorid_data/SamplePhotos.plist" delegate:self];
+        _plistLoader = [[ColorPlistLoader alloc] initWithName:@"Sample Photos" defaultName:@"SamplePhotos" url:@"https://www.leedanilek.com/colorid_data/SamplePhotos.plist" delegate:self];
     }
     return _plistLoader;
 }
@@ -52,7 +53,7 @@
 
 @synthesize shrunkenImages=_shrunkenImages;
 
-- (void)popoverPresentationControllerDidDismissPopover:(UIPopoverPresentationController *)popoverPresentationController {
+- (void)presentationControllerDidDismiss:(UIPresentationController *)presentationController {
     self.samplesButton.enabled = YES;
     self.libraryButton.enabled = YES;
 }
@@ -178,7 +179,7 @@
 - (void)pickerForSourceType:(UIImagePickerControllerSourceType)sourceType
 {
     UIImagePickerController *picker = [[UIImagePickerController alloc] init];
-    BOOL inPopover = UI_USER_INTERFACE_IDIOM()==UIUserInterfaceIdiomPad;
+    BOOL inPopover = self.traitCollection.userInterfaceIdiom==UIUserInterfaceIdiomPad;
     picker.sourceType = sourceType;
     if (sourceType == UIImagePickerControllerSourceTypeCamera) {
         inPopover=NO;
@@ -203,13 +204,6 @@
 - (void)collectData {
     ColorCollectDataViewController *collect = [[ColorCollectDataViewController alloc] init];
     [self presentViewController:collect animated:YES completion:nil];
-}
-
-- (void)actionSheet:(UIActionSheet *)actionSheet clickedButtonAtIndex:(NSInteger)buttonIndex
-{
-    self.presentingAlert = NO;
-    if (buttonIndex == actionSheet.cancelButtonIndex) return;
-    [self performSelector:@selector(choosePhotoWithChooserType:) withObject:[actionSheet buttonTitleAtIndex:buttonIndex] afterDelay:0.1];
 }
 
 - (void)choosePhotoWithChooserType:(NSString *)type {
@@ -592,15 +586,17 @@
     
     //if (UIUserInterfaceIdiomPad==UI_USER_INTERFACE_IDIOM()) vc.title=@"Info";
     UINavigationController *navcon = [[UINavigationController alloc] initWithRootViewController:vc];
-    navcon.navigationBar.barStyle=UIBarStyleBlackOpaque;
+    navcon.navigationBar.barStyle=UIBarStyleBlack;
     UIBarButtonItem *backButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(dismissVC)];
     vc.navigationItem.rightBarButtonItem = backButton;
     vc.title = @"Color Identifier";
     CGRect webViewFrame = self.view.bounds;
     //webViewFrame.size.height-=[[navcon navigationBar] bounds].size.height;
-    UIWebView *webView = [[UIWebView alloc] initWithFrame:webViewFrame];
+    WKWebView *webView = [[WKWebView alloc] initWithFrame:webViewFrame configuration:[[WKWebViewConfiguration alloc] init]];
+    webView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    webView.accessibilityIdentifier = @"helpWebView";
     vc.view.backgroundColor=[UIColor blackColor];
-    webView.delegate = self;
+    webView.navigationDelegate = self;
     webView.opaque = NO;
     webView.backgroundColor = [UIColor clearColor];
     NSString *path = [[NSBundle mainBundle] pathForResource:@"help.html" ofType:nil];
@@ -615,13 +611,14 @@
 }
 
 // from http://stackoverflow.com/questions/2899699/uiwebview-open-links-in-safari
--(BOOL) webView:(UIWebView *)inWeb shouldStartLoadWithRequest:(NSURLRequest *)inRequest navigationType:(UIWebViewNavigationType)inType {
-    if ( inType == UIWebViewNavigationTypeLinkClicked ) {
-        [[UIApplication sharedApplication] openURL:[inRequest URL] options:@{} completionHandler:nil];
-        return NO;
+- (void)webView:(WKWebView *)webView decidePolicyForNavigationAction:(WKNavigationAction *)navigationAction decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler
+{
+    if (navigationAction.navigationType == WKNavigationTypeLinkActivated && navigationAction.request.URL) {
+        [[UIApplication sharedApplication] openURL:navigationAction.request.URL options:@{} completionHandler:nil];
+        decisionHandler(WKNavigationActionPolicyCancel);
+        return;
     }
-    
-    return YES;
+    decisionHandler(WKNavigationActionPolicyAllow);
 }
 
 static NSString *hexForVal(int val)
@@ -781,10 +778,9 @@ static NSString *formatPercent(CGFloat val)
     [super viewDidDisappear:animated];
 }
 
-- (BOOL)shouldAutorotateToInterfaceOrientation:(UIInterfaceOrientation)interfaceOrientation
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations
 {
-    // Return YES for supported orientations
-    return (interfaceOrientation==UIInterfaceOrientationPortrait)||(interfaceOrientation==UIInterfaceOrientationPortraitUpsideDown);//YES;//(interfaceOrientation != UIInterfaceOrientationPortraitUpsideDown);
+    return UIInterfaceOrientationMaskPortrait | UIInterfaceOrientationMaskPortraitUpsideDown;
 }
 
 @end

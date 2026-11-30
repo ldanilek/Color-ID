@@ -9,7 +9,7 @@
 #import "ColorCollectDataViewController.h"
 #import <MessageUI/MessageUI.h>
 
-static float randColorValue() {
+static float randColorValue(void) {
     return 1.*rand()/RAND_MAX;
 }
 

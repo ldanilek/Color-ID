@@ -9,7 +9,7 @@
 #import <UIKit/UIKit.h>
 #import "ColorImageView.h"
 
-@interface ColorViewController : UIViewController <UINavigationControllerDelegate, UIImagePickerControllerDelegate, UIActionSheetDelegate, UITextFieldDelegate, UIScrollViewDelegate>
+@interface ColorViewController : UIViewController <UINavigationControllerDelegate, UIImagePickerControllerDelegate, UITextFieldDelegate, UIScrollViewDelegate>
 
 + (BOOL)colorBlind;
 - (void)displayColor:(UIColor *)color;
