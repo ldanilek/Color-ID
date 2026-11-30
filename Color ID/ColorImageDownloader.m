@@ -77,9 +77,15 @@ typedef void(^ErrorCallback)(NSError *);
         if (failed) failed([NSError errorWithDomain:@"Connection error" code:100 userInfo:@{NSLocalizedDescriptionKey : @"Could not create connection"}]);
         return;
     }
+    if ([url.scheme isEqualToString:@"http"]) {
+        NSURLComponents *components = [NSURLComponents componentsWithURL:url resolvingAgainstBaseURL:NO];
+        components.scheme = @"https";
+        url = components.URL ?: url;
+    }
     ColorDownloaderDelegate *delegate = [[ColorDownloaderDelegate alloc] initWithCompletionBlock:completionBlock progressBlocks:bytesLoaded :bytesTotal failureBlock:failed];
     NSURLSession *session = [NSURLSession sessionWithConfiguration:[NSURLSessionConfiguration defaultSessionConfiguration] delegate:delegate delegateQueue:[NSOperationQueue mainQueue]];
     [[session dataTaskWithURL:url] resume];
+    [session finishTasksAndInvalidate];
 }
 
 // from http://stackoverflow.com/questions/3554244/uiimagepngrepresentation-issues-images-rotated-by-90-degrees
