@@ -23,4 +23,20 @@
     XCTAssertEqualObjects([color name], @"white", @"white");
 }
 
+- (void)testPrimaryColorNames
+{
+    NSDictionary *expected = @{@"red": [UIColor colorWithRed:1 green:0 blue:0 alpha:1],
+                               @"green": [UIColor colorWithRed:0 green:1 blue:0 alpha:1],
+                               @"blue": [UIColor colorWithRed:0 green:0 blue:1 alpha:1],
+                               @"yellow": [UIColor colorWithRed:1 green:1 blue:0 alpha:1],
+                               @"black": [UIColor colorWithRed:0 green:0 blue:0 alpha:1]};
+    for (NSString *name in expected) {
+        XCTAssertEqualObjects([expected[name] name], name);
+    }
+    XCTAssertEqualObjects([[UIColor redColor] name], @"red");
+    XCTAssertEqualObjects([[UIColor colorWithRed:.95 green:.05 blue:.05 alpha:1] name], @"red");
+    XCTAssertEqualObjects([[UIColor colorWithRed:1 green:.5 blue:0 alpha:1] name], @"orange");
+    XCTAssertEqualObjects([[UIColor colorWithRed:.5 green:0 blue:.5 alpha:1] name], @"purple");
+}
+
 @end
