@@ -179,7 +179,7 @@
                     break;
                     
                 case StorageProject:
-                    [detailObjects addObject:[UIImage imageNamed:photoData[1]]];
+                    [detailObjects addObject:[UIImage imageNamed:photoData[1]] ?: MUST_DOWNLOAD_TEXT];
                     break;
                     
                 default:
@@ -360,7 +360,8 @@
         self.delegate.detailObjects[indexPath.row] = @(0);
         [self.delegate reloadSamplerAtIndex:(int)indexPath.row];
         NSURL *url = [NSURL URLWithString:self.photoData[indexPath.row][1]];
-        NSString *name = [[url lastPathComponent] substringToIndex:[[url lastPathComponent] rangeOfString:@"."].location];
+        NSString *name = [[url lastPathComponent] stringByDeletingPathExtension];
+        if (name.length == 0) name = [[NSUUID UUID] UUIDString];
         __block NSUInteger totalBytes = 100000;
         __block NSUInteger loadedBytes = 0;
         [ColorImageDownloader downloadImageForURL:url completionBlock:^(UIImage *image, NSUInteger bytes) {

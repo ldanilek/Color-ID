@@ -12,8 +12,8 @@
 
 - (NSArray *)scrambled {
     NSMutableArray *mutable = [NSMutableArray arrayWithArray:self];
-    for (int index=0; index<self.count; index++) {
-        [mutable exchangeObjectAtIndex:index withObjectAtIndex:rand()%self.count];
+    for (NSUInteger index = mutable.count; index > 1; index--) {
+        [mutable exchangeObjectAtIndex:index - 1 withObjectAtIndex:arc4random_uniform((uint32_t)index)];
     }
     return [mutable copy];
 }

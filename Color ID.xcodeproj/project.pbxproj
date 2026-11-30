@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		097FD6D57202D6E4F9B49638 /* ColorIDUITests.m in Sources */ = {isa = PBXBuildFile; fileRef = 8A76E5D5A9440E83BCE4D74C /* ColorIDUITests.m */; };
+		774605552CEC633135D4F29A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 705C7E13D1552C81B9C3A68D /* Foundation.framework */; };
 		9B1CAFB715955300005DBE86 /* ColorNamePickerViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B1CAFB615955300005DBE86 /* ColorNamePickerViewController.m */; };
 		9B1CAFBB159559A4005DBE86 /* UIColor+Naming.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B1CAFBA159559A4005DBE86 /* UIColor+Naming.m */; };
 		9B1CAFC9159664C4005DBE86 /* NSString+Compare.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B1CAFC8159664C4005DBE86 /* NSString+Compare.m */; };
@@ -43,6 +45,7 @@
 		9BD0046A1AE5B3D200BCB3D1 /* ColorPlistLoader.m in Sources */ = {isa = PBXBuildFile; fileRef = 9BD004691AE5B3D200BCB3D1 /* ColorPlistLoader.m */; };
 		9BD0046E1AE5C77C00BCB3D1 /* SamplePhotos.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9BD0046D1AE5C77C00BCB3D1 /* SamplePhotos.plist */; };
 		9BD49C7D1A199B4F0047D7E0 /* ColorResults.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9BD49C7C1A199B4F0047D7E0 /* ColorResults.plist */; };
+		A70BF88B9FE6C26D137FD9D0 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = EAD03BFE4064F6AAFDAFDBA3 /* LaunchScreen.storyboard */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -53,9 +56,19 @@
 			remoteGlobalIDString = 9B21AD4D157EAFE00004AFC8;
 			remoteInfo = "Color ID";
 		};
+		CD26DE146036FA172EF5F252 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9B21AD45157EAFE00004AFC8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9B21AD4D157EAFE00004AFC8;
+			remoteInfo = "Color ID";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		39F00E413502E98AC3C83DF3 /* Color IDUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Color IDUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		705C7E13D1552C81B9C3A68D /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		8A76E5D5A9440E83BCE4D74C /* ColorIDUITests.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ColorIDUITests.m; sourceTree = "<group>"; };
 		9B1CAFB515955300005DBE86 /* ColorNamePickerViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ColorNamePickerViewController.h; sourceTree = "<group>"; };
 		9B1CAFB615955300005DBE86 /* ColorNamePickerViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorNamePickerViewController.m; sourceTree = "<group>"; };
 		9B1CAFB9159559A4005DBE86 /* UIColor+Naming.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UIColor+Naming.h"; sourceTree = "<group>"; };
@@ -113,6 +126,7 @@
 		9BD004691AE5B3D200BCB3D1 /* ColorPlistLoader.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ColorPlistLoader.m; sourceTree = "<group>"; };
 		9BD0046D1AE5C77C00BCB3D1 /* SamplePhotos.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = SamplePhotos.plist; sourceTree = "<group>"; };
 		9BD49C7C1A199B4F0047D7E0 /* ColorResults.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = ColorResults.plist; sourceTree = "<group>"; };
+		EAD03BFE4064F6AAFDAFDBA3 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -136,6 +150,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F5E0471E8F2497B61737F479 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				774605552CEC633135D4F29A /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -149,6 +171,7 @@
 				9B21AD79157EAFE20004AFC8 /* Color IDTests */,
 				9B21AD51157EAFE10004AFC8 /* Frameworks */,
 				9B21AD4F157EAFE10004AFC8 /* Products */,
+				FD72673D8D14E15F4E8FA6E2 /* Color IDUITests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -157,6 +180,7 @@
 			children = (
 				9B21AD4E157EAFE10004AFC8 /* Color ID.app */,
 				9B21AD72157EAFE20004AFC8 /* Color IDTests.xctest */,
+				39F00E413502E98AC3C83DF3 /* Color IDUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -168,6 +192,7 @@
 				9B21AD52157EAFE10004AFC8 /* UIKit.framework */,
 				9B21AD54157EAFE10004AFC8 /* Foundation.framework */,
 				9B21AD56157EAFE10004AFC8 /* CoreGraphics.framework */,
+				CD7C6CC0F0092C6127A5403E /* iOS */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -214,6 +239,7 @@
 				9B48353A1A1981DE00469681 /* Color ID-Bridging-Header.h */,
 				9B48353B1A1981DE00469681 /* Color IDTests-Bridging-Header.h */,
 				9B470C5E1AB8C8A700A21EF3 /* Images.xcassets */,
+				EAD03BFE4064F6AAFDAFDBA3 /* LaunchScreen.storyboard */,
 			);
 			path = "Color ID";
 			sourceTree = "<group>";
@@ -250,9 +276,44 @@
 			name = "Supporting Files";
 			sourceTree = "<group>";
 		};
+		CD7C6CC0F0092C6127A5403E /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				705C7E13D1552C81B9C3A68D /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		FD72673D8D14E15F4E8FA6E2 /* Color IDUITests */ = {
+			isa = PBXGroup;
+			children = (
+				8A76E5D5A9440E83BCE4D74C /* ColorIDUITests.m */,
+			);
+			name = "Color IDUITests";
+			path = "Color IDUITests";
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		4A09103D9204BE3693475451 /* Color IDUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5219E6D8315853B395E7B036 /* Build configuration list for PBXNativeTarget "Color IDUITests" */;
+			buildPhases = (
+				C03644914A4E1C89131C5799 /* Sources */,
+				F5E0471E8F2497B61737F479 /* Frameworks */,
+				CC0E0AD6B14030D84737C8BC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BBDCC4950434EF741ADEA81E /* PBXTargetDependency */,
+			);
+			name = "Color IDUITests";
+			productName = "Color IDUITests";
+			productReference = 39F00E413502E98AC3C83DF3 /* Color IDUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		9B21AD4D157EAFE00004AFC8 /* Color ID */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 9B21AD84157EAFE20004AFC8 /* Build configuration list for PBXNativeTarget "Color ID" */;
@@ -277,7 +338,6 @@
 				9B21AD6D157EAFE20004AFC8 /* Sources */,
 				9B21AD6E157EAFE20004AFC8 /* Frameworks */,
 				9B21AD6F157EAFE20004AFC8 /* Resources */,
-				9B21AD70157EAFE20004AFC8 /* ShellScript */,
 			);
 			buildRules = (
 			);
@@ -297,7 +357,7 @@
 			attributes = {
 				CLASSPREFIX = Color;
 				LastTestingUpgradeCheck = 0510;
-				LastUpgradeCheck = 1010;
+				LastUpgradeCheck = 2600;
 				ORGANIZATIONNAME = "Ship Shape";
 				TargetAttributes = {
 					9B21AD4D157EAFE00004AFC8 = {
@@ -322,6 +382,7 @@
 			targets = (
 				9B21AD4D157EAFE00004AFC8 /* Color ID */,
 				9B21AD71157EAFE20004AFC8 /* Color IDTests */,
+				4A09103D9204BE3693475451 /* Color IDUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -341,6 +402,7 @@
 				9B21AD95157EB10D0004AFC8 /* help.css in Resources */,
 				9B23E5501787B469008C2ED5 /* Default-568h@2x.png in Resources */,
 				9B21AD96157EB10D0004AFC8 /* help.html in Resources */,
+				A70BF88B9FE6C26D137FD9D0 /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -353,23 +415,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-/* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		9B21AD70157EAFE20004AFC8 /* ShellScript */ = {
-			isa = PBXShellScriptBuildPhase;
+		CC0E0AD6B14030D84737C8BC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
-			inputPaths = (
-			);
-			outputPaths = (
-			);
 			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# Run the unit tests in this test bundle.\n\"${SYSTEM_DEVELOPER_DIR}/Tools/RunUnitTests\"\n";
 		};
-/* End PBXShellScriptBuildPhase section */
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		9B21AD4A157EAFE00004AFC8 /* Sources */ = {
@@ -404,6 +457,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C03644914A4E1C89131C5799 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				097FD6D57202D6E4F9B49638 /* ColorIDUITests.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -411,6 +472,12 @@
 			isa = PBXTargetDependency;
 			target = 9B21AD4D157EAFE00004AFC8 /* Color ID */;
 			targetProxy = 9B21AD77157EAFE20004AFC8 /* PBXContainerItemProxy */;
+		};
+		BBDCC4950434EF741ADEA81E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = "Color ID";
+			target = 9B21AD4D157EAFE00004AFC8 /* Color ID */;
+			targetProxy = CD26DE146036FA172EF5F252 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -473,7 +540,7 @@
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer: Lee Danilek (B7W39XZ9Q6)";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				COPY_PHASE_STRIP = NO;
 				DEFINES_MODULE = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -494,10 +561,8 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 8.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				ONLY_ACTIVE_ARCH = YES;
-				PROVISIONING_PROFILE = "e97a7125-118f-4448-b9f0-e03e727d8b49";
-				"PROVISIONING_PROFILE[sdk=iphoneos*]" = "e97a7125-118f-4448-b9f0-e03e727d8b49";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -526,7 +591,7 @@
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer: Lee Danilek (B7W39XZ9Q6)";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				COPY_PHASE_STRIP = YES;
 				DEFINES_MODULE = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -539,10 +604,8 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 8.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				OTHER_CFLAGS = "-DNS_BLOCK_ASSERTIONS=1";
-				PROVISIONING_PROFILE = "e97a7125-118f-4448-b9f0-e03e727d8b49";
-				"PROVISIONING_PROFILE[sdk=iphoneos*]" = "e97a7125-118f-4448-b9f0-e03e727d8b49";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
@@ -553,19 +616,17 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer: Lee Danilek (B7W39XZ9Q6)";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Color ID/Color ID-Prefix.pch";
 				INFOPLIST_FILE = "Color ID/Color ID-Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = "ShipShapeMath.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE = "7092efae-3b4b-4a84-9fa6-04eb178e6ec2";
-				PROVISIONING_PROFILE_SPECIFIER = "Color ID Dev";
 				SWIFT_OBJC_BRIDGING_HEADER = "Color ID/Color ID-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				WRAPPER_EXTENSION = app;
@@ -576,19 +637,17 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer: Lee Danilek (B7W39XZ9Q6)";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Color ID/Color ID-Prefix.pch";
 				INFOPLIST_FILE = "Color ID/Color ID-Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = "ShipShapeMath.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE = "7092efae-3b4b-4a84-9fa6-04eb178e6ec2";
-				PROVISIONING_PROFILE_SPECIFIER = "Color ID Dev";
 				SWIFT_OBJC_BRIDGING_HEADER = "Color ID/Color ID-Bridging-Header.h";
 				WRAPPER_EXTENSION = app;
 			};
@@ -599,8 +658,8 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(BUILT_PRODUCTS_DIR)/Color ID.app/Color ID";
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SDKROOT)/Developer/Library/Frameworks",
 					"$(inherited)",
@@ -611,7 +670,6 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "ShipShapeMath.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "Color ID/Color IDTests-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				TEST_HOST = "$(BUNDLE_LOADER)";
@@ -623,8 +681,8 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(BUILT_PRODUCTS_DIR)/Color ID.app/Color ID";
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SDKROOT)/Developer/Library/Frameworks",
 					"$(inherited)",
@@ -635,15 +693,56 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "ShipShapeMath.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "Color ID/Color IDTests-Bridging-Header.h";
 				TEST_HOST = "$(BUNDLE_LOADER)";
+			};
+			name = Release;
+		};
+		9CA99EADC7CCC0343A718646 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "ShipShapeMath.Color-IDUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Color ID";
+			};
+			name = Debug;
+		};
+		BAE2E926FB69F060A82E23FE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "ShipShapeMath.Color-IDUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Color ID";
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		5219E6D8315853B395E7B036 /* Build configuration list for PBXNativeTarget "Color IDUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BAE2E926FB69F060A82E23FE /* Release */,
+				9CA99EADC7CCC0343A718646 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		9B21AD48157EAFE00004AFC8 /* Build configuration list for PBXProject "Color ID" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
