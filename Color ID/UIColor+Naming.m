@@ -87,8 +87,6 @@ typedef CGFloat(^ChanceCalculator)(CGFloat *features);
 
 - (NSString *)name
 {
-    NSString *reference = [self referenceColorName];
-    if (reference) return reference;
     NSString *name = @"Unknown";
     NSDictionary *names = [self likelyNames];
     double highestChance = 0;
@@ -180,6 +178,8 @@ static NSDictionary *dictionaryOfChanceCalculators = nil;
         CGFloat chance = chanceCalculator(f);
         names[possibleName] = @(chance);
     }
+    NSString *reference = [self referenceColorName];
+    if (reference) names[reference] = @1;
     return [names copy];
 }
 

@@ -34,6 +34,8 @@
         XCTAssertEqualObjects([expected[name] name], name);
     }
     XCTAssertEqualObjects([[UIColor redColor] name], @"red");
+    NSDictionary *redChances = [[UIColor redColor] likelyNames];
+    XCTAssertGreaterThan([redChances[@"red"] doubleValue], [redChances[@"orange"] doubleValue]);
     XCTAssertEqualObjects([[UIColor colorWithRed:.95 green:.05 blue:.05 alpha:1] name], @"red");
     XCTAssertEqualObjects([[UIColor colorWithRed:1 green:.5 blue:0 alpha:1] name], @"orange");
     XCTAssertEqualObjects([[UIColor colorWithRed:.5 green:0 blue:.5 alpha:1] name], @"purple");
