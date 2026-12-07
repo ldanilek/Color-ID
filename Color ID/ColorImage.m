@@ -61,8 +61,8 @@ typedef int(^OffsetCalculator)(CGPoint);
     CGRect rect = {{0,0},{w,h}};
 
     self.offsetCalculation = ^int(CGPoint point) {
-        long px = lround(point.x * scale);
-        long py = lround(point.y * scale);
+        long px = (long)floor(point.x * scale);
+        long py = (long)floor(point.y * scale);
         if (px < 0 || py < 0 || px >= (long)w || py >= (long)h) return -1;
         return (int)(4 * (w * py + px));
     };
