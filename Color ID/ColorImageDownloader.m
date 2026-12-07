@@ -13,7 +13,7 @@ typedef void(^Completion)(UIImage*, NSUInteger);
 typedef void(^ByteCallback)(NSUInteger);
 typedef void(^ErrorCallback)(NSError *);
 
-@interface ColorDownloaderDelegate : NSObject <NSURLConnectionDataDelegate>
+@interface ColorDownloaderDelegate : NSObject <NSURLSessionDataDelegate>
 
 @property (strong) Completion completionBlock;
 @property (strong) ByteCallback loadedBytes;
@@ -38,7 +38,7 @@ typedef void(^ErrorCallback)(NSError *);
     return self;
 }
 
-- (void)connection:(NSURLConnection *)connection didReceiveData:(NSData *)data
+- (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)dataTask didReceiveData:(NSData *)data
 {
     [self.dataLoading appendData:data];
     if (self.loadedBytes) self.loadedBytes(data.length);
@@ -48,17 +48,18 @@ typedef void(^ErrorCallback)(NSError *);
     }
 }
 
-- (void)connection:(NSURLConnection *)connection didFailWithError:(NSError *)error
+- (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error
 {
-    if (self.failureBlock) self.failureBlock(error);
+    if (error && self.failureBlock) self.failureBlock(error);
 }
 
-- (void)connection:(NSURLConnection *)connection didReceiveResponse:(NSURLResponse *)response
+- (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)dataTask didReceiveResponse:(NSURLResponse *)response completionHandler:(void (^)(NSURLSessionResponseDisposition))completionHandler
 {
     self.expectedBytes = (NSUInteger)response.expectedContentLength;
     // if the following line throws an exception, check the URL carefully, it's probably a 404 error
     self.dataLoading = [NSMutableData dataWithCapacity:self.expectedBytes];
     if (self.totalBytes) self.totalBytes(self.expectedBytes);
+    completionHandler(NSURLSessionResponseAllow);
 }
 
 @end
@@ -67,10 +68,15 @@ typedef void(^ErrorCallback)(NSError *);
 
 + (void)downloadImageForURL:(NSURL *)url completionBlock:(void (^)(UIImage *, NSUInteger))completionBlock progressBlocks:(void (^)(NSUInteger))bytesLoaded :(void (^)(NSUInteger))bytesTotal failureBlock:(ErrorCallback)failed
 {
-    //Return UIImage for URL
-    NSURLRequest *request = [NSURLRequest requestWithURL:url];
-    NSURLConnection *connection = [NSURLConnection connectionWithRequest:request delegate:[[ColorDownloaderDelegate alloc] initWithCompletionBlock:completionBlock progressBlocks:bytesLoaded :bytesTotal failureBlock:failed]];
-    if (!connection && failed) failed([NSError errorWithDomain:@"Connection error" code:100 userInfo:@{NSLocalizedDescriptionKey : @"Could not create connection"}]);
+    if ([url.scheme isEqualToString:@"http"]) {
+        NSURLComponents *components = [NSURLComponents componentsWithURL:url resolvingAgainstBaseURL:NO];
+        components.scheme = @"https";
+        url = components.URL ?: url;
+    }
+    ColorDownloaderDelegate *delegate = [[ColorDownloaderDelegate alloc] initWithCompletionBlock:completionBlock progressBlocks:bytesLoaded :bytesTotal failureBlock:failed];
+    NSURLSession *session = [NSURLSession sessionWithConfiguration:[NSURLSessionConfiguration defaultSessionConfiguration] delegate:delegate delegateQueue:[NSOperationQueue mainQueue]];
+    [[session dataTaskWithURL:url] resume];
+    [session finishTasksAndInvalidate];
 }
 
 // from http://stackoverflow.com/questions/3554244/uiimagepngrepresentation-issues-images-rotated-by-90-degrees
