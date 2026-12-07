@@ -182,7 +182,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
     size_t bufferWidth = CVPixelBufferGetWidth(pixelBuffer);
     size_t bufferHeight = CVPixelBufferGetHeight(pixelBuffer);
     size_t rowBytes = CVPixelBufferGetBytesPerRow(pixelBuffer);
-    size_t pixelBytes = rowBytes/bufferWidth;
+    size_t pixelBytes = 4;
     
     unsigned char *base = (unsigned char *)
     CVPixelBufferGetBaseAddress(pixelBuffer);
@@ -203,10 +203,10 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
     
     for (int row = centerRow-AVERAGING_RADIUS; row <= centerRow+AVERAGING_RADIUS; row++)
     {
-        if (row < 0 || row > bufferHeight) break;
+        if (row < 0 || row >= (int)bufferHeight) continue;
         for (int col = centerColumn-AVERAGING_RADIUS; col <= centerColumn+AVERAGING_RADIUS; col++)
         {
-            if (col < 0 || col > bufferWidth) break;
+            if (col < 0 || col >= (int)bufferWidth) continue;
             unsigned char *pixel = base + (row * rowBytes) + (col * pixelBytes);
             red += ((CGFloat)pixel[2])/255.0;
             green += ((CGFloat)pixel[1])/255.0;
@@ -214,11 +214,11 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
             count++;
         }
     }
+    CVPixelBufferUnlockBaseAddress( pixelBuffer, 0 );
+    if (count == 0) return;
     red /= count;
     green /= count;
     blue /= count;
-    
-    CVPixelBufferUnlockBaseAddress( pixelBuffer, 0 );
     
     dispatch_async(dispatch_get_main_queue(), ^{
         UIColor *color = [UIColor colorWithRed:red green:green blue:blue alpha:1];
@@ -333,12 +333,16 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         NSError *error = nil;
         
         AVCaptureDevice *videoDevice = [ColorCameraSamplerViewController deviceWithMediaType:AVMediaTypeVideo preferringPosition:AVCaptureDevicePositionBack];
-        AVCaptureDeviceInput *videoDeviceInput = [AVCaptureDeviceInput deviceInputWithDevice:videoDevice error:&error];
+        AVCaptureDeviceInput *videoDeviceInput = videoDevice ? [AVCaptureDeviceInput deviceInputWithDevice:videoDevice error:&error] : nil;
         
-        if (error)
+        if (!videoDeviceInput)
         {
-            NSLog(@"%@", error);
+            NSLog(@"No video input: %@", error);
             self.shouldQuit = YES;
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [self showNoCameraAlertIfNeeded];
+            });
+            return;
         }
         
         if ([session canAddInput:videoDeviceInput])
@@ -413,7 +417,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         
         [self removeObserver:self forKeyPath:@"sessionRunningAndDeviceAuthorized" context:SessionRunningAndDeviceAuthorizedContext];
     });
-    [super viewWillDisappear:animated];
+    [super viewDidDisappear:animated];
 }
 
 - (void)viewDidLayoutSubviews
@@ -504,7 +508,15 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         }
         
         AVCaptureDevice *videoDevice = [ColorCameraSamplerViewController deviceWithMediaType:AVMediaTypeVideo preferringPosition:preferredPosition];
-        AVCaptureDeviceInput *videoDeviceInput = [AVCaptureDeviceInput deviceInputWithDevice:videoDevice error:nil];
+        AVCaptureDeviceInput *videoDeviceInput = videoDevice ? [AVCaptureDeviceInput deviceInputWithDevice:videoDevice error:nil] : nil;
+        if (!videoDeviceInput || ![self videoDeviceInput])
+        {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [[self cameraButton] setEnabled:YES];
+                [[self stillButton] setEnabled:YES];
+            });
+            return;
+        }
         
         [[self session] beginConfiguration];
         
