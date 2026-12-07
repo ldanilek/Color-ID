@@ -23,7 +23,13 @@
 {
     if (!results) return;
     _results = results;
-    [self.delegate plistLoaderNamed:self.name updatedPlist:results];
+    if ([NSThread isMainThread]) {
+        [self.delegate plistLoaderNamed:self.name updatedPlist:results];
+    } else {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self.delegate plistLoaderNamed:self.name updatedPlist:results];
+        });
+    }
 }
 
 - (id)initWithName:(NSString *)name defaultName:(NSString *)projectName url:(NSString *)url delegate:(id<PlistLoaderDelegate>)delegate

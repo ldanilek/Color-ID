@@ -39,52 +39,56 @@ typedef int(^OffsetCalculator)(CGPoint);
 
 - (void)storeData
 {
-    CGImageRef inImage = self.image.CGImage;
-    
+    UIImage *image = self.image;
+    CGFloat scale = image.scale > 0 ? image.scale : 1.0;
+    UIImage *upright = image;
+    if (image.imageOrientation != UIImageOrientationUp || !image.CGImage) {
+        UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat preferredFormat];
+        format.scale = scale;
+        upright = [[[UIGraphicsImageRenderer alloc] initWithSize:image.size format:format] imageWithActions:^(UIGraphicsImageRendererContext *context) {
+            [image drawInRect:(CGRect){CGPointZero, image.size}];
+        }];
+    }
+    CGImageRef inImage = upright.CGImage;
+    if (!inImage) return;
+
     // Create off screen bitmap context to draw the image into. Format ARGB is 4 bytes for each pixel: Alpa, Red, Green, Blue
     CGContextRef cgctx = [self.class createARGBBitmapContextFromImage:inImage];
     if (cgctx == NULL) { return; /* error */ }
-    
+
     size_t w = CGImageGetWidth(inImage);
     size_t h = CGImageGetHeight(inImage);
     CGRect rect = {{0,0},{w,h}};
-    CGFloat x = [self.image respondsToSelector:@selector(scale)] ? self.image.scale : 1.0;
+
     self.offsetCalculation = ^int(CGPoint point) {
-        return 4*((w*round(point.y))+round(point.x))*x;
+        long px = (long)floor(point.x * scale);
+        long py = (long)floor(point.y * scale);
+        if (px < 0 || py < 0 || px >= (long)w || py >= (long)h) return -1;
+        return (int)(4 * (w * py + px));
     };
-    
-    // Draw the image to the bitmap context. Once we draw, the memory
-    // allocated for the context for rendering will then contain the
-    // raw image data in the specified color space.
+
     CGContextDrawImage(cgctx, rect, inImage);
-    
-    // Now we can get a pointer to the image data associated with the bitmap
-    // context.
-    unsigned char* data = CGBitmapContextGetData (cgctx);
-    self.data = data;
-    
-    // should free?
-    // CGContextRelease(cgctx);
+    self.data = CGBitmapContextGetData(cgctx);
+    // The pixel buffer was allocated by us and is freed in -allDone / -dealloc.
+    CGContextRelease(cgctx);
 }
 
 - (UIColor *)pixelColorAtPoint:(CGPoint)point {
     UIColor *color = nil;
-    
-    if (self.data != NULL) {
-        //offset locates the pixel in the data from x,y.
-        //4 for 4 bytes of data per pixel, w is width of one row of data.
-        int offset = self.offsetCalculation(point);
-        int alpha =  self.data[offset];
-        int red = self.data[offset+1];
-        int green = self.data[offset+2];
-        int blue = self.data[offset+3];
+    unsigned char *data = self.data;
+    OffsetCalculator offsetCalculation = self.offsetCalculation;
+    if (data != NULL && offsetCalculation) {
+        int offset = offsetCalculation(point);
+        if (offset < 0) return nil;
+        int alpha =  data[offset];
+        int red = data[offset+1];
+        int green = data[offset+2];
+        int blue = data[offset+3];
         if (alpha < 255) {
             red = green = blue = alpha = 255;
         }
-        NSLog(@"offset: %i colors: RGB A %i %i %i  %i",offset,red,green,blue,alpha);
         color = [UIColor colorWithRed:(red/255.0f) green:(green/255.0f) blue:(blue/255.0f) alpha:(alpha/255.0f)];
     }
-    
     return color;
 }
 
@@ -93,8 +97,8 @@ typedef int(^OffsetCalculator)(CGPoint);
     CGContextRef    context = NULL;
     CGColorSpaceRef colorSpace;
     void *          bitmapData;
-    int             bitmapByteCount;
-    int             bitmapBytesPerRow;
+    size_t          bitmapByteCount;
+    size_t          bitmapBytesPerRow;
     
     // Get image width, height. We'll use the entire image.
     size_t pixelsWide = CGImageGetWidth(inImage);
@@ -103,8 +107,8 @@ typedef int(^OffsetCalculator)(CGPoint);
     // Declare the number of bytes per row. Each pixel in the bitmap in this
     // example is represented by 4 bytes; 8 bits each of red, green, blue, and
     // alpha.
-    bitmapBytesPerRow   = ((int)pixelsWide * 4);
-    bitmapByteCount     = ((int)bitmapBytesPerRow * (int)pixelsHigh);
+    bitmapBytesPerRow   = pixelsWide * 4;
+    bitmapByteCount     = bitmapBytesPerRow * pixelsHigh;
     
     // Use the generic RGB color space.
     colorSpace = CGColorSpaceCreateDeviceRGB();

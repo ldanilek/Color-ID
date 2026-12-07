@@ -14,7 +14,6 @@ typedef void(^ByteCallback)(NSUInteger);
 typedef void(^ErrorCallback)(NSError *);
 
 @interface ColorDownloaderDelegate : NSObject <NSURLSessionDataDelegate>
-
 @property (strong) Completion completionBlock;
 @property (strong) ByteCallback loadedBytes;
 @property (strong) ByteCallback totalBytes;
@@ -22,7 +21,6 @@ typedef void(^ErrorCallback)(NSError *);
 - (id)initWithCompletionBlock:(Completion)cblock progressBlocks:(ByteCallback)loadedBytes :(ByteCallback)totalBytes failureBlock:(ErrorCallback)failure;
 @property NSUInteger expectedBytes;
 @property (strong, nonatomic) NSMutableData *dataLoading;
-
 @end
 
 @implementation ColorDownloaderDelegate
@@ -34,32 +32,39 @@ typedef void(^ErrorCallback)(NSError *);
         self.loadedBytes = loadedBytes;
         self.totalBytes = totalBytes;
         self.failureBlock = failure;
+        self.dataLoading = [NSMutableData data];
     }
     return self;
+}
+
+- (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)dataTask didReceiveResponse:(NSURLResponse *)response completionHandler:(void (^)(NSURLSessionResponseDisposition))completionHandler
+{
+    NSInteger status = [response isKindOfClass:[NSHTTPURLResponse class]] ? [(NSHTTPURLResponse *)response statusCode] : 200;
+    if (status < 200 || status >= 300) {
+        completionHandler(NSURLSessionResponseCancel);
+        return;
+    }
+    long long expected = response.expectedContentLength;
+    self.expectedBytes = expected > 0 ? (NSUInteger)expected : 0;
+    if (self.totalBytes && self.expectedBytes > 0) self.totalBytes(self.expectedBytes);
+    completionHandler(NSURLSessionResponseAllow);
 }
 
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)dataTask didReceiveData:(NSData *)data
 {
     [self.dataLoading appendData:data];
-    if (self.loadedBytes) self.loadedBytes(data.length);
-    if (self.dataLoading.length >= self.expectedBytes) {
-        UIImage *image = [[UIImage alloc] initWithData:self.dataLoading];
-        self.completionBlock(image, self.expectedBytes);
-    }
+    if (self.loadedBytes && self.expectedBytes > 0) self.loadedBytes(data.length);
 }
 
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error
 {
-    if (error && self.failureBlock) self.failureBlock(error);
-}
-
-- (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)dataTask didReceiveResponse:(NSURLResponse *)response completionHandler:(void (^)(NSURLSessionResponseDisposition))completionHandler
-{
-    self.expectedBytes = (NSUInteger)response.expectedContentLength;
-    // if the following line throws an exception, check the URL carefully, it's probably a 404 error
-    self.dataLoading = [NSMutableData dataWithCapacity:self.expectedBytes];
-    if (self.totalBytes) self.totalBytes(self.expectedBytes);
-    completionHandler(NSURLSessionResponseAllow);
+    [session finishTasksAndInvalidate];
+    UIImage *image = error ? nil : [[UIImage alloc] initWithData:self.dataLoading];
+    if (image) {
+        if (self.completionBlock) self.completionBlock(image, self.dataLoading.length);
+    } else if (self.failureBlock) {
+        self.failureBlock(error ?: [NSError errorWithDomain:@"Connection error" code:101 userInfo:@{NSLocalizedDescriptionKey : @"Could not download image"}]);
+    }
 }
 
 @end
@@ -68,6 +73,10 @@ typedef void(^ErrorCallback)(NSError *);
 
 + (void)downloadImageForURL:(NSURL *)url completionBlock:(void (^)(UIImage *, NSUInteger))completionBlock progressBlocks:(void (^)(NSUInteger))bytesLoaded :(void (^)(NSUInteger))bytesTotal failureBlock:(ErrorCallback)failed
 {
+    if (!url) {
+        if (failed) failed([NSError errorWithDomain:@"Connection error" code:100 userInfo:@{NSLocalizedDescriptionKey : @"Could not create connection"}]);
+        return;
+    }
     if ([url.scheme isEqualToString:@"http"]) {
         NSURLComponents *components = [NSURLComponents componentsWithURL:url resolvingAgainstBaseURL:NO];
         components.scheme = @"https";
