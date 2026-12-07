@@ -73,7 +73,7 @@ typedef CGFloat(^ChanceCalculator)(CGFloat *features);
     return name;
 }
 
-#define RESULTS_URL @"http://leedanilek.com/colorid_data/MLAresults.plist" // for getting online
+#define RESULTS_URL @"https://www.leedanilek.com/colorid_data/MLAresults.plist" // for getting online
 
 static NSDictionary *dictionaryOfChanceCalculators = nil;
 
